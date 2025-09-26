@@ -97,6 +97,7 @@ export default function Home() {
           />
           Go to nextjs.org →
         </a>
+        <a className="underline" href="/about">About</a>
       </footer>
     </div>
   );
