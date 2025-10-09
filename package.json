@@ -6,7 +6,17 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:gen": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:hello": "tsx prisma/seed/00_hello.ts",
+    "db:seed:users": "tsx prisma/seed/01_users.ts",
+    "db:seed:dishware": "tsx prisma/seed/02_dishware.ts",
+    "db:seed:borrows": "tsx prisma/seed/03_borrows.ts",
+    "db:seed:sync": "tsx prisma/seed/99_sync_qty.ts",
+    "db:seed": "tsx prisma/seed/seed.ts",
+    "db:reset": "prisma migrate reset --force --skip-generate --skip-seed && tsx prisma/seed/seed.ts",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.32.2",
@@ -16,10 +26,12 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-hook-form": "^7.63.0",
+    "tsx": "^4.19.0",
     "zod": "^4.1.11"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@faker-js/faker": "^9.9.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20.19.17",
     "@types/react": "^19",
@@ -30,5 +42,7 @@
     "tsx": "^4.20.5",
     "typescript": "^5"
   },
-  "engines": { "node": "22.x" }
+  "engines": {
+    "node": "22.x"
+  }
 }
