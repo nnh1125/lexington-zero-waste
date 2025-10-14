@@ -45,8 +45,9 @@ model Dishware {
   material    String?
   ounces      Int?
   location    String?
-  photoUrl    String?
-  description String?
+  primaryImageUrl String?          // cover image URL
+  imageUrls       String[] @db.Text // gallery URLs (ordered)
+  description     String?
   qtyTotal    Int
   qtyBorrowed Int      @default(0)
   createdAt   DateTime @default(now())
