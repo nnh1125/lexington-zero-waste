@@ -5,15 +5,8 @@ import Link from "next/link";
 
 export default function LandingPage() {
   return (
-    <main style={{ padding: "2rem", maxWidth: 960, margin: "0 auto" }}>
-
-    <CreateAccountButton />
-    <LoginButton />
-    <HomeInfoSection />
-     <Link href="/create-account">
-      Create An Account
-    </Link>
-
+    <main>
+      <h1>LexShareWare</h1>
     </main>
   );
 }
