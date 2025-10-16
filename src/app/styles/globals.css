@@ -10,7 +10,7 @@ html { scroll-behavior: smooth; }
 }
 
 @theme inline {
-  /* Colors from your design tokens */
+  /* Colors from design tokens */
   --color-primary: var(--primary);
   --color-secondary: var(--secondary-1);
   --color-secondary-light: var(--secondary-2);
