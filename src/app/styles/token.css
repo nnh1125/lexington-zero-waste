@@ -39,7 +39,7 @@
   --weight-regular: 400;
   --weight-bold: 700;
 
-  /* Sizes from your spec (pt→px→rem at 16px root).
+  /* Sizes from spec (pt→px→rem at 16px root).
      Use clamp() for responsive scaling. */
   --fs-title: clamp(2.75rem, 6vw, 5rem);     /* 60pt ≈ 80px = 5rem max */
   --fs-h1:    clamp(1.875rem, 4vw, 2.917rem);/* 35pt ≈ 46.7px */
