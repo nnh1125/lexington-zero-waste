@@ -1,10 +1,65 @@
-@import "./token.css";
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 
 html { scroll-behavior: smooth; }
 
+/* ====== LexShareWare – Design Tokens ====== */
 :root {
+  /* — Colors — */
+  --neutral-light: #FFF9EB;
+  --neutral-dark: #2C3538;          /* base ink */
+  --primary:       #08455A;          /* deep blue-green */
+  --secondary-1:   #037C57;          /* green */
+  --secondary-2:   #88D497;          /* mint */
+  --accent-1:      #FAD14C;          /* yellow */
+  --accent-2:      #FF983D;          /* orange */
+  --alarm:         #FF4D3D;          /* red */
+
+  /* Neutral ramp (for borders/fg/subtle bg) */
+  --ink-950: #080a0b;
+  --ink-900: #111516;
+  --ink-800: #1a1f21;
+  --ink-700: #232a2c;
+  --ink-600: #2C3538; /* = neutral-dark */
+  --ink-500: #565d5f;
+  --ink-400: #808587;
+  --ink-300: #aaaeaf;
+  --ink-200: #d4d6d7;
+
+  /* Semantic aliases (use these in components) */
+  --bg: var(--primary);              /* page background */
+  --surface: var(--neutral-light);   /* cards/hero */
+  --ink: var(--neutral-dark);        /* text on light */
+  --brand: var(--primary);
+  --accent: var(--accent-1);
+  --cta: var(--accent-1);
+  --success: var(--secondary-2);
+  --warning: var(--accent-2);
+  --danger: var(--alarm);
+
+  /* — Typography — */
+  --font-display: "Rockwell", "Roboto Slab", "Arvo", serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+
+  --weight-regular: 400;
+  --weight-bold: 700;
+
+  /* Sizes from spec (pt→px→rem at 16px root).
+     Use clamp() for responsive scaling. */
+  --fs-title: clamp(2.75rem, 6vw, 5rem);     /* 60pt ≈ 80px = 5rem max */
+  --fs-h1:    clamp(1.875rem, 4vw, 2.917rem);/* 35pt ≈ 46.7px */
+  --fs-sub:   clamp(1.25rem, 3vw, 2.083rem); /* 25pt ≈ 33.3px */
+  --fs-p:     clamp(1rem, 2.2vw, 1.667rem);  /* 20pt ≈ 26.7px */
+  --fs-help:  clamp(0.9375rem, 1.8vw, 1.333rem); /* 16pt ≈ 21.3px */
+  --fs-btn:   clamp(1.125rem, 2.6vw, 2.5rem);/* 30pt ≈ 40px */
+  --fs-nav:   clamp(1rem, 2vw, 1.667rem);    /* 20pt */
+
+  /* — Radius / Spacing / Shadows — */
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-hard: 0 4px 0 var(--ink-700);
+
+  /* Original globals */
   --background: #ffffff;
   --foreground: #171717;
 }
