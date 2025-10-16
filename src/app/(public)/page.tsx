@@ -5,8 +5,8 @@ import Link from "next/link";
 
 export default function LandingPage() {
   return (
-    <main>
+    <>
       <h1>LexShareWare</h1>
-    </main>
+    </>
   );
 }
