@@ -19,6 +19,8 @@
     "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@clerk/clerk-react": "^5.53.2",
+    "@clerk/elements": "^0.23.73",
     "@clerk/nextjs": "^6.32.2",
     "@prisma/client": "^6.16.2",
     "next": "15.5.4",
