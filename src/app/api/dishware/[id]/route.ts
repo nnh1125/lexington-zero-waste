@@ -23,9 +23,9 @@ function isValidUrl(url: string) {
  */
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = params;
+  const { id } = await params;
 
   // === Validate id ===
   if (!isValidId(id)) {
@@ -56,7 +56,7 @@ export async function GET(
 /**
  * PATCH /api/dishware/:id
  * Partial update for dishware.
- * Body: { name?, description?, primaryImageUrl?, imageUrls?, category? }
+ * Body: { name?, description?, primaryImageUrl?, imageUrls?, category?, material?, ounces?, location?, qtyTotal? }
  * 
  * Errors:
  * 404: not found
@@ -64,9 +64,9 @@ export async function GET(
  */
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = params;
+  const { id } = await params;
 
   // === Validate id ===
   if (!isValidId(id)) {
@@ -78,7 +78,7 @@ export async function PATCH(
 
   try {
     const body = await req.json();
-    const { name, description, primaryImageUrl, imageUrls, category } = body;
+    const { name, description, primaryImageUrl, imageUrls, category, material, ounces, location, qtyTotal } = body;
 
     // === Validation ===
     const updates: any = {};
@@ -142,6 +142,46 @@ export async function PATCH(
         );
       }
       updates.category = category?.trim() ?? null;
+    }
+
+    if (material !== undefined) {
+      if (material !== null && (typeof material !== "string" || material.trim().length === 0)) {
+        return NextResponse.json(
+          { error: "VALIDATION_ERROR", details: { material: "Must be a non-empty string or null" } },
+          { status: 422 }
+        );
+      }
+      updates.material = material?.trim() ?? null;
+    }
+
+    if (ounces !== undefined) {
+      if (ounces !== null && (!Number.isInteger(ounces) || ounces <= 0)) {
+        return NextResponse.json(
+          { error: "VALIDATION_ERROR", details: { ounces: "Must be a positive integer or null" } },
+          { status: 422 }
+        );
+      }
+      updates.ounces = ounces;
+    }
+
+    if (location !== undefined) {
+      if (location !== null && (typeof location !== "string" || location.trim().length === 0)) {
+        return NextResponse.json(
+          { error: "VALIDATION_ERROR", details: { location: "Must be a non-empty string or null" } },
+          { status: 422 }
+        );
+      }
+      updates.location = location?.trim() ?? null;
+    }
+
+    if (qtyTotal !== undefined) {
+      if (!Number.isInteger(qtyTotal) || qtyTotal < 0) {
+        return NextResponse.json(
+          { error: "VALIDATION_ERROR", details: { qtyTotal: "Must be a non-negative integer" } },
+          { status: 422 }
+        );
+      }
+      updates.qtyTotal = qtyTotal;
     }
 
     // === Check if dishware exists ===
