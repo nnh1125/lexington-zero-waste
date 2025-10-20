@@ -56,8 +56,3 @@ export async function insertNewUser(req: NextRequest) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 400 });
   }
 }
-
-// router.get('/api/users', getAllUsers());
-
-// const res = fetch(`/api/users?page=1,limit=10`);
-// const data = NextResponse.json();
