@@ -1,16 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { PrismaClient } from '../../../generated/prisma';
 
-const client = new PrismaClient();
-
-// export async function GET(req: NextRequest) {
-//   const { searchParams } = new URL(req.url);
-//   const name = searchParams.get('name');
-//   return NextResponse.json({ message: `Hello, ${name}!` }, { status: 200 });
-// }
-
-export async function getAllUsers(req: NextRequest) {
+export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const page = parseInt(searchParams.get('page') || '1', 10);
@@ -19,11 +10,11 @@ export async function getAllUsers(req: NextRequest) {
     const skip = (page - 1) * limit;
 
     const [users, total] = await Promise.all([
-      client.user.findMany({
+      prisma.user.findMany({
         skip,
         take: limit,
       }),
-      client.user.count(),
+      prisma.user.count(),
     ]);
 
     console.log(users);
@@ -35,7 +26,7 @@ export async function getAllUsers(req: NextRequest) {
 
 }
 
-export async function insertNewUser(req: NextRequest) {
+export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { clerkId, email, name, phone, city, role } = body;
@@ -47,12 +38,13 @@ export async function insertNewUser(req: NextRequest) {
       );
     }
 
-    const newUser = await client.user.create({
+    const newUser = await prisma.user.create({
       data: { clerkId, email, name, phone, city, role },
     });
 
     return NextResponse.json(newUser, { status: 200 });
-  } catch {
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 400 });
+  } catch (err) {
+    console.error("POST /api/users error:", err);
+    return NextResponse.json({ error: String(err) }, { status: 500 });
   }
 }
