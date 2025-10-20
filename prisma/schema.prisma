@@ -41,7 +41,7 @@ model User {
 
 model Dishware {
   id          String   @id @default(cuid())
-  name        String
+  name        String 
   material    String?
   ounces      Int?
   location    String?
