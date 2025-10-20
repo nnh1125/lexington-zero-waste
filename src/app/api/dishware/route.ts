@@ -1,2 +1,124 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+
+/**
+ * GET /api/dishware/
+ * Returns an array of json items representing all the dishware.
+ * Params: None
+ * 
+ * Responses:
+ * 200: full dishware database, array of json objects
+ * 500: {error: "Failed to fetch dishware."}
+ */
+export async function GET() {
+  try {
+    const dishware = await prisma.dishware.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+
+    return NextResponse.json(dishware, { status: 200 });
+  } catch (error) {
+    console.error("Error fetching dishware:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch dishware." },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * POST /api/dishware
+ * Creates a new dishware record.
+ * Body: { name, description?, primaryImageUrl?, imageUrls? }
+ * 
+ * Responses:
+ * 200: Returns created dishware row
+ * 400: Various errors for body object requirements.
+ * 500: {error: "Failed to create dishware."}
+ */
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { name, description, primaryImageUrl, imageUrls } = body;
+
+    // === Validation ===
+
+    // 1. Validate 'name' (required, 1–120 chars)
+    if (
+      !name ||
+      typeof name !== "string" ||
+      name.trim().length === 0 ||
+      name.trim().length > 120
+    ) {
+      return NextResponse.json(
+        { error: "Invalid 'name'. Must be a non-empty string (1–120 chars)." },
+        { status: 400 }
+      );
+    }
+
+    // 2. Validate 'description' (optional, ≤2000 chars)
+    if (description && (typeof description !== "string" || description.length > 2000)) {
+      return NextResponse.json(
+        { error: "Invalid 'description'. Must be ≤2000 characters." },
+        { status: 400 }
+      );
+    }
+
+    // URL validation helper
+    const isValidUrl = (url: string) => typeof url === "string" && /^https?:\/\/.+/i.test(url);
+
+    // 3. Validate 'primaryImageUrl' (optional, must be valid URL)
+    if (primaryImageUrl && !isValidUrl(primaryImageUrl)) {
+      return NextResponse.json(
+        { error: "Invalid 'primaryImageUrl'. Must be a valid http(s) URL." },
+        { status: 400 }
+      );
+    }
+
+    // 4. Validate 'imageUrls' (optional array of valid URLs)
+    if (imageUrls) {
+      if (!Array.isArray(imageUrls)) {
+        return NextResponse.json(
+          { error: "'imageUrls' must be an array of strings." },
+          { status: 400 }
+        );
+      }
+
+      const allValid = imageUrls.every((url) => isValidUrl(url));
+      if (!allValid) {
+        return NextResponse.json(
+          { error: "All entries in 'imageUrls' must be valid http(s) URLs." },
+          { status: 400 }
+        );
+      }
+    }
+
+    const trimmedName = name.trim();
+
+    // === Create record ===
+    const newDishware = await prisma.dishware.create({
+      data: {
+        name: trimmedName,
+        description: description?.trim() || null,
+        primaryImageUrl: primaryImageUrl || null,
+        imageUrls: imageUrls || [],
+        qtyTotal: 0, // required field in schema
+        // optional fields omitted in contract, set explicitly to null
+        material: null,
+        ounces: null,
+        location: null,
+      },
+    });
+
+    return NextResponse.json(newDishware, { status: 200 });
+  } catch (error: any) {
+    console.error("Error creating dishware:", error);
+    return NextResponse.json(
+      { error: "Failed to create dishware." },
+      { status: 500 }
+    );
+  }
+}
+
+
+
