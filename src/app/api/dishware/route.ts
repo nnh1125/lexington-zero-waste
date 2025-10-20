@@ -29,7 +29,7 @@ export async function GET() {
 /**
  * POST /api/dishware
  * Creates a new dishware record.
- * Body: { name, description?, primaryImageUrl?, imageUrls? }
+ * Body: { name, description?, primaryImageUrl?, imageUrls?, category?, material?, ounces?, location?, qtyTotal? }
  * 
  * Responses:
  * 200: Returns created dishware row
@@ -39,7 +39,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, description, primaryImageUrl, imageUrls } = body;
+    const { name, description, primaryImageUrl, imageUrls, category, material, ounces, location, qtyTotal } = body;
 
     // === Validation ===
 
@@ -93,6 +93,46 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // 5. Validate 'category' (optional, non-empty string)
+    if (category && (typeof category !== "string" || category.trim().length === 0)) {
+      return NextResponse.json(
+        { error: "Invalid 'category'. Must be a non-empty string." },
+        { status: 400 }
+      );
+    }
+
+    // 6. Validate 'material' (optional, non-empty string)
+    if (material && (typeof material !== "string" || material.trim().length === 0)) {
+      return NextResponse.json(
+        { error: "Invalid 'material'. Must be a non-empty string." },
+        { status: 400 }
+      );
+    }
+
+    // 7. Validate 'ounces' (optional, positive integer)
+    if (ounces !== undefined && ounces !== null && (!Number.isInteger(ounces) || ounces <= 0)) {
+      return NextResponse.json(
+        { error: "Invalid 'ounces'. Must be a positive integer." },
+        { status: 400 }
+      );
+    }
+
+    // 8. Validate 'location' (optional, non-empty string)
+    if (location && (typeof location !== "string" || location.trim().length === 0)) {
+      return NextResponse.json(
+        { error: "Invalid 'location'. Must be a non-empty string." },
+        { status: 400 }
+      );
+    }
+
+    // 9. Validate 'qtyTotal' (optional, non-negative integer, defaults to 0)
+    if (qtyTotal !== undefined && (!Number.isInteger(qtyTotal) || qtyTotal < 0)) {
+      return NextResponse.json(
+        { error: "Invalid 'qtyTotal'. Must be a non-negative integer." },
+        { status: 400 }
+      );
+    }
+
     const trimmedName = name.trim();
 
     // === Create record ===
@@ -102,11 +142,11 @@ export async function POST(req: NextRequest) {
         description: description?.trim() || null,
         primaryImageUrl: primaryImageUrl || null,
         imageUrls: imageUrls || [],
-        qtyTotal: 0, // required field in schema
-        // optional fields omitted in contract, set explicitly to null
-        material: null,
-        ounces: null,
-        location: null,
+        category: category?.trim() || null,
+        material: material?.trim() || null,
+        ounces: ounces || null,
+        location: location?.trim() || null,
+        qtyTotal: qtyTotal ?? 0, // defaults to 0 if not provided
       },
     });
 
