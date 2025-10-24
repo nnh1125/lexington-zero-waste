@@ -20,8 +20,8 @@ export async function GET(req: NextRequest) {
     console.log(users);
     return NextResponse.json({ items: users, page, limit, total }, { status: 200 });
   }
-  catch (error) {
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 400 });
+  catch (err) {
+    return NextResponse.json({ error: String(err) }, { status: 400 });
   }
 
 }
@@ -44,7 +44,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(newUser, { status: 200 });
   } catch (err) {
-    console.error("POST /api/users error:", err);
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+    return NextResponse.json({ error: String(err) }, { status: 400 });
   }
 }
