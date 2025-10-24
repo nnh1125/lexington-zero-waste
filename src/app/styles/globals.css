@@ -49,9 +49,9 @@ html { scroll-behavior: smooth; }
   --fs-title: clamp(2.75rem, 6vw, 5rem);     /* 60pt ≈ 80px = 5rem max */
   --fs-h1:    clamp(1.875rem, 4vw, 2.917rem);/* 35pt ≈ 46.7px */
   --fs-sub:   clamp(1.25rem, 3vw, 2.083rem); /* 25pt ≈ 33.3px */
-  --fs-p:     clamp(1rem, 2.2vw, 1.667rem);  /* 20pt ≈ 26.7px */
+  --fs-p:     clamp(1rem, 1.5vw, 1.667rem);  /* 20pt ≈ 26.7px */
   --fs-help:  clamp(0.9375rem, 1.8vw, 1.333rem); /* 16pt ≈ 21.3px */
-  --fs-btn:   clamp(1.125rem, 2.6vw, 2.5rem);/* 30pt ≈ 40px */
+  --fs-btn:   clamp(1rem, 1.5vw, 2rem);/* 30pt ≈ 40px */
   --fs-nav:   clamp(1rem, 2vw, 1.667rem);    /* 20pt */
 
   /* — Radius / Spacing / Shadows — */
