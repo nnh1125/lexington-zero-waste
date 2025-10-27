@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
 
 // POST /api/users accepts { clerkId, email, name?, phone?, city?, role? }
 // Body:
-// { clerkId, email, name?, phone?, city?, role? }
+// { clerkId, email, name, phone?, city?, role? }
 // the one with “?” is optional
 // Response:
 // 200: returns created row
@@ -45,9 +45,9 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { clerkId, email, name, phone, city, role } = body;
 
-    if (!clerkId || !email) {
+    if (!clerkId || !email || !name) {
       return NextResponse.json(
-        { error: 'Missing clerkId or email' },
+        { error: 'Missing clerkId, email, or name' },
         { status: 400 }
       );
     }
