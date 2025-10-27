@@ -1,11 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
+// GET /api/users
+// Params: optional
+// Response: an array of json objects
+// 200: { items:[User], page, limit, total }
+// 400, 401,... for errors
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = parseInt(searchParams.get('limit') || '10', 10);
+    let page = parseInt(searchParams.get('page') || '1', 10);
+    page = (page < 1) ? 1 : page;
+    let limit = parseInt(searchParams.get('limit') || '10', 10);
+    limit = (limit < 1) ? 10 : limit;
 
     const skip = (page - 1) * limit;
 
@@ -26,6 +33,13 @@ export async function GET(req: NextRequest) {
 
 }
 
+// POST /api/users accepts { clerkId, email, name?, phone?, city?, role? }
+// Body:
+// { clerkId, email, name?, phone?, city?, role? }
+// the one with “?” is optional
+// Response:
+// 200: returns created row
+// 400,... error codes
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
