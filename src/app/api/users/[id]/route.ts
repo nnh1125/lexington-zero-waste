@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
+/*
+GET /api/users/:id
+Params: id: string (uuid)
+Response:
+200: a json user object
+404: { "error":"NOT_FOUND" }
+422 (bad id shape): { "error":"VALIDATION_ERROR", "details":{...} }
+*/
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const userId = params.id;
@@ -33,10 +41,18 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 
 }
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+/*
+PATCH /api/users/:id
+Body (all optional): { name, phone, city, role? }
+If role present, check if admin
+Response
+200: returns updated record
+200 updated user; 404 unknown; 403 insufficient role; 422 invalid.
+*/
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }>}) {
   try {
 
-    const { id } = params;
+    const { id } = await params;
     const body = await req.json();
     const { role } = body;
     
