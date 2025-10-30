@@ -1,11 +1,13 @@
 ---
 name: Ticket Name
-about: 'Assigned To: '
+about: For Weekly Tickets
 title: ''
 labels: ''
 assignees: ''
 
 ---
+
+## Assigned To: 
 
 # Summary
 
