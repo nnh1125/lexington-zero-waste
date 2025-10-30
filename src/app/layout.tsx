@@ -61,8 +61,8 @@ export default function RootLayout({
           {/* This is how you use the Header componenet */}
           {/* You pass in props and for the content you pass in whatever client componenet is needed */}
           <Header
-          titleColor = "#FFF9EB"
-          headerColor='#08455A'
+          titleColor = "var(--neutral-light)"
+          headerColor='var(--primary)' 
           rightContent={
             <>
             <AboutUs/>
