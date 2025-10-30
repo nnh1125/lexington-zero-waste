@@ -15,8 +15,6 @@ assignees: ''
 
 # Notes
 
-# Testing
-
-# Acceptance Criteria
+# Testing/Acceptance Criteria
 
 # Resources
