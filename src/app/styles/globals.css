@@ -46,7 +46,7 @@ html { scroll-behavior: smooth; }
 
   /* Sizes from spec (pt→px→rem at 16px root).
      Use clamp() for responsive scaling. */
-  --fs-title: clamp(2.75rem, 6vw, 5rem);     /* 60pt ≈ 80px = 5rem max */
+  --fs-title: clamp(2.75rem, 6vw, 5.417rem);     /* 65pt ≈ 86.67px = 5.417rem max */
   --fs-h1:    clamp(1.875rem, 4vw, 2.917rem);/* 35pt ≈ 46.7px */
   --fs-sub:   clamp(1.25rem, 3vw, 2.083rem); /* 25pt ≈ 33.3px */
   --fs-p:     clamp(1rem, 1.5vw, 1.667rem);  /* 20pt ≈ 26.7px */
