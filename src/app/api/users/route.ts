@@ -24,11 +24,15 @@ export async function GET(req: NextRequest) {
       prisma.user.count(),
     ]);
 
+    if (!users) {
+      return NextResponse.json({ error: 'No users found' }, { status: 404 });
+    }
+
     console.log(users);
     return NextResponse.json({ items: users, page, limit, total }, { status: 200 });
   }
   catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 400 });
+    return NextResponse.json({ error: String(err) }, { status: 500 });
   }
 
 }
@@ -36,7 +40,7 @@ export async function GET(req: NextRequest) {
 // POST /api/users accepts { clerkId, email, name?, phone?, city?, role? }
 // Body:
 // { clerkId, email, name, phone?, city?, role? }
-// the one with “?” is optional
+// the one with "?" is optional
 // Response:
 // 200: returns created row
 // 400,... error codes
@@ -58,6 +62,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(newUser, { status: 200 });
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 400 });
+    return NextResponse.json({ error: String(err) }, { status: 500 });
   }
 }
