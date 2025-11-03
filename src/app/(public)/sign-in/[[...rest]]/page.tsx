@@ -3,6 +3,7 @@
 // Import pre-built clerk components
 import * as Clerk from '@clerk/elements/common'
 import * as SignIn from '@clerk/elements/sign-in'
+import bg from '../../bg_food.png'
 import {
   ClerkProvider,
   SignInButton,
@@ -30,36 +31,38 @@ const togglePasswordVisibility = () => {
   return (
     // Wrap all components in a flex column
     <div
-      className="flex flex-col justify-between min-h-screen bg-[#FFF9EB] text-[#08455A]"
-    // style={{
-    //   backgroundSize: "cover"  
-    // }}
+      className="flex flex-col justify-between min-h-screen bg-neutral-light text-primary bg-cover"
+      style={{ backgroundImage: `url(${bg.src})` }}
       >
       {/* Styled header */}
-      <header className="bg-[#08455A] text-white p-4 font-semibold text-xl">
+      <header className="bg-[#08455A] text-white p-4 font-semibold text-xl z-999">
         LexWareShare
       </header>
 
       {/* Wrap all text and fields in a centered flex column */}
       <div className="flex flex-col items-center mt-8 mb-8 gap-4">
+        
+        {/* Box */}
+        <div className="bg-white rounded-2xl shadow-xl p-10 flex flex-col items-center w-[750px] max-w-[90%]"
+          style={{ boxShadow: "0px 0px 4px 0px rgba(0,0,0,0.25)" }}
+        >
         {/* Log In heading */}
-        <h1 className="text-title font-display text-[65px]">
+        <h1 className="text-2xl text-primary text-center mb-1 font-display text-[60px]">
           Log In
         </h1>
 
         {/* Create account message */}
-        <p className="text-sub font-sans">
+        <p className="text-center text-primary mt-0 text-[23px] font-sans">
           Don't have an account yet?{' '}
           {/* Link to sign up page */}
           <Link
             href="/sign-up"
-            className="text-sub font-sans underline" >
+            className="text-center text-primary mt-0 text-[23px] font-sans underline">
             Sign up
           </Link>
         </p>
 
-        {/* Athentication context */}
-        <ClerkProvider>
+
           {/* Initializes sign in flow */}
           <SignIn.Root>
             {/* Defines first step of sign in process */}
@@ -70,13 +73,16 @@ const togglePasswordVisibility = () => {
                 {/* Email field */}
                 <Clerk.Field
                   name="identifier"
-                  className = "text-nav font-display flex flex-col">
-                  <Clerk.Label className = "font-display text-black text-[20px]">
-                    Email Address<span className="text-[#FF4D3D]">*</span>
+                  className = "text-nav font-display flex flex-col gap-0">
+
+                    
+                  <Clerk.Label className = "mb-0 text-black text-[20px]">
+                    Email Address<span className="text-danger">*</span>
                   </Clerk.Label>
                   <Clerk.Input
                     type="email"
-                    className="text-[18px] text-black w-[650px] h-[50px] p-2 border-[2px] border-[#08455A] rounded-md bg-[#FFFFFF] pt-[15px]"/>
+                    className="text-[18px] text-black w-[650px] h-[50px] p-2 border-[2px] border-primary rounded-md pt-[15px]"
+                    required/>
                   {/* Sends email value to API when form is submitted */}
                   <Clerk.FieldError />
                 </Clerk.Field>
@@ -85,14 +91,15 @@ const togglePasswordVisibility = () => {
                 <Clerk.Field
                   name="password"
                   className = "text-nav font-display flex flex-col">
-                  <Clerk.Label className = "font-display text-black text-[20px]">
+                  <Clerk.Label className = "mb-0 text-black text-[20px]">
                     {/* Red * next to field name */}
-                    Password<span className="text-[#FF4D3D]">*</span>
+                    Password<span className="text-danger">*</span>
                   </Clerk.Label>
                   <div className="relative w-[650px] h-[50px]">
                     <Clerk.Input
                       type={showPassword ? "text" : "password"} // Changes visibility of text
-                      className="text-[18px] text-black w-[650px] h-[50px] p-2 border-[2px] border-[#08455A] rounded-md bg-[#FFFFFF] pt-[15px]"/>
+                      className="text-[18px] text-black w-[650px] h-[50px] p-2 border-[2px] border-primary rounded-md pt-[15px]"
+                      required/>
                     {/* Shows future password errors */}
                     <Clerk.FieldError />
                     {/* Toggle visibility eye button */}
@@ -105,14 +112,14 @@ const togglePasswordVisibility = () => {
                       {showPassword ? (
                       <EyeOff
                         className="w-10 h-10"
-                        fill="#037C57"
-                        stroke="#FFFFFF"
+                        fill="var(--secondary-1)"
+                        stroke="white"
                         strokeWidth="2"/>
                       ) : (
                       <Eye
                         className="w-10 h-10"
-                        fill="#037C57"
-                        stroke="#FFFFFF"
+                        fill="var(--secondary-1)"
+                        stroke="white"
                         strokeWidth="2"/>
                       )}
                     </button>
@@ -122,10 +129,11 @@ const togglePasswordVisibility = () => {
                 {/* Submit button */}
                 <SignIn.Action 
                   submit 
-                  className="text-[32px] w-[650px] h-[60px] bg-[#037C57] text-white rounded-lg hover:bg-[#026445] text-btn font-display pt-[5px]"
+                  className="text-[32px] w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px]"
                   style={{ boxShadow: "4px 4px 0px 0px #08455A"}}
                   >
                   Log In
+  
                 </SignIn.Action>
 
                 {/* Forgot passowrd link for future implementation */}
@@ -140,11 +148,11 @@ const togglePasswordVisibility = () => {
               </div>
             </SignIn.Step>
           </SignIn.Root>
-        </ClerkProvider>
+        </div>
       </div>
 
       {/* Footer */}
-      <footer className="bg-[#08455A] text-yellow-400 text-center text-sm p-4">
+      <footer className="bg-primary text-yellow-400 text-center text-sm p-4">
         © 2025 Lexington Zero Waste<br />
         <span>lexzerowaste.org | Facebook</span>
       </footer>
