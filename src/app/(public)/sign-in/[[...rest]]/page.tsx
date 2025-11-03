@@ -21,6 +21,11 @@ import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
 export default function Page() {
+  
+const handleSubmit = () => {
+      
+      alert("Log in button clicked");
+    };
 
 // Stated variable and function to toggle password visibility
 const [showPassword, setShowPassword] = useState(false);
@@ -47,12 +52,12 @@ const togglePasswordVisibility = () => {
           style={{ boxShadow: "0px 0px 4px 0px rgba(0,0,0,0.25)" }}
         >
         {/* Log In heading */}
-        <h1 className="text-2xl text-primary text-center mb-1 font-display text-[60px]">
+        <h1 className="text-primary text-center mb-1 font-display text-[60px]">
           Log In
         </h1>
 
         {/* Create account message */}
-        <p className="text-center text-primary mt-0 text-[23px] font-sans">
+        <p className="text-center text-primary mt-0 pb-[20px] text-[23px] font-sans">
           Don't have an account yet?{' '}
           {/* Link to sign up page */}
           <Link
@@ -82,9 +87,10 @@ const togglePasswordVisibility = () => {
                   <Clerk.Input
                     type="email"
                     className="text-[18px] text-black w-[650px] h-[50px] p-2 border-[2px] border-primary rounded-md pt-[15px]"
-                    required/>
+                    required
+                    />
                   {/* Sends email value to API when form is submitted */}
-                  <Clerk.FieldError />
+                  <Clerk.FieldError className = "text-red"/>
                 </Clerk.Field>
 
                 {/* Password field */}
@@ -101,7 +107,7 @@ const togglePasswordVisibility = () => {
                       className="text-[18px] text-black w-[650px] h-[50px] p-2 border-[2px] border-primary rounded-md pt-[15px]"
                       required/>
                     {/* Shows future password errors */}
-                    <Clerk.FieldError />
+                    <Clerk.FieldError className = "text-red"/>
                     {/* Toggle visibility eye button */}
                     <button
                       type="button"
@@ -131,6 +137,7 @@ const togglePasswordVisibility = () => {
                   submit 
                   className="text-[32px] w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px]"
                   style={{ boxShadow: "4px 4px 0px 0px #08455A"}}
+                  // onClick={handleSubmit}
                   >
                   Log In
   

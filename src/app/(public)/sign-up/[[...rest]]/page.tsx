@@ -4,6 +4,7 @@
 import * as Clerk from '@clerk/elements/common'
 import * as SignUp from '@clerk/elements/sign-up'
 import bg from '../../bg_food.png'
+import { useRouter } from 'next/navigation'
 import {
   ClerkProvider,
   SignInButton,
@@ -57,6 +58,10 @@ export default function Page() {
     setShowPassword(!showPassword);
   };
 
+  const handleSubmit = () => {
+      alert("Sign up button clicked");
+    };
+
     return (
         // Wraps entire page in flex column
         <div className="flex flex-col justify-between min-h-screen text-primary bg-contain"
@@ -75,7 +80,6 @@ export default function Page() {
                     <div className="bg-white rounded-2xl shadow-xl p-10 flex flex-col items-center w-[750px] max-w-[90%]"
                     style={{ boxShadow: "0px 0px 4px 0px rgba(0,0,0,0.25)" }}
                     >
-
                     
                     {/* Create An Account heading */}
                     <h1 className="text-2xl text-primary text-center mb-1 font-display text-[60px]">
@@ -83,7 +87,7 @@ export default function Page() {
                     </h1>
                     
                     {/* Log in message */}
-                    <p className="text-center text-primary mt-0 text-[23px] font-sans">
+                    <p className="text-center text-primary mt-0 text-[23px] pb-[20px] font-sans">
                         Already have an account? {' '}
                         {/* Link to log in page */}
                         <Link href="/sign-in" className="underline text-[25px] font-sans">
@@ -321,7 +325,7 @@ export default function Page() {
                                         submit 
                                         className="w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px]"
                                         style={{ boxShadow: "4px 4px 0px 0px var(--color-primary)" }}
-                                        disabled={!!passwordError || !confirmPassword}
+                                        onClick={handleSubmit}
                                         >
                                         Create My Account
                                     </SignUp.Action>
