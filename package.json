@@ -23,12 +23,8 @@
     "@clerk/elements": "^0.23.73",
     "@clerk/nextjs": "^6.32.2",
     "@prisma/client": "^6.16.2",
-<<<<<<< HEAD
     "@tailwindcss/cli": "^4.1.14",
     "@tailwindcss/vite": "^4.1.14",
-=======
-    "lucide-react": "^0.546.0",
->>>>>>> ebfe311655b922957d4ff5c118c517f23c811c88
     "next": "15.5.4",
     "prisma": "^6.16.2",
     "react": "19.1.0",
