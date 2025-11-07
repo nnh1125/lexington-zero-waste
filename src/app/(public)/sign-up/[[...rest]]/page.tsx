@@ -96,7 +96,11 @@ export default function Page() {
                     </p>
 
                         {/* Initializes sign up flow */}
-                        <SignUp.Root>
+                        <SignUp.Root
+                            /*clerk onsubmit => api call*/
+                        
+                        >
+
                             {/* Defines first step of sign up process*/}
                             <SignUp.Step name="start">
                             {/* Wraps all fields in centered flex column */}
