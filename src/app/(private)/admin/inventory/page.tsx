@@ -3,10 +3,10 @@ import InventoryItems from "./InventoryItems";
 
 export default function Page() {
   return (
-    <main className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col gap-8">
+    <main className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col gap-8 px-[5vw] py-[4vh]">
         {/* Titles and dropdowns */}
         <div>
-            <h1 className="font-display text-sub text-secondary">Track Inventory</h1>
+            <h1 className="font-display text-sub text-black">Track Inventory</h1>
             <div className="flex justify-between font-display content-end">
                 <div className="flex gap-4 font-display">
                     <div className="border border-gray-300 rounded-md px-4 py-2 flex items-center gap-2">
@@ -49,6 +49,7 @@ export default function Page() {
 
         {/* Inventory items table */}
         <div>
+            <InventoryItems />
             <InventoryItems />
         </div>
 
