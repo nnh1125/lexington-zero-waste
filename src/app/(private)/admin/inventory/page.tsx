@@ -3,9 +3,9 @@ import InventoryItems from "./InventoryItems";
 
 export default function Page() {
   return (
-    <main className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col gap-8 px-[5vw] py-[4vh]">
+    <main className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
         {/* Titles and dropdowns */}
-        <div>
+        <div className="mb-8">
             <h1 className="font-display text-sub text-black">Track Inventory</h1>
             <div className="flex justify-between font-sans mt-[-2vh] items-end">
                 <div className="flex gap-4 items-end">
@@ -72,7 +72,52 @@ export default function Page() {
         </div>
 
         {/* pagination */}
-        <div>
+        <div className="font-sans">
+            <div className="flex items-start justify-center gap-4 text-lg select-none">
+                {/* Previous */}
+                <button
+                    className="flex flex-col items-center gap-1 text-gray-400 hover:text-black disabled:text-gray-300 py-[0.6vh]"
+                    disabled
+                >
+                    <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    <span className="font-medium">Previous</span>
+                </button>
+
+                {/* Page numbers */}
+                <div className="flex items-center gap-3">
+                    <button className="font-bold underline">1</button>
+                    <button className="hover:underline">2</button>
+                    <button className="hover:underline">3</button>
+                    <button className="hover:underline">4</button>
+                    <button className="hover:underline">5</button>
+                    <button className="hover:underline">6</button>
+                    <button className="hover:underline">7</button>
+                </div>
+
+                {/* Next */}
+                <button className="flex flex-col items-center gap-1 text-black hover:underline py-[0.6vh]">
+                    <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                    <span className="font-medium">Next</span>
+                </button>
+                </div>
 
         </div>
     </main>
