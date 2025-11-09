@@ -2,11 +2,96 @@ import CreateAccountButton from "./_components/CreateAccountButton";
 import LoginButton from "./_components/LoginButton";
 import HomeInfoSection from "./_components/HomeInfoSection";
 import Link from "next/link";
+import bg from './bg_food.png';
+import exampleImg from './example_img.png';
 
 export default function LandingPage() {
   return (
-    <>
-      <h1>LexShareWare</h1>
-    </>
+    <main className="">
+      <div className="flex flex-col w-full">
+        <div className="flex-col flex-wrap bg-cover bg-center min-h-screen flex w-full items-center justify-center"
+        style={{ backgroundImage: `url(${bg.src})` }}
+        >
+          <div className="flex flex-col items-center">
+            <h1 className="font-display text-h1 font-medium leading-normal text-center text-secondary max-w-[30vw]">
+            Welcome to LexShareWare</h1>
+            <p className="font-sans text-p text-primary text-center max-w-[50vw] mb-[3vh]">
+              We are on a mission to provide reusable dishware to the entire
+              Lexington, MA community. Sign up to access our extensive lending
+              library of materials.
+            </p>
+
+            <button className="font-display text-center text-btn text-primary bg-accent py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw] mb-[1.5vh]">
+              Create An Account
+            </button>
+            <button className="font-display text-primary text-btn bg-accent-orange py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw]">
+              Log in
+            </button>
+            <div className="flex flex-col items-center mt-4 justify-center absolute bottom-[-3vh]">
+              <p className="font-display text-secondary text-p font-medium leading-normal ">Learn more about us.</p>
+              <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 38 38" fill="#037C57">
+                <path d="M37.0667 20.4212C37.5425 21.0149 37.7854 21.7618 37.7497 22.5218C37.714 23.2818 37.4023 24.0027 36.873 24.5493L36.5824 24.8149L20.9574 37.3149C20.4556 37.7164 19.8422 37.9535 19.2007 37.9937C18.5593 38.034 17.9211 37.8755 17.373 37.5399L17.0511 37.3149L1.42612 24.8149C0.803023 24.3191 0.392715 23.6041 0.278991 22.8159C0.165268 22.0278 0.356708 21.226 0.814214 20.5742C1.27172 19.9225 1.96078 19.4699 2.74067 19.3091C3.52055 19.1482 4.33243 19.2911 5.0105 19.7087L5.33237 19.9337L19.0042 30.8743L32.6761 19.9368C32.9966 19.6802 33.3645 19.4892 33.7587 19.3749C34.153 19.2605 34.566 19.2249 34.974 19.2702C35.382 19.3155 35.7771 19.4407 36.1368 19.6387C36.4964 19.8367 36.8135 20.1037 37.0699 20.4243L37.0667 20.4212ZM37.0667 1.67116C37.5425 2.26489 37.7854 3.01181 37.7497 3.77182C37.714 4.53183 37.4023 5.25272 36.873 5.79928L36.5824 6.06491L20.9574 18.5649C20.4556 18.9664 19.8422 19.2035 19.2007 19.2437C18.5593 19.284 17.9211 19.1255 17.373 18.7899L17.0511 18.5649L1.42612 6.06491C0.803023 5.56907 0.392715 4.85407 0.278991 4.06593C0.165268 3.27779 0.356708 2.47597 0.814214 1.82421C1.27172 1.17245 1.96078 0.719932 2.74067 0.559067C3.52055 0.398203 4.33243 0.541129 5.0105 0.958657L5.33237 1.18366L19.0042 12.1243L32.6761 1.18678C32.9966 0.930179 33.3645 0.739233 33.7587 0.624854C34.153 0.510476 34.566 0.474907 34.974 0.520179C35.382 0.565451 35.7771 0.690678 36.1368 0.888703C36.4964 1.08673 36.8135 1.35367 37.0699 1.67428L37.0667 1.67116Z" fill="#037C57" />
+              </svg>
+            </div>
+          </div>
+      </div>
+
+        <div className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
+          <div className="mr-10px">
+            <h2 className="font-display text-h1 text-[#FFF9EB]">Our Story</h2>
+            <p className="max-w-[50vw]">
+              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project.
+            </p>
+          </div>
+          <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_#88D497] rounded-[20%/30%] border-[3px] border-secondary-light" src={exampleImg.src} alt="example" />
+        </div>
+
+        <div className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
+          <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_#88D497] rounded-[20%/30%] border-[3px] border-secondary-light" src={exampleImg.src} alt="example" />
+          <div>
+            <h2 className="font-display text-h1 text-[#FFF9EB] text-right">Our Mission</h2>
+            <p className="text-right max-w-[50vw]">
+              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project.
+            </p>
+          </div>
+        </div>
+        
+        <div className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
+          <div>
+            <h2 className="font-display text-h1 text-[#FFF9EB]">Get Involved</h2>
+            <p className="max-w-[50vw]">
+              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project.
+            </p>
+          </div>
+          <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_#88D497] rounded-[20%/30%] border-[3px] border-secondary-light" src={exampleImg.src} alt="example" />
+        </div>
+
+        <div className="flex-col bg-cover bg-center w-full flex items-center justify-center bg-secondary-light w-80vw px-[10vw] py-[10vh]">
+            <h1 className="font-display text-h1 text-primary mb-2">
+              Curious to Learn More?</h1>
+            <p className="font-sans text-base text-gray-700 w-[85vw] text-center">Learn about the Lexington Zero Waste Collaborative at lexzerowaste.com or contact us at example@lexzerowaste.org.</p>
+          
+        </div>
+      </div>    
+    
+    <CreateAccountButton />
+    <LoginButton />
+    <HomeInfoSection />
+     <Link href="/create-account">
+      Create An Account
+    </Link>
+
+    </main>
   );
 }

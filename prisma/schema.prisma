@@ -41,10 +41,11 @@ model User {
 
 model Dishware {
   id          String   @id @default(cuid())
-  name        String
+  name        String 
   material    String?
   ounces      Int?
   location    String?
+  category    String?
   primaryImageUrl String?          // cover image URL
   imageUrls       String[] @db.Text // gallery URLs (ordered)
   description     String?
