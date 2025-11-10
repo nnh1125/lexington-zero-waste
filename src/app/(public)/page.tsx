@@ -4,10 +4,23 @@ import HomeInfoSection from "./_components/HomeInfoSection";
 import Link from "next/link";
 import bg from './bg_food.png';
 import exampleImg from './example_img.png';
+import Header from '@/components/Header'
+import Login from '@/components/client/Login'
+import AboutUs from '@/components/client/AboutUs'
 
 export default function LandingPage() {
   return (
     <main className="">
+      <Header
+          titleColor = "var(--neutral-light)"
+          headerColor="var(--primary)"
+          rightContent={
+            <>
+            <AboutUs/>
+            <Login/>
+            </>
+          }
+          />
       <div className="flex flex-col w-full">
         <div className="flex-col flex-wrap bg-cover bg-center min-h-screen flex w-full items-center justify-center"
         style={{ backgroundImage: `url(${bg.src})` }}
