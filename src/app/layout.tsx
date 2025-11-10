@@ -9,6 +9,13 @@ import {
 } from '@clerk/nextjs'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './styles/globals.css'
+import Header from '@/components/Header'
+import User from '@/components/client/User'
+import Login from '@/components/client/Login'
+import SignIn from '@/components/client/Signin'
+import Footer from '@/components/Footer'
+import AboutUs from '@/components/client/AboutUs'
+import { title } from 'process'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -37,7 +44,7 @@ export default function RootLayout({
       }}>
       <html lang="en">
         <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-          <header className="flex justify-end items-center p-4 gap-4 h-16">
+          {/* <header className="flex justify-end items-center p-4 gap-4 h-16">
             <SignedOut>
               <SignInButton />
               <SignUpButton>
@@ -49,8 +56,22 @@ export default function RootLayout({
             <SignedIn>
               <UserButton />
             </SignedIn>
-          </header>
+          </header> */}
+
+          {/* This is how you use the Header componenet */}
+          {/* You pass in props and for the content you pass in whatever client componenet is needed */}
+          <Header
+          titleColor = "var(--neutral-light)"
+          headerColor='var(--primary)' 
+          rightContent={
+            <>
+            <AboutUs/>
+            <Login/>
+            </>
+          }
+          />
           {children}
+          <Footer/>
         </body>
       </html>
     </ClerkProvider>
