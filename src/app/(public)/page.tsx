@@ -96,10 +96,6 @@ export default function LandingPage() {
     <CreateAccountButton />
     <LoginButton />
     <HomeInfoSection />
-     <Link href="/create-account">
-      Create An Account
-    </Link>
-
     </main>
   );
 }
