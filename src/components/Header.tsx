@@ -8,8 +8,10 @@ interface HeaderProps {
 
 export default function Header({titleColor, headerColor, rightContent}: HeaderProps) {
   return (
-    <header className={`flex items-center justify-between p-4 shadow bg-[${headerColor}]`}>
-      <div className={`font-bold`} style={{ fontSize: 'var(--fs-nav)', color: titleColor }}>LexShareWare</div>
+    <header className={`flex items-center justify-between p-4 shadow`}
+            style={{ backgroundColor: headerColor }}>
+      <div className={`font-bold text-[var(--fs-nav)]`}
+            style={{ color : titleColor }}>LexShareWare</div>
       <div className="flex gap-8">{rightContent}</div>
     </header>
   );
