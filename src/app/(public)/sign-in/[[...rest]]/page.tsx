@@ -3,6 +3,7 @@
 // Import pre-built clerk components
 import * as Clerk from '@clerk/elements/common'
 import * as SignIn from '@clerk/elements/sign-in'
+import { useSignIn } from "@clerk/nextjs";
 import bg from '../../bg_food.png'
 import {
   ClerkProvider,
@@ -22,11 +23,6 @@ import { Eye, EyeOff } from 'lucide-react';
 
 export default function Page() {
   
-const handleSubmit = () => {
-      
-      alert("Log in button clicked");
-    };
-
 // Stated variable and function to toggle password visibility
 const [showPassword, setShowPassword] = useState(false);
 const togglePasswordVisibility = () => {
@@ -69,7 +65,8 @@ const togglePasswordVisibility = () => {
 
 
           {/* Initializes sign in flow */}
-          <SignIn.Root>
+          <SignIn.Root
+          >
             {/* Defines first step of sign in process */}
             <SignIn.Step name="start">
               {/* Wrap all forms in flex column */}
@@ -137,7 +134,7 @@ const togglePasswordVisibility = () => {
                   submit 
                   className="text-[32px] w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px]"
                   style={{ boxShadow: "4px 4px 0px 0px #08455A"}}
-                  // onClick={handleSubmit}
+                  // onClick={signin}
                   >
                   Log In
   
