@@ -92,7 +92,6 @@ export default function EditItemPage() {
                     </div>
                 </div>
             </div>
-
         </div>
     )
 }
