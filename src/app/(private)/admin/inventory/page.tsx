@@ -1,7 +1,11 @@
+import {prisma} from "@/lib/prisma";
 import InventoryItems from "./InventoryItems";
 
 
-export default function Page() {
+export default async function Page() {
+    const dishware = await prisma.dishware.findMany({
+        orderBy : { createdAt: "desc"},
+    });
   return (
     <main className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
         {/* Titles and dropdowns */}
@@ -67,8 +71,9 @@ export default function Page() {
 
         {/* Inventory items table */}
         <div>
-            <InventoryItems />
-            <InventoryItems />
+            {dishware.map((dish: any) => (
+            <InventoryItems key={dish.id} dish={dish} />
+            ))}
         </div>
 
         {/* pagination */}
