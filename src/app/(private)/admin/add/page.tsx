@@ -1,7 +1,87 @@
+import sampleImage from "./ceramic_plates 1.png";
+
 export default function AddItemPage() {
     return (
-        <div>
-            
+        <div className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
+            {/* upper portion */}
+            <div className="font-sans flex flex-col">
+                <div className="font-display flex flex-row justify-between items-center">
+                    <div className="flex flex-row justify-between items-center mb-4 content-center"> 
+                        <h2 className="text-sub text-blacks mr-4 mt-[1vh]">Add Item</h2>
+                        {/* <button className="flex items-center gap-2 justify-center text-center text-[1rem] text-[#CC3D30] rounded-[50px] border-[2px] border-[#CC3D30] shadow-[2px_2px_0_0_#CC3D30] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw]">Delete Item</button> */}
+                    </div>
+                    <div className="flex flex-row justify-between items-center mb-4">
+                        <button className="flex items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-orange border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw]">Cancel</button>
+                        <button className="flex items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw]">Save Changes</button>
+                    </div>
+                </div>
+                <hr className="my-4 border-gray-300 mt-[-2] h-2" />
+                <div className="flex flex-row">
+                    <div className="w-[65%] flex flex-col gap-4 pr-8">
+                        <div>
+                            <p>Item Name</p>
+                            <input className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[6vh] mb-[-8] w-[100%]" type="text" placeholder="Add item name" />
+                        </div>
+                        <div>
+                            <p>Description</p>
+                            <textarea className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[18vh] w-[100%]" placeholder="Add description" />
+                        </div>
+                        <div className="flex flex-row gap-12">
+                            <div>
+                                <p>Item Type</p>
+                                <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[10vw] justify-between">
+                                    <select className="appearance-none" >
+                                        <option>Select</option>
+                                        <option>Dish</option>
+                                    </select>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M19 9L12 16L5 9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            {/* <div>
+                                <p>Available</p>
+                                <input className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[7vw]" type="number" placeholder="0" />
+                            </div> */}
+                            <div>
+                                <p>Total Quantity</p>
+                                <input className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[7vw]" type="number" placeholder="0" />
+                            </div>
+                            <div>
+                                <p>Size</p>
+                                <input className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[10vw]" type="text" placeholder="Add size" />
+                            </div>
+                        </div>
+                        <div className="flex flex-row gap-8">
+                            <div>
+                                <p>Location</p>
+                                <input className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[10vw]" type="text" placeholder="Add location" />
+                            </div>
+                            <div>
+                                <p>Material</p>
+                                <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-1 py-1 h-[5vh] items-between">
+                                    Add tags
+                                    {/* Add button */}
+                                    <button className="text-2xl leading-none px-2 hover:text-[#143A4A]">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="relative w-[30vw] h-[40vh] rounded-xl border-2 border-gray-300 shadow-sm overflow-hidden flex items-center justify-center group cursor-pointer">
+                        <img className="w-[30vw] h-[40vh] absolute inset-0 object-contain object-cover opacity-50 group-hover:opacity-40 transition" src={sampleImage.src} alt="Ceramic Plates" />
+                        {/* Upload overlay */}
+                        <div className="relative flex flex-col items-center justify-center text-center">
+                            {/* Upload Icon */}
+                            <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" fill="none">
+                                <path d="M30 7.5V37.5M30 7.5L42.5 20M30 7.5L17.5 20M52.5 37.5V47.5C52.5 48.8261 51.9732 50.0979 51.0355 51.0355C50.0979 51.9732 48.8261 52.5 47.5 52.5H12.5C11.1739 52.5 9.90215 51.9732 8.96447 51.0355C8.02678 50.0979 7.5 48.8261 7.5 47.5V37.5" stroke="black" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+                            </svg>
+                            {/* Upload text */}
+                            <p className="text-black font-display mt-2">Upload Photo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     )
 }
