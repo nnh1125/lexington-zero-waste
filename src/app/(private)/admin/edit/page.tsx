@@ -84,7 +84,7 @@ export default function EditItemPage() {
                         <div className="relative flex flex-col items-center justify-center text-center">
                             {/* Upload Icon */}
                             <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" fill="none">
-                                <path d="M30 7.5V37.5M30 7.5L42.5 20M30 7.5L17.5 20M52.5 37.5V47.5C52.5 48.8261 51.9732 50.0979 51.0355 51.0355C50.0979 51.9732 48.8261 52.5 47.5 52.5H12.5C11.1739 52.5 9.90215 51.9732 8.96447 51.0355C8.02678 50.0979 7.5 48.8261 7.5 47.5V37.5" stroke="black" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M30 7.5V37.5M30 7.5L42.5 20M30 7.5L17.5 20M52.5 37.5V47.5C52.5 48.8261 51.9732 50.0979 51.0355 51.0355C50.0979 51.9732 48.8261 52.5 47.5 52.5H12.5C11.1739 52.5 9.90215 51.9732 8.96447 51.0355C8.02678 50.0979 7.5 48.8261 7.5 47.5V37.5" stroke="black" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
                             </svg>
                             {/* Upload text */}
                             <p className="text-black font-display mt-2">Upload Photo</p>
