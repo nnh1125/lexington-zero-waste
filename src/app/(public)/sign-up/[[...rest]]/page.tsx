@@ -33,38 +33,40 @@ export default function Page() {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [passwordError, setPasswordError] = useState("");
 
+    const [formSubmitted, setFormSubmitted] = useState(false);
+
+
     const { signUp, isLoaded, setActive } = useSignUp();
     const router = useRouter();
     
     // Add a ref to track if we've already synced
     const [hasSynced, setHasSynced] = useState(false);
 
+    
+
     // Save custom fields to Clerk's unsafeMetadata when form is submitted
     const handleFormSubmit = async () => {
-        if (!signUp) return;
-        
-        // Validate password confirmation
+        if (!signUp || !isLoaded) return;
+    
         const passwordField = document.querySelector('input[name="password"]') as HTMLInputElement;
         if (passwordField && passwordField.value !== confirmPassword) {
             setPasswordError("Passwords do not match");
             return;
         }
-        
+    
+        // Optionally update unsafeMetadata here
         try {
-            // Store custom fields in Clerk's unsafeMetadata
             await signUp.update({
-                unsafeMetadata: {
-                    phone,
-                    city,
-                    state,
-                    zipcode,
-                    organizationName
-                }
+                unsafeMetadata: { phone, city, state, zipcode, organizationName }
             });
         } catch (error) {
             console.error('Error updating metadata:', error);
         }
+    
+        // Mark form as submitted
+        setFormSubmitted(true);
     };
+    
 
     const togglePasswordVisibility = () => {
         setShowPassword(!showPassword);
@@ -81,68 +83,133 @@ export default function Page() {
     };
 
     // Watch for sign-up completion and sync to backend
+    // useEffect(() => {
+    //     const syncUserToBackend = async () => {
+    //         // Check if signup is complete and we haven't synced yet
+    //         if (!signUp || signUp.status !== "complete" || !signUp.createdUserId || hasSynced) {
+    //             console.log("Signup not complete / issue with signup/sync");
+    //             return;
+    //         }
+
+    //         console.log("Verification complete! Starting backend sync...");
+    //         setHasSynced(true); // Prevent duplicate syncs
+            
+
+    //         try {
+    //             // Get custom fields from unsafeMetadata
+    //             try {
+    //                 // Store custom fields in Clerk's unsafeMetadata
+    //                 await signUp.update({
+    //                     unsafeMetadata: {
+    //                         phone,
+    //                         city,
+    //                         state,
+    //                         zipcode,
+    //                         organizationName
+    //                     }
+    //                 });
+    //             } catch (error) {
+    //                 console.error('Error updating metadata:', error);
+    //             }
+    //             const metadata = signUp.unsafeMetadata as {
+    //                 phone?: string;
+    //                 city?: string;
+    //                 state?: string;
+    //                 zipcode?: string;
+    //                 organizationName?: string;
+    //             };
+
+    //             const userData = {
+    //                 clerkId: signUp.createdUserId,
+    //                 email: signUp.emailAddress || '',
+    //                 name: signUp.firstName || '',
+    //                 phone: metadata.phone || undefined,
+    //                 city: metadata.city || undefined,
+    //                 role: undefined
+    //             };
+
+    //             console.log('Sending user data to backend:', userData);
+
+    //             const response = await fetch('http://localhost:3000/api/users', {
+    //                 method: 'POST',
+    //                 headers: { 'Content-Type': 'application/json' },
+    //                 body: JSON.stringify(userData)
+    //             });
+
+    //             if (!response.ok) {
+    //                 const errorData = await response.json();
+    //                 console.error('Backend error:', errorData);
+    //                 throw new Error(`Backend sync failed: ${response.status} - ${errorData.error}`);
+    //             }
+
+    //             const result = await response.json();
+    //             console.log('User successfully synced to backend:', result);
+
+    //             // Clerk Elements handles setActive automatically, just redirect
+    //             router.push('/page.tsx');
+
+    //         } catch (error) {
+    //             console.error('Error syncing user to backend:', error);
+    //             alert('Account created in Clerk but there was an error saving to our database. Please contact support.');
+                
+    //             // Still redirect even if backend sync fails
+    //             router.push('/page.tsx');
+    //         }
+    //     };
+
+    //     // syncUserToBackend();
+
+    //     if (isLoaded) {
+    //         console.log("HELLOOOOOOOOOOOO");
+    //         syncUserToBackend();
+    //     }
+    // }, [signUp?.status, signUp?.createdUserId, isLoaded, hasSynced]);
+
     useEffect(() => {
         const syncUserToBackend = async () => {
-            // Check if signup is complete and we haven't synced yet
             if (!signUp || signUp.status !== "complete" || !signUp.createdUserId || hasSynced) {
                 return;
             }
-
-            console.log("Verification complete! Starting backend sync...");
-            setHasSynced(true); // Prevent duplicate syncs
-
+    
+            console.log("Form submitted! Syncing to backend...");
+            setHasSynced(true);
+    
+            const metadata = signUp.unsafeMetadata || {};
+            console.log("PHONE: ");
+            console.log(metadata.phone);
+            const userData = {
+                clerkId: signUp.createdUserId,
+                email: signUp.emailAddress,
+                name: signUp.firstName,
+                phone: metadata.phone,
+                city: metadata.city,
+                role: 'borrower'
+            };
+    
             try {
-                // Get custom fields from unsafeMetadata
-                const metadata = signUp.unsafeMetadata as {
-                    phone?: string;
-                    city?: string;
-                    state?: string;
-                    zipcode?: string;
-                    organizationName?: string;
-                };
-
-                const userData = {
-                    clerkId: signUp.createdUserId,
-                    email: signUp.emailAddress || '',
-                    name: signUp.firstName || '',
-                    phone: metadata.phone || undefined,
-                    city: metadata.city || undefined,
-                    role: undefined
-                };
-
-                console.log('Sending user data to backend:', userData);
-
                 const response = await fetch('http://localhost:3000/api/users', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(userData)
                 });
-
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    console.error('Backend error:', errorData);
-                    throw new Error(`Backend sync failed: ${response.status} - ${errorData.error}`);
-                }
-
-                const result = await response.json();
-                console.log('User successfully synced to backend:', result);
-
-                // Clerk Elements handles setActive automatically, just redirect
+    
+                if (!response.ok) throw new Error("Backend sync failed");
+    
+                console.log("User successfully synced:", await response.json());
                 router.push('/dashboard');
-
             } catch (error) {
-                console.error('Error syncing user to backend:', error);
-                alert('Account created in Clerk but there was an error saving to our database. Please contact support.');
-                
-                // Still redirect even if backend sync fails
+                console.error(error);
+                alert('Account created in Clerk but there was an error saving to our database.');
                 router.push('/dashboard');
             }
         };
-
-        if (isLoaded) {
+    
+        if (formSubmitted) {
+            console.log("sync user to backend")
             syncUserToBackend();
         }
-    }, [signUp?.status, signUp?.createdUserId, isLoaded, hasSynced]);
+    }, [formSubmitted, signUp, hasSynced, router]);
+    
 
     return (
         <div className="flex flex-col justify-between min-h-screen text-primary bg-contain"
@@ -400,7 +467,7 @@ export default function Page() {
                                             We sent a verification code to your email address
                                         </p>
 
-                                        <Clerk.Field name="code" className="font-display text-black text-[20px]">
+                                        <Clerk.Field name="code" className="ml-[10px] font-display text-black text-[20px]">
                                             <Clerk.Label>
                                                 Verification Code<span className="text-danger">*</span>
                                             </Clerk.Label>
