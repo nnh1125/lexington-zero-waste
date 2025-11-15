@@ -1,27 +1,82 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import React, { useState } from 'react';
 import sampleImage from "./ceramic_plates 1.png";
 
+interface DishForm {
+  name: string;
+  // description: string;
+  // qtyTotal: number;
+  // type: string;
+  // material: string;
+  // location: string;
+  // size: number;
+}
+
 export default function AddItemPage() {
-    const formRef = useRef<HTMLFormElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // const [formData, setFormData] = useState<FormData>({ itemName: '',
+  //                                                      description: '',
+  //                                                      quantity: 0,
+  //                                                      type: '',
+  //                                                      material: '',
+  //                                                      location: '',
+  //                                                      size: 0 });
 
   useEffect(() => {
     const form = formRef.current;
     if (!form) return;
 
-    const handler = (event: SubmitEvent) => {
+    const handler = async (event: SubmitEvent) => {
       event.preventDefault();
 
-      const formData = new FormData(form);
-      const itemName = formData.get("item-name-input") as string;
-      const itemDescription = formData.get("description-input") as string;
+      const fd = new FormData(form);
+    //   const data: FormData = {
+    //     itemName: fd.get("item-name-input") as string,
+    //     description: fd.get("description-input") as string,
+    //     quantity: Number(fd.get("quantity-input")),
+    //     type: fd.get("type-input") as string,
+    //     material: "glass",
+    //     location: fd.get("location-input") as string,
+    //     size: Number(fd.get("size-input"))
+    //   }
+    
+      const data: DishForm = {
+        name: "name",
+        // description: "description",
+        // qtyTotal: 0,
+        // type: "type",
+        // material: "material",
+        // location: "location",
+        // size: 0
+      }
+      
+      // console.log("Item name:", itemName);
+      // console.log("Description:", itemDescription);
 
-      console.log("Item name:", itemName);
-      console.log("Description:", itemDescription);
+      // for (const [key, value] of formData.entries()) {
+      //   console.log(`${key}: ${value}`);
+      // }
 
-      for (const [key, value] of formData.entries()) {
-        console.log(`${key}: ${value}`);
+      try {
+        // console.log('Sending data:', data);
+        const response = await fetch('/api/dishware', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data), // Send form data as JSON
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          console.log("Success: ", data);
+        } else {
+          const errorData = await response.json();
+          console.log("Server response: ", errorData);
+        }
+
+      } catch (err) {
+        console.error('Network error:', err);
       }
     };
 
@@ -33,6 +88,7 @@ export default function AddItemPage() {
         <div className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
             {/* upper portion */}
             <div className="font-sans flex flex-col">
+                <form ref={formRef} action="src/app/api/dishware" method="POST" id="add-item-form">
                 <div className="font-display flex flex-row justify-between items-center">
                     <div className="flex flex-row justify-between items-center mb-4 content-center"> 
                         <h2 className="text-sub text-blacks mr-4 mt-[1vh]">Add Item</h2>
@@ -44,7 +100,7 @@ export default function AddItemPage() {
                     </div>
                 </div>
                 <hr className="my-4 border-gray-300 mt-[-2] h-2" />
-                <form action="\submit-form" method="POST" id="add-item-form">
+                
                     <div className="flex flex-row">
                         <div className="w-[65%] flex flex-col gap-4 pr-8">
                             <div>
@@ -88,10 +144,10 @@ export default function AddItemPage() {
                                 </div>
                                 <div>
                                     <p>Material</p>
-                                    <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-1 py-1 h-[5vh] items-between" id="material-input" name="material-input">
+                                    <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-1 py-1 h-[5vh] items-between" id="material-input">
                                         Add tags
                                         {/* Add button */}
-                                        <button className="text-2xl leading-none px-2 hover:text-[#143A4A]">+</button>
+                                        <button name="material-input" className="text-2xl leading-none px-2 hover:text-[#143A4A]">+</button>
                                     </div>
                                 </div>
                             </div>
