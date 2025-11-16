@@ -1,22 +1,97 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-/**
- * GET /api/dishware/
- * Returns an array of json items representing all the dishware.
- * Params: None
- * 
- * Responses:
- * 200: full dishware database, array of json objects
- * 500: {error: "Failed to fetch dishware."}
- */
-export async function GET() {
+// /**
+//  * GET /api/dishware/
+//  * Returns an array of json items representing all the dishware.
+//  * Params: None
+//  * 
+//  * Responses:
+//  * 200: full dishware database, array of json objects
+//  * 500: {error: "Failed to fetch dishware."}
+//  */
+// export async function GET(req: NextRequest) {
+//   try {
+//     const searchParams = req.nextUrl.searchParams;
+//     const name = searchParams.get("name");
+//     const category = searchParams.get("category");
+//     const material = searchParams.getAll("material");
+//     const minQty = searchParams.get("minQty");
+    
+//     // Build dynamic 'where' clause based on provided filters
+//     const whereClause: any = {};
+//     if (name) {
+//       whereClause.name = { contains: name, mode: "insensitive" };
+//     }
+//     if (category) {
+//       whereClause.category = category;
+//     }
+//     if (material) {
+//       whereClause.material = material;
+//     }
+//     if (minQty) {
+//       whereClause.qtyTotal = {
+//         gte: parseInt(minQty),
+//       }
+//     }
+
+//     const dishware = await prisma.dishware.findMany({
+//       orderBy: { createdAt: "desc" },
+//     });
+
+//     return NextResponse.json(dishware, { status: 200 });
+//   } catch (error) {
+//     console.error("Error fetching dishware:", error);
+//     return NextResponse.json(
+//       { error: "Failed to fetch dishware." },
+//       { status: 500 }
+//     );
+//   }
+// }
+
+export async function GET(req: Request) {
   try {
+    const { searchParams } = new URL(req.url);
+
+    const materials = searchParams.getAll("material");
+    const amountAvailable = searchParams.get("amountAvailable");
+    const category = searchParams.get("category");
+    const name = searchParams.get("name");
+
+    const where: any = {};
+
+    if (materials.length > 0) {
+      where.material = { in: materials };
+    }
+
+    if (category) {
+      where.category = category;
+    }
+
+    if (name) {
+      where.name = {
+        contains: name,
+        mode: "insensitive",
+      };
+    }
+
+    // fetch with basic filters only
     const dishware = await prisma.dishware.findMany({
+      where,
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json(dishware, { status: 200 });
+    // apply amountAvailable filter in JS
+    let filtered = dishware;
+
+    if (amountAvailable) {
+      const amount = parseInt(amountAvailable, 10);
+      filtered = dishware.filter(
+        (d) => d.qtyTotal - d.qtyBorrowed >= amount
+      );
+    }
+
+    return NextResponse.json(filtered, { status: 200 });
   } catch (error) {
     console.error("Error fetching dishware:", error);
     return NextResponse.json(
@@ -25,6 +100,8 @@ export async function GET() {
     );
   }
 }
+
+
 
 /**
  * POST /api/dishware
