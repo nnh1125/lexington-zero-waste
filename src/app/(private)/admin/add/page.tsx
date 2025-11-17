@@ -6,12 +6,12 @@ import sampleImage from "./ceramic_plates 1.png";
 
 interface DishForm {
   name: string;
-  // description: string;
-  // qtyTotal: number;
-  // type: string;
-  // material: string;
-  // location: string;
-  // size: number;
+  description: string;
+  qtyTotal: number;
+  type: string;
+  material: string;
+  location: string;
+  size: number;
 }
 
 export default function AddItemPage() {
@@ -32,25 +32,25 @@ export default function AddItemPage() {
       event.preventDefault();
 
       const fd = new FormData(form);
-    //   const data: FormData = {
-    //     itemName: fd.get("item-name-input") as string,
-    //     description: fd.get("description-input") as string,
-    //     quantity: Number(fd.get("quantity-input")),
-    //     type: fd.get("type-input") as string,
-    //     material: "glass",
-    //     location: fd.get("location-input") as string,
-    //     size: Number(fd.get("size-input"))
-    //   }
-    
       const data: DishForm = {
-        name: "name",
-        // description: "description",
-        // qtyTotal: 0,
-        // type: "type",
-        // material: "material",
-        // location: "location",
-        // size: 0
+        name: fd.get("item-name-input") as string,
+        description: fd.get("description-input") as string,
+        qtyTotal: Number(fd.get("quantity-input")),
+        type: fd.get("type-input") as string,
+        material: "glass",
+        location: fd.get("location-input") as string,
+        size: Number(fd.get("size-input"))
       }
+    
+      // const data: DishForm = {
+      //   name: "name",
+      //   // description: "description",
+      //   // qtyTotal: 0,
+      //   // type: "type",
+      //   // material: "material",
+      //   // location: "location",
+      //   // size: 0
+      // }
       
       // console.log("Item name:", itemName);
       // console.log("Description:", itemDescription);
