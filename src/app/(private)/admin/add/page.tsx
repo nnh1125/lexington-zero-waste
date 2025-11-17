@@ -16,13 +16,6 @@ interface DishForm {
 
 export default function AddItemPage() {
   const formRef = useRef<HTMLFormElement>(null);
-  // const [formData, setFormData] = useState<FormData>({ itemName: '',
-  //                                                      description: '',
-  //                                                      quantity: 0,
-  //                                                      type: '',
-  //                                                      material: '',
-  //                                                      location: '',
-  //                                                      size: 0 });
 
   useEffect(() => {
     const form = formRef.current;
@@ -41,26 +34,9 @@ export default function AddItemPage() {
         location: fd.get("location-input") as string,
         size: Number(fd.get("size-input"))
       }
-    
-      // const data: DishForm = {
-      //   name: "name",
-      //   // description: "description",
-      //   // qtyTotal: 0,
-      //   // type: "type",
-      //   // material: "material",
-      //   // location: "location",
-      //   // size: 0
-      // }
-      
-      // console.log("Item name:", itemName);
-      // console.log("Description:", itemDescription);
-
-      // for (const [key, value] of formData.entries()) {
-      //   console.log(`${key}: ${value}`);
-      // }
 
       try {
-        // console.log('Sending data:', data);
+        console.log('Sending data:', data);
         const response = await fetch('/api/dishware', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -83,6 +59,31 @@ export default function AddItemPage() {
     form.addEventListener("submit", handler);
     return () => form.removeEventListener("submit", handler);
   }, []);
+
+
+    const [tags, setTags] = useState<string[]>([]);
+    const [showInput, setShowInput] = useState(false);
+    const [inputValue, setInputValue] = useState("");
+
+    const addTag = () => {
+        if (inputValue.trim() !== "" && !tags.includes(inputValue.trim())) {
+            setTags([...tags, inputValue.trim()]);
+            setInputValue("");
+        }
+    };
+
+    const removeTag = (tagToRemove: string) => {
+        setTags(tags.filter(tag => tag !== tagToRemove));
+    };
+    
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            setShowInput(false);
+            addTag();
+        }
+    };
 
     return (
         <div className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
@@ -115,7 +116,7 @@ export default function AddItemPage() {
                                 <div>
                                     <p>Item Type</p>
                                     <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[10vw] justify-between">
-                                        <select className="appearance-none" id="item-type">
+                                        <select className="appearance-none w-full" id="item-type">
                                             <option>Select</option>
                                             <option>Dish</option>
                                         </select>
@@ -144,10 +145,33 @@ export default function AddItemPage() {
                                 </div>
                                 <div>
                                     <p>Material</p>
-                                    <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-1 py-1 h-[5vh] items-between" id="material-input">
-                                        Add tags
-                                        {/* Add button */}
-                                        <button name="material-input" className="text-2xl leading-none px-2 hover:text-[#143A4A]">+</button>
+                                    <div className="flex items-center border-2 border-[#CCCECF] rounded-md h-[5vh] items-between" id="material-input">
+                                        
+                                        {showInput ? (
+                                        <input
+                                            type="text"
+                                            value={inputValue}
+                                            onChange={(e) => setInputValue(e.target.value)}
+                                            onKeyDown={handleKeyDown}
+                                            className="flex-1 outline-none px-2 py-2 min-w-[100px]"
+                                            placeholder="Add tag"
+                                            />
+                                        ) : (
+                                        <div className="flex items-center  items-between" id="material-input">
+                                          {tags.map((tag, index) => (
+                                            <div 
+                                                key={index} 
+                                                className="flex items-center gap-1 bg-[#143A4A] text-white px-2 py-1 rounded-md text-sm"
+                                            >
+                                                <span>{tag}</span>
+                                                <button onClick={() => removeTag(tag)}>
+                                                ×
+                                                </button>
+                                            </div>
+                                            ))}
+                                            <button onClick={(e) => setShowInput(true)} name="material-input" className="text-2xl leading-none px-2 hover:text-[#143A4A]">+</button>
+                                        </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>

@@ -48,7 +48,7 @@ export default function ViewItemPage() {
                             <div>
                                 <p>Item Type</p>
                                 <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[10vw] justify-between">
-                                    <select className="appearance-none" >
+                                    <select className="appearance-none">
                                         <option>Plate</option>
                                         <option>Dish</option>
                                     </select>
