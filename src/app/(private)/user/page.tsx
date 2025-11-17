@@ -1,4 +1,44 @@
-export default function UserHome(){
+'use client'
+
+import { useUser } from "@clerk/nextjs";
+import { useEffect, useState } from "react";
+
+export default function UserHome() {
+    const { user, isLoaded } = useUser();
+    const [syncComplete, setSyncComplete] = useState(false);
+
+    useEffect(() => {
+        const syncIfNeeded = async () => {
+            if (!isLoaded || !user || syncComplete) return;
+
+            try {
+                const metadata = user.unsafeMetadata || {};
+                
+                await fetch('http://localhost:3000/api/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        clerkId: user.id,
+                        email: user.primaryEmailAddress?.emailAddress,
+                        name: user.firstName,
+                        phone: metadata.phone,
+                        city: metadata.city,
+                        role: 'borrower'
+                    })
+                });
+
+                setSyncComplete(true);
+            } catch (err) {
+                console.error("Sync error:", err);
+                // Still set complete so we don't keep retrying
+                setSyncComplete(true);
+            }
+        };
+
+        syncIfNeeded();
+    }, [user, isLoaded, syncComplete]);
+
+    // Your normal dashboard UI
     return (
         <>
             <div className="w-screen h-screen flex flex-col justify-center">
