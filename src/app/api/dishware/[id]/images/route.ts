@@ -1,14 +1,12 @@
-// --- Imports ---
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server'; // Clerk authentication utilities
-// NOTE: Multer is listed but the file handlers use req.formData() for better Next.js compatibility
-import { uploadMiddleware } from '@/middleware/multer-upload'; 
-import supabase from '@/lib/supabase-storage'; // Assuming path to your Supabase client
-import { promisify } from 'util';
-import { Dishware } from '@/types/db'; // Example type for your dishware data
+import { auth } from '@clerk/nextjs/server'; 
+import { prisma } from '@/lib/prisma'; // Use Prisma for database access
+import supabase from '@/lib/supabase-storage'; // Supabase Storage is still needed for file operations
 
-// Helper to wrap Multer for Next.js Route Handlers (Kept for completeness)
-const runMiddleware = promisify(uploadMiddleware);
+// Type for route parameters
+interface RouteParams {
+  params: { id: string };
+}
 
 // Helper function to extract the Storage file path from the public URL
 // Public URL format: [SUPABASE_URL]/storage/v1/object/public/dishware-images/[FILE_PATH]
@@ -16,7 +14,7 @@ const getFilePathFromUrl = (url: string): string | null => {
   try {
     const urlObject = new URL(url);
     const parts = urlObject.pathname.split('/');
-    // We look for the bucket name to start the file path extraction
+    // Look for the bucket name
     const bucketNameIndex = parts.indexOf('dishware-images');
     if (bucketNameIndex !== -1 && parts.length > bucketNameIndex + 1) {
         // Return the path relative to the bucket (e.g., dishwareId/timestamp-filename.jpg)
@@ -30,20 +28,37 @@ const getFilePathFromUrl = (url: string): string | null => {
 };
 
 
-// POST handler for uploading images
-export async function POST(req: NextRequest, { params }: { params: { dishwareId: string } }) {
-  const { dishwareId } = params;
+/**
+ * POST /api/dishware/{dishwareId}/images
+ * Uploads one or more images, links them to the dishware record, and optionally sets one as primary.
+ */
+export async function POST(req: NextRequest, { params }: RouteParams) {
+  const { id: dishwareId } = await params;
 
-  // 1. ADMIN PROTECTION
+  // 1. ADMIN PROTECTION: Check for authenticated user AND 'admin' role
   try {
-    auth().protect(); 
+    const authResult = await auth();
+    
+    if (!authResult.userId) {
+      return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
+    }
+    
+    const userRole = authResult.sessionClaims?.metadata?.role || authResult.sessionClaims?.publicMetadata?.role;
+    
+    if (userRole !== 'admin') {
+      return NextResponse.json(
+        { error: 'Insufficient permissions. Admin role required.' }, 
+        { status: 403 }
+      );
+    }
   } catch (error) {
+    // Catches missing or expired token
     return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
   }
 
   // 2. FILE HANDLING (Using req.formData() for Next.js compatibility)
   const formData = await req.formData();
-  // Get all files under the field name 'images'
+  // We expect files under the field name 'images'
   const fileArray = formData.getAll('images') as File[];
   
   if (fileArray.length === 0) {
@@ -51,13 +66,26 @@ export async function POST(req: NextRequest, { params }: { params: { dishwareId:
   }
 
   const newImageUrls: string[] = [];
-  const setPrimary = formData.get('setPrimary') === 'true';
+  // Check optional query param ?setPrimary=true
+  const setPrimary = req.nextUrl.searchParams.get('setPrimary') === 'true';
 
   try {
-    // 3. SUPABASE UPLOAD LOGIC
+    // 3. FETCH CURRENT DISHWARE DATA
+    const currentDishware = await prisma.dishware.findUnique({
+        where: { id: dishwareId },
+        select: { imageUrls: true, primaryImageUrl: true },
+    });
+    
+    if (!currentDishware) {
+        return NextResponse.json({ error: `Dishware item with ID ${dishwareId} not found.` }, { status: 404 });
+    }
+
+    // 4. SUPABASE UPLOAD LOGIC
     for (const file of fileArray) {
       const fileBuffer = await file.arrayBuffer();
-      const filePath = `${dishwareId}/${Date.now()}-${file.name}`;
+      // Simple sanitization for file name
+      const sanitizedFileName = file.name.replace(/[^a-z0-9.]/gi, '_').toLowerCase(); 
+      const filePath = `${dishwareId}/${Date.now()}-${sanitizedFileName}`;
       
       const { error: uploadError } = await supabase.storage
         .from('dishware-images') 
@@ -75,55 +103,65 @@ export async function POST(req: NextRequest, { params }: { params: { dishwareId:
       newImageUrls.push(publicUrl);
     }
     
-    // 4. UPDATE DISHWARE DATABASE RECORD
-    const { data: currentDishware } = await supabase
-        .from('dishware')
-        .select('imageUrls, primaryImageUrl')
-        .eq('id', dishwareId)
-        .single() as { data: Dishware | null };
+    // 5. PREPARE DB UPDATE
+    const existingImageUrls = currentDishware.imageUrls || [];
+    const updatedImageUrls = [...existingImageUrls, ...newImageUrls];
+    let updatedPrimaryUrl = currentDishware.primaryImageUrl;
 
-    const updatedImageUrls = [...(currentDishware?.imageUrls || []), ...newImageUrls];
-    let updatedPrimaryUrl = currentDishware?.primaryImageUrl;
-
+    // Set the first uploaded image as primary if requested or if no primary exists
     if (setPrimary || !updatedPrimaryUrl) {
         updatedPrimaryUrl = newImageUrls[0];
     }
     
-    const { data: updatedRecord, error: updateError } = await supabase
-      .from('dishware')
-      .update({
+    // 6. UPDATE DISHWARE DATABASE RECORD
+    const updatedRecord = await prisma.dishware.update({
+      where: { id: dishwareId },
+      data: {
         primaryImageUrl: updatedPrimaryUrl,
         imageUrls: updatedImageUrls,
-      })
-      .eq('id', dishwareId)
-      .select()
-      .single();
+      },
+    });
 
-    if (updateError) throw new Error(updateError.message);
-
-
-    // 5. SUCCESS RESPONSE
-    return NextResponse.json(updatedRecord);
+    // 7. SUCCESS RESPONSE
+    return NextResponse.json(updatedRecord, { status: 200 });
   } catch (error: any) {
     console.error('Image upload failed:', error.message);
     return NextResponse.json({ error: `Image processing error: ${error.message}` }, { status: 500 });
   }
 }
 
+// ---
 
-// DELETE handler for removing one or more images
-export async function DELETE(req: NextRequest, { params }: { params: { dishwareId: string } }) {
-  const { dishwareId } = params;
+/**
+ * DELETE /api/dishware/{dishwareId}/images
+ * Removes one or more images specified by their URLs.
+ * Body: { imageUrls: ["url1", "url2"] }
+ */
+export async function DELETE(req: NextRequest, { params }: RouteParams) {
+  const { id: dishwareId } = await params;
   
-  // 1. ADMIN PROTECTION
+  // 1. ADMIN PROTECTION: Check for authenticated user AND 'admin' role
   try {
-    auth().protect(); 
+    const authResult = await auth();
+    
+    if (!authResult.userId) {
+      return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
+    }
+    
+    const userRole = authResult.sessionClaims?.metadata?.role || authResult.sessionClaims?.publicMetadata?.role;
+    
+    if (userRole !== 'admin') {
+      return NextResponse.json(
+        { error: 'Insufficient permissions. Admin role required.' }, 
+        { status: 403 }
+      );
+    }
   } catch (error) {
+    // Catches missing or expired token
     return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
   }
 
   // 2. PARSE REQUEST BODY
-  // Request body is expected to be { "imageUrls": ["url1", "url2"] }
   const { imageUrls: urlsToDelete } = await req.json() as { imageUrls: string[] };
 
   if (!urlsToDelete || urlsToDelete.length === 0) {
@@ -134,46 +172,39 @@ export async function DELETE(req: NextRequest, { params }: { params: { dishwareI
 
   try {
     // 3. FETCH CURRENT DISHWARE DATA
-    const { data: currentDishware, error: fetchError } = await supabase
-        .from('dishware')
-        .select('imageUrls, primaryImageUrl')
-        .eq('id', dishwareId)
-        .single() as { data: Dishware | null, error: any };
+    const currentDishware = await prisma.dishware.findUnique({
+        where: { id: dishwareId },
+        select: { imageUrls: true, primaryImageUrl: true },
+    });
 
-    if (fetchError) {
-        if (fetchError.code === 'PGRST116') {
-            return NextResponse.json({ error: `Dishware item with ID ${dishwareId} not found.` }, { status: 404 });
-        }
-        throw new Error(fetchError.message);
+    if (!currentDishware) {
+        return NextResponse.json({ error: `Dishware item with ID ${dishwareId} not found.` }, { status: 404 });
     }
     
-    const existingUrls: string[] = currentDishware?.imageUrls || [];
-    const currentPrimaryUrl: string | null = currentDishware?.primaryImageUrl || null;
+    const existingUrls: string[] = currentDishware.imageUrls || [];
+    const currentPrimaryUrl: string | null = currentDishware.primaryImageUrl;
     
     // 4. PREPARE STORAGE PATHS & FILTER DATABASE ARRAY
-    
-    // Filter the existing URLs to get the new, non-deleted array
     const urlsToKeep = existingUrls.filter(url => {
         const shouldDelete = urlsToDelete.includes(url);
         if (shouldDelete) {
-            // If the URL is in the delete list, extract its file path for storage deletion
             const filePath = getFilePathFromUrl(url);
             if (filePath) {
                 filePathsToDelete.push(filePath);
             }
         }
-        return !shouldDelete; // Keep URLs not in the delete list
+        return !shouldDelete; 
     });
 
     // 5. DETERMINE NEW PRIMARY IMAGE
     let newPrimaryUrl: string | null = currentPrimaryUrl;
 
     if (currentPrimaryUrl && urlsToDelete.includes(currentPrimaryUrl)) {
-        // If the primary image was deleted, select a new one or set to null
+        // If the primary image was deleted, select the first remaining URL or set to null
         newPrimaryUrl = urlsToKeep.length > 0 ? urlsToKeep[0] : null;
     }
     
-    // 6. DELETE FROM SUPABASE STORAGE
+    // 6. DELETE FROM SUPABASE STORAGE (Attempt deletion even if it fails, and proceed to update DB)
     if (filePathsToDelete.length > 0) {
         const { error: deleteStorageError } = await supabase.storage
             .from('dishware-images')
@@ -181,25 +212,20 @@ export async function DELETE(req: NextRequest, { params }: { params: { dishwareI
 
         if (deleteStorageError) {
             console.warn('Partial storage deletion failure (check RLS):', deleteStorageError.message);
-            // It is important to update the database even if storage removal fails temporarily.
         }
     }
     
     // 7. UPDATE DISHWARE DATABASE RECORD
-    const { data: updatedRecord, error: updateError } = await supabase
-      .from('dishware')
-      .update({
+    const updatedRecord = await prisma.dishware.update({
+      where: { id: dishwareId },
+      data: {
         primaryImageUrl: newPrimaryUrl,
         imageUrls: urlsToKeep,
-      })
-      .eq('id', dishwareId)
-      .select()
-      .single();
-
-    if (updateError) throw new Error(updateError.message);
+      },
+    });
 
     // 8. SUCCESS RESPONSE
-    return NextResponse.json(updatedRecord);
+    return NextResponse.json(updatedRecord, { status: 200 });
 
   } catch (error: any) {
     console.error('Image deletion failed:', error.message);
@@ -207,11 +233,12 @@ export async function DELETE(req: NextRequest, { params }: { params: { dishwareI
   }
 }
 
-
 // Disable Next.js Body Parser for files/FormData handling
-// This is necessary because we are handling the body parsing manually with req.formData()
 export const config = {
   api: {
     bodyParser: false,
   },
 };
+
+// Next.js static rendering option
+export const dynamic = 'force-dynamic';

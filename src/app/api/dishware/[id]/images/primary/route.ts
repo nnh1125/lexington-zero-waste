@@ -1,19 +1,35 @@
-// --- Imports ---
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server'; // Clerk authentication utilities
-import supabase from '@/lib/supabase-storage'; // Assuming path to your Supabase client
-import { Dishware } from '@/types/db'; // Example type for your dishware data
+import { auth } from '@clerk/nextjs/server';
+import { prisma } from '@/lib/prisma';
 
-// PUT handler for setting the primary image
-export async function PUT(req: NextRequest, { params }: { params: { dishwareId: string } }) {
-  const { dishwareId } = params;
+interface RouteParams {
+  params: { id: string };
+}
 
-  // 1. ADMIN PROTECTION (REQUIRED FOR INVENTORY MANAGEMENT)
+/**
+ * PUT /api/dishware/{dishwareId}/images/primary
+ * Sets an existing image URL as the primary image for a dishware item
+ */
+export async function PUT(req: NextRequest, { params }: RouteParams) {
+  const { id: dishwareId } = await params;
+
+  // 1. ADMIN PROTECTION
   try {
-    // Ensures a user must be signed in for this administrative action.
-    auth().protect();
+    const authResult = await auth();
+    
+    if (!authResult.userId) {
+      return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
+    }
+    
+    const userRole = authResult.sessionClaims?.metadata?.role || authResult.sessionClaims?.publicMetadata?.role;
+    
+    if (userRole !== 'admin') {
+      return NextResponse.json(
+        { error: 'Insufficient permissions. Admin role required.' }, 
+        { status: 403 }
+      );
+    }
   } catch (error) {
-    // If the user is not authenticated, Clerk throws an error.
     return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
   }
 
@@ -26,27 +42,18 @@ export async function PUT(req: NextRequest, { params }: { params: { dishwareId: 
 
   try {
     // 3. FETCH CURRENT DISHWARE DATA
-    const { data: currentDishware, error: fetchError } = await supabase
-      .from('dishware')
-      .select('imageUrls')
-      .eq('id', dishwareId)
-      .single() as { data: Dishware | null, error: any };
+    const currentDishware = await prisma.dishware.findUnique({
+      where: { id: dishwareId },
+      select: { imageUrls: true },
+    });
 
-    if (fetchError) {
-      // Handle the case where the dishware item doesn't exist
-      if (fetchError.code === 'PGRST116') { // Specific code for no rows found
-        return NextResponse.json({ error: `Dishware item with ID ${dishwareId} not found.` }, { status: 404 });
-      }
-      throw new Error(fetchError.message);
+    if (!currentDishware) {
+      return NextResponse.json({ error: `Dishware item with ID ${dishwareId} not found.` }, { status: 404 });
     }
-    
-    // Safety check: Should not be null if the item was found
-    if (!currentDishware || !currentDishware.imageUrls) {
-       return NextResponse.json({ error: 'Dishware item is corrupt or has no imageUrls property.' }, { status: 500 });
-    }
-    
+
     // 4. VALIDATE URL EXISTENCE
-    const existingUrls: string[] = currentDishware.imageUrls;
+    const existingUrls: string[] = currentDishware.imageUrls || [];
+    
     if (!existingUrls.includes(imageUrl)) {
       return NextResponse.json({ 
         error: 'The provided imageUrl is not associated with this dishware item.',
@@ -54,34 +61,26 @@ export async function PUT(req: NextRequest, { params }: { params: { dishwareId: 
       }, { status: 400 });
     }
 
-    // 5. OPTIONALLY REORDER IMAGES
-    // Remove the primary image from its current spot
+    // 5. OPTIONALLY REORDER IMAGES (put primary first)
     const filteredUrls = existingUrls.filter(url => url !== imageUrl);
-    
-    // Place the new primary image at the beginning of the array
     const updatedImageUrls = [imageUrl, ...filteredUrls];
-    
-    // 6. UPDATE DISHWARE RECORD
-    const { data: updatedRecord, error: updateError } = await supabase
-      .from('dishware')
-      .update({
-        primaryImageUrl: imageUrl, // Set the new primary URL
-        imageUrls: updatedImageUrls, // Update the array with the new order
-      })
-      .eq('id', dishwareId)
-      .select()
-      .single();
 
-    if (updateError) throw new Error(updateError.message);
+    // 6. UPDATE DISHWARE RECORD
+    const updatedRecord = await prisma.dishware.update({
+      where: { id: dishwareId },
+      data: {
+        primaryImageUrl: imageUrl,
+        imageUrls: updatedImageUrls,
+      },
+    });
 
     // 7. SUCCESS RESPONSE
-    return NextResponse.json(updatedRecord);
+    return NextResponse.json(updatedRecord, { status: 200 });
 
   } catch (error: any) {
-    console.error('Set Primary Image failed:', error.message);
+    console.error('Set primary image failed:', error.message);
     return NextResponse.json({ error: `Server error: ${error.message}` }, { status: 500 });
   }
 }
 
-// Since this route does not use Multer or multipart/form-data, 
-// we do not need to disable the body parser.
+export const dynamic = 'force-dynamic';
