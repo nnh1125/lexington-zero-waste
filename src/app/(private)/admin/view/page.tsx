@@ -3,7 +3,7 @@ export default function ViewItemPage() {
     return (
         <div className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
             <div className="font-sans flex flex-col">
-                <div className="flex flex-row items-center gap-[5px]">
+                <div className="flex flex-row items-center gap-[1.5vh]">
                     {/* Level 1 */}
                     <button className="font-lexend text-[15px]">Inventory</button>
                     <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
@@ -18,49 +18,49 @@ export default function ViewItemPage() {
                     <button className="font-lexend text-[15px]">Ceramic Plates</button>
                 </div>
 
-                <div className="flex flex-row justify-between w-[1528px] h-[309px] opacity-100">
-                    <div className="flex flex-col w-[948px] h-[284px] gap-[30px] opacity-100">
-                        <div className="flex flex-row items-center font-display w-[948px] h-[45px] gap-[30px] opacity-100">
+                <div className="flex flex-row justify-between max-w-[90vw] opacity-100">
+                    <div className="flex flex-col w-[55vw] gap-[3vh] opacity-100">
+                        <div className="flex flex-row items-center font-display w-[55vw] h-[5vh] gap-[3vh] opacity-100">
                             <h1 className="text-h1 text-blacks mr-4 mt-[1vh]">Ceramic Plates</h1>
-                            <button className="flex items-center justify-center w-[112px] h-[45px] px-[20px] py-[10px] gap-[10px] bg-white border-2 border-[#037C57] rounded-full shadow-[2px_2px_0_0_#037C57] text-[#037C57] opacity-100 leading-none">Edit
+                            <button className="flex items-center justify-center w-[6.1vw] h-[5vh] px-[1.1vw] gap-[0.5vh] bg-white border-2 border-[#037C57] rounded-full shadow-[2px_2px_0_0_#037C57] text-[#037C57] opacity-100 leading-none">Edit
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                     <path d="M3 17.25V21H6.75L17.81 9.94L14.06 6.19L3 17.25ZM20.71 7.04C20.8027 6.94749 20.8762 6.8376 20.9264 6.71663C20.9766 6.59565 21.0024 6.46597 21.0024 6.335C21.0024 6.20403 20.9766 6.07435 20.9264 5.95338C20.8762 5.83241 20.8027 5.72252 20.71 5.63L18.37 3.29C18.2775 3.1973 18.1676 3.12375 18.0466 3.07357C17.9257 3.02339 17.796 2.99756 17.665 2.99756C17.534 2.99756 17.4043 3.02339 17.2834 3.07357C17.1624 3.12375 17.0525 3.1973 16.96 3.29L15.13 5.12L18.88 8.87L20.71 7.04Z" fill="#037C57"/>
                                 </svg>
                             </button>
-                            <button className="flex items-center justify-center w-[135px] h-[45px] px-[20px] py-[10px] gap-[10px] bg-white border-2 border-[#CC3D30] rounded-full shadow-[2px_2px_0_0_#CC3D30] text-[#CC3D30] opacity-100 leading-none">Delete
+                            <button className="flex items-center justify-center w-[7vw] h-[5vh] px-[1.1vw] gap-[0.5vh] bg-white border-2 border-[#CC3D30] rounded-full shadow-[2px_2px_0_0_#CC3D30] text-[#CC3D30] opacity-100 leading-none">Delete
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                     <path d="M7 21C6.45 21 5.97934 20.8043 5.588 20.413C5.19667 20.0217 5.00067 19.5507 5 19V6C4.71667 6 4.47934 5.904 4.288 5.712C4.09667 5.52 4.00067 5.28267 4 5C3.99934 4.71733 4.09534 4.48 4.288 4.288C4.48067 4.096 4.718 4 5 4H9C9 3.71667 9.096 3.47933 9.288 3.288C9.48 3.09667 9.71734 3.00067 10 3H14C14.2833 3 14.521 3.096 14.713 3.288C14.905 3.48 15.0007 3.71733 15 4H19C19.2833 4 19.521 4.096 19.713 4.288C19.905 4.48 20.0007 4.71733 20 5C19.9993 5.28267 19.9033 5.52033 19.712 5.713C19.5207 5.90567 19.2833 6.00133 19 6V19C19 19.55 18.8043 20.021 18.413 20.413C18.0217 20.805 17.5507 21.0007 17 21H7ZM10 17C10.2833 17 10.521 16.904 10.713 16.712C10.905 16.52 11.0007 16.2827 11 16V9C11 8.71667 10.904 8.47933 10.712 8.288C10.52 8.09667 10.2827 8.00067 10 8C9.71734 7.99933 9.48 8.09533 9.288 8.288C9.096 8.48067 9 8.718 9 9V16C9 16.2833 9.096 16.521 9.288 16.713C9.48 16.905 9.71734 17.0007 10 17ZM14 17C14.2833 17 14.521 16.904 14.713 16.712C14.905 16.52 15.0007 16.2827 15 16V9C15 8.71667 14.904 8.47933 14.712 8.288C14.52 8.09667 14.2827 8.00067 14 8C13.7173 7.99933 13.48 8.09533 13.288 8.288C13.096 8.48067 13 8.718 13 9V16C13 16.2833 13.096 16.521 13.288 16.713C13.48 16.905 13.7173 17.0007 14 17Z" fill="#CC3D30"/>
                                 </svg>
                             </button>
                         </div>
                         <hr className="my-4 border-gray-300"/>
-                        <div className="flex flex-col p-[10px] items-start gap-[10px] self-stretch">
+                        <div className="flex flex-col p-[1vh] items-start gap-[1vh] self-stretch">
                             <p className="text-[18px] font-normal leading-normal">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. </p>
                         </div>
-                        <div className="flex flex-row h-[67px] w-[948px] py-[10px] justify-between">
-                            <div className="flex flex-col h-[47px] gap-[5px]">
-                                <p className="h-[19px] text-[15px] font-lexend font-normal leading-none">Item Type</p>
-                                <p className="h-[23px] font-lexend font-bold text-[18px] leading-none">Plate</p>
+                        <div className="flex flex-row w-[55vw] py-[1vh] justify-between">
+                            <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
+                                <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Item Type</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">Plate</p>
                             </div>
-                            <div className="flex flex-col  h-[47px] gap-[5px]">
-                                <p className="h-[19px] text-[15px] font-lexend font-normal leading-none">Available</p>
-                                <p className="h-[23px] font-lexend font-bold text-[18px] leading-none">10</p>
+                            <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
+                                <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Available</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">10</p>
                             </div>
-                            <div className="flex flex-col h-[47px] gap-[5px]">
-                                <p className="h-[19px] text-[15px] font-lexend font-normal leading-none">Total Quantity</p>
-                                <p className="h-[23px] font-lexend font-bold text-[18px] leading-none">20</p>
+                            <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
+                                <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Total Quantity</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">20</p>
                             </div>
-                            <div className="flex flex-col h-[47px] gap-[5px]">
-                                <p className="h-[19px] text-[15px] font-lexend font-normal leading-none">Material</p>
-                                <p className="h-[23px] font-lexend font-bold text-[18px] leading-none">Ceramic</p>
+                            <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
+                                <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Material</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">Ceramic</p>
                             </div>
-                            <div className="flex flex-col h-[47px] gap-[5px]">
-                                <p className="h-[19px] text-[15px] font-lexend font-normal leading-none">Size</p>
-                                <p className="h-[23px] font-lexend font-bold text-[18px] leading-none">10" diameter</p>
+                            <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
+                                <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Size</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">10" diameter</p>
                             </div>
-                            <div className="flex flex-col h-[47px] gap-[5px]">
-                                <p className="h-[19px] text-[15px] font-lexend font-normal leading-none">Location</p>
-                                <p className="h-[23px] font-lexend font-bold text-[18px] leading-none">Lexington, MA</p>
+                            <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
+                                <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Location</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">Lexington, MA</p>
                             </div>
                         </div>
                     </div>
