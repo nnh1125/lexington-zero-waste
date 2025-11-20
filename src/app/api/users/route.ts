@@ -45,6 +45,7 @@ export async function GET(req: NextRequest) {
 // 200: returns created row
 // 400,... error codes
 export async function POST(req: NextRequest) {
+  console.log("POST log")
   try {
     const body = await req.json();
     const { clerkId, email, name, phone, city, role } = body;

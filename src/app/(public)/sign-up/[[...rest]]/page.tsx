@@ -43,66 +43,6 @@ export default function Page() {
     // Add a ref to track if we've already synced
     const [hasSynced, setHasSynced] = useState(false);
 
-    
-
-    // Save custom fields to Clerk's unsafeMetadata when form is submitted
-    // const handleFormSubmit = async () => {
-    //     if (!signUp || !isLoaded) return;
-    
-    //     const passwordField = document.querySelector('input[name="password"]') as HTMLInputElement;
-    //     if (passwordField && passwordField.value !== confirmPassword) {
-    //         setPasswordError("Passwords do not match");
-    //         return;
-    //     }
-    
-    //     // Optionally update unsafeMetadata here
-    //     try {
-    //         await signUp.update({
-    //             unsafeMetadata: { phone, city, state, zipcode, organizationName }
-    //         });
-    //     } catch (error) {
-    //         console.error('Error updating metadata:', error);
-    //     }
-    
-    //     // Mark form as submitted
-    //     setFormSubmitted(true);
-    // };
-
-    // const handleFormSubmit = async (e: React.FormEvent) => {
-    //     e.preventDefault(); // prevent default form submission
-      
-    //     if (!signUp || !isLoaded) return;
-      
-    //     const passwordField = document.querySelector('input[name="password"]') as HTMLInputElement;
-    //     if (!passwordField || passwordField.value !== confirmPassword) {
-    //       setPasswordError("Passwords do not match");
-    //       return;
-    //     }
-      
-    //     try {
-    //       // 1. Create the user
-    //       await signUp.create({
-    //         password: passwordField.value,
-    //         emailAddress: (document.querySelector('input[name="emailAddress"]') as HTMLInputElement).value,
-    //         firstName: (document.querySelector('input[name="firstName"]') as HTMLInputElement).value,
-    //         unsafeMetadata: { phone, city, state, zipcode, organizationName },
-    //       });
-
-    //       console.log()
-      
-    //       // 2. Log in the new user
-    //       await setActive({ session: signUp.createdSessionId });
-      
-    //       // 3. Redirect
-    //       router.push('/src/app/(private)/user/page.tsx');
-    //     } catch (err) {
-    //       console.error(err);
-    //       alert('Signup failed');
-    //     }
-    //   };
-      
-    
-
     const togglePasswordVisibility = () => {
         setShowPassword(!showPassword);
     };
@@ -116,137 +56,6 @@ export default function Page() {
             setPasswordError("");
         }
     };
-
-    // useEffect(() => {
-    //     if (!signUp || !isLoaded) return;
-    
-    //     // When the user has completed sign up and email is verified
-    //     if (signUp.status === "complete" && !formVerified) {
-    //         setFormVerified(true);
-    //         console.log("Form verified! Ready to sync backend.");
-    //     }
-    // }, [signUp?.status, isLoaded, formVerified]);
-
-    
-    // useEffect(() => {
-    //     if (!signUp || !isLoaded) return;
-    //     console.log("in useffect:");
-    //     console.log(signUp.status);
-    //     console.log(hasSynced);
-    //     if (signUp.status === "complete" && !hasSynced) {
-    //         console.log("Sign up complete! Syncing backend...");
-    //         syncUserToBackend();
-    //     }
-    // }, [signUp?.status, isLoaded, hasSynced]);
-    
-    // const syncUserToBackend = async () => {
-    //     console.log("Syncing user to backend");
-    //     if (!signUp || signUp.status !== "complete" || !signUp.createdUserId || hasSynced) {
-    //         console.log(signUp);
-    //         // console.log(signUp.status);
-    //         // console.log(signUp.createdUserId);
-    //         console.log(hasSynced);
-    //         return;
-    //     }
-
-    //     console.log("Form submitted! Syncing to backend...");
-    //     setHasSynced(true);
-
-    //     const metadata = signUp.unsafeMetadata || {};
-    //     console.log("PHONE: ");
-    //     console.log(metadata.phone);
-    //     const userData = {
-    //         clerkId: signUp.createdUserId,
-    //         email: signUp.emailAddress,
-    //         name: signUp.firstName,
-    //         phone: metadata.phone,
-    //         city: metadata.city,
-    //         role: 'borrower'
-    //     };
-
-    //     try {
-    //         console.log(userData.clerkId);
-    //         console.log(userData.email);
-    //         console.log(userData.name);
-    //         console.log(userData.phone);
-    //         console.log(userData.city);
-    //         console.log(userData.role);
-    //         console.log("Will try to stringify JSON now");
-    //         const response = await fetch('http://localhost:3000/api/users', {
-    //             method: 'POST',
-    //             headers: { 'Content-Type': 'application/json' },
-    //             body: JSON.stringify(userData)
-    //         });
-
-    //         if (!response.ok) throw new Error("Backend sync failed");
-
-    //         console.log("User successfully synced:", await response.json());
-    //         // router.push('/dashboard');
-    //     } catch (error) {
-    //         console.error(error);
-    //         alert('Account created in Clerk but there was an error saving to our database.');
-    //         // router.push('/dashboard');
-    //     }
-    // };
-
-    // useEffect(() => {
-    //     console.log("useEffect called")
-    //     const syncUserToBackend = async () => {
-    //         console.log("Syncing user to backend");
-    //         if (!signUp || signUp.status !== "complete" || !signUp.createdUserId || hasSynced) {
-    //             console.log(signUp);
-    //             // console.log(signUp.status);
-    //             // console.log(signUp.createdUserId);
-    //             console.log(hasSynced);
-    //             return;
-    //         }
-    
-    //         console.log("Form submitted! Syncing to backend...");
-    //         setHasSynced(true);
-    
-    //         const metadata = signUp.unsafeMetadata || {};
-    //         console.log("PHONE: ");
-    //         console.log(metadata.phone);
-    //         const userData = {
-    //             clerkId: signUp.createdUserId,
-    //             email: signUp.emailAddress,
-    //             name: signUp.firstName,
-    //             phone: metadata.phone,
-    //             city: metadata.city,
-    //             role: 'borrower'
-    //         };
-    
-    //         try {
-    //             console.log(userData.clerkId);
-    //             console.log(userData.email);
-    //             console.log(userData.name);
-    //             console.log(userData.phone);
-    //             console.log(userData.city);
-    //             console.log(userData.role);
-    //             console.log("Will try to stringify JSON now");
-    //             const response = await fetch('http://localhost:3000/api/users', {
-    //                 method: 'POST',
-    //                 headers: { 'Content-Type': 'application/json' },
-    //                 body: JSON.stringify(userData)
-    //             });
-    
-    //             if (!response.ok) throw new Error("Backend sync failed");
-    
-    //             console.log("User successfully synced:", await response.json());
-    //             router.push('/dashboard');
-    //         } catch (error) {
-    //             console.error(error);
-    //             alert('Account created in Clerk but there was an error saving to our database.');
-    //             router.push('/dashboard');
-    //         }
-    //     };
-        
-        
-    //     if (formVerified && !hasSynced) {
-    //         console.log("sync user to backend")
-    //         syncUserToBackend();
-    //     }
-    // }, [formVerified, signUp, hasSynced]);
     
 
     return (
@@ -485,20 +294,22 @@ export default function Page() {
                                     {/* Submit button */}
                                     <SignUp.Action 
                                         submit 
-                                        // onClick={handleFormSubmit}
+                                        onClick={() => {
+                                            // Store data in sessionStorage when user clicks Continue
+                                            sessionStorage.setItem('signupData', JSON.stringify({
+                                                phone,
+                                                city,
+                                                state,
+                                                zipcode,
+                                                organizationName
+                                            }));
+                                        }}
                                         className="w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px]"
                                         style={{ boxShadow: "4px 4px 0px 0px var(--color-primary)" }}
                                     >
                                         Continue
                                     </SignUp.Action>
-                                    {/* 
-                                    <button
-                                    type="button"
-                                    onClick={handleFormSubmit}
-                                    className="w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px]"
-                                    >
-                                    Continue
-                                    </button> */}
+
 
                                 </div>
                             </SignUp.Step>

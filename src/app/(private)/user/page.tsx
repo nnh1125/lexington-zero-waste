@@ -8,35 +8,45 @@ export default function UserHome() {
     const [syncComplete, setSyncComplete] = useState(false);
 
     useEffect(() => {
-        const syncIfNeeded = async () => {
-            if (!isLoaded || !user || syncComplete) return;
+    const syncIfNeeded = async () => {
+        if (!isLoaded || !user || syncComplete) return;
 
-            try {
-                const metadata = user.unsafeMetadata || {};
-                
-                await fetch('http://localhost:3000/api/users', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        clerkId: user.id,
-                        email: user.primaryEmailAddress?.emailAddress,
-                        name: user.firstName,
-                        phone: metadata.phone,
-                        city: metadata.city,
-                        role: 'borrower'
-                    })
-                });
+        try {
+            // Get custom fields from sessionStorage
+            const signupDataStr = sessionStorage.getItem('signupData');
+            const signupData = signupDataStr ? JSON.parse(signupDataStr) : {};
+            
+            console.log('Syncing user data:', signupData);
+            
+            await fetch('http://localhost:3000/api/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    clerkId: user.id,
+                    email: user.primaryEmailAddress?.emailAddress,
+                    name: user.firstName,
+                    phone: signupData.phone || '',
+                    city: signupData.city || '',
+                    state: signupData.state || '',
+                    zipcode: signupData.zipcode || '',
+                    organizationName: signupData.organizationName || '',
+                    role: 'borrower'
+                })
+            });
 
-                setSyncComplete(true);
-            } catch (err) {
-                console.error("Sync error:", err);
-                // Still set complete so we don't keep retrying
-                setSyncComplete(true);
-            }
-        };
+            // Clear sessionStorage after successful sync
+            sessionStorage.removeItem('signupData');
+            setSyncComplete(true);
+        } catch (err) {
+            console.error("Sync error:", err);
+            // Still clear and mark complete to avoid retry loops
+            sessionStorage.removeItem('signupData');
+            setSyncComplete(true);
+        }
+    };
 
-        syncIfNeeded();
-    }, [user, isLoaded, syncComplete]);
+    syncIfNeeded();
+}, [user, isLoaded, syncComplete]);
 
     // Your normal dashboard UI
     return (
