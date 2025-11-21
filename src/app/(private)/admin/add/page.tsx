@@ -8,7 +8,7 @@ interface DishForm {
   name: string;
   description: string;
   qtyTotal: number;
-  type: string;
+  category: string;
   material: string;
   location: string;
   size: number;
@@ -29,8 +29,8 @@ export default function AddItemPage() {
         name: fd.get("item-name-input") as string,
         description: fd.get("description-input") as string,
         qtyTotal: Number(fd.get("quantity-input")),
-        type: fd.get("type-input") as string,
-        material: "glass",
+        category: fd.get("type-input") as string,
+        material: fd.get("material-input") as string,
         location: fd.get("location-input") as string,
         size: Number(fd.get("size-input"))
       }
@@ -112,11 +112,11 @@ export default function AddItemPage() {
                                 <p>Description</p>
                                 <textarea name="description-input" className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[18vh] w-[100%]" placeholder="Add description" id="description-input"/>
                             </div>
-                            <div className="flex flex-row gap-12">
+                            <div className="flex flex-row gap-[40px]">
                                 <div>
                                     <p>Item Type</p>
                                     <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[10vw] justify-between">
-                                        <select className="appearance-none w-full" id="item-type">
+                                        <select name="type-input" className="appearance-none w-full" id="item-type">
                                             <option>Select</option>
                                             <option>Dish</option>
                                         </select>
@@ -138,7 +138,7 @@ export default function AddItemPage() {
                                     <input className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[10vw]" type="text" placeholder="Add size" id="size-input" name="size-input"/>
                                 </div>
                             </div>
-                            <div className="flex flex-row gap-8">
+                            <div className="flex flex-row gap-[40px]">
                                 <div>
                                     <p>Location</p>
                                     <input className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[10vw]" type="text" placeholder="Add location" id="location-input" name="location-input"/>
@@ -146,8 +146,12 @@ export default function AddItemPage() {
                                 <div>
                                     <p>Material</p>
                                     <div className="flex items-center border-2 border-[#CCCECF] rounded-md h-[5vh] items-between" id="material-input">
-                                        
-                                        {showInput ? (
+                                        <input
+                                            name="material-input"
+                                            type="text"
+                                            className="flex-1 outline-none px-2 py-2 min-w-[100px]"
+                                            placeholder="Add material"/>
+                                        {/* {showInput ? (
                                         <input
                                             type="text"
                                             value={inputValue}
@@ -171,7 +175,7 @@ export default function AddItemPage() {
                                             ))}
                                             <button onClick={(e) => setShowInput(true)} name="material-input" className="text-2xl leading-none px-2 hover:text-[#143A4A]">+</button>
                                         </div>
-                                        )}
+                                        )} */}
                                     </div>
                                 </div>
                             </div>
