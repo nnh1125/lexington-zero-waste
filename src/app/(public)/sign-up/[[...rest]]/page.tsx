@@ -42,6 +42,7 @@ export default function Page() {
     
     // Add a ref to track if we've already synced
     const [hasSynced, setHasSynced] = useState(false);
+    
 
     const togglePasswordVisibility = () => {
         setShowPassword(!showPassword);
