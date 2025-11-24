@@ -1,5 +1,7 @@
 import sampleImage from "../edit/ceramic_plates 1.png";
 export default function ViewItemPage() {
+
+    
     return (
         <div className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
             <div className="font-sans flex flex-col">
