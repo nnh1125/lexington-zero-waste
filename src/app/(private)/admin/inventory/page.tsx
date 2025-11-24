@@ -1,5 +1,6 @@
 "use client";
 
+
 import { useState, useEffect } from "react";
 import InventoryItems from "./InventoryItems";
 
@@ -12,12 +13,27 @@ export default function Page() {
   const [newMaterial, setNewMaterial] = useState("");
   const [isAddingMaterial, setIsAddingMaterial] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
+  const [materialsList, setMaterialsList] = useState<string[]>([]);
   const fetchCategories = async () => {
   const res = await fetch('/api/dishware');
   const data = await res.json();
   // Get unique categories
   const uniqueCategories = [...new Set(data.map((item: any) => item.category).filter(Boolean))];
   setCategories(uniqueCategories as string[]);
+};
+
+const fetchMaterials = async () => {
+  const res = await fetch('/api/dishware');
+  const data = await res.json();
+  const uniqueMaterials = [
+    ...new Set(
+      data
+        .map((item: any) => item.material)
+        .flat()               // in case material is an array
+        .filter(Boolean)
+    ),
+  ];
+  setMaterialsList(uniqueMaterials as string[]);
 };
 
 
@@ -39,6 +55,7 @@ export default function Page() {
   useEffect(() => {
     fetchDishware();
     fetchCategories();
+    fetchMaterials();
   }, []);
 
   return (
@@ -123,58 +140,54 @@ export default function Page() {
               </label>
 
               <div className="flex items-center border-2 border-s-black rounded-md px-1 py-3 h-[6vh] items-between">
+
+                {/* Selected materials as pills */}
                 {materials.map((material) => (
-                  <div key={material} className="flex items-center border-1 border-gray-400 rounded-md px-2 py-1 mr-1">
+                  <div
+                    key={material}
+                    className="flex items-center border-1 border-gray-400 rounded-md px-2 py-1 mr-1"
+                  >
                     <span className="mr-1 font-medium">{material}</span>
-                    <button 
+                    <button
                       className="font-bold text-lg leading-none hover:text-red-500"
-                      onClick={() => setMaterials(materials.filter(m => m !== material))}
+                      onClick={() =>
+                        setMaterials((prev) => prev.filter((m) => m !== material))
+                      }
                     >
                       ×
                     </button>
                   </div>
                 ))}
 
-                {isAddingMaterial ? (
-                  <input
-                    className="border border-gray-400 rounded-md px-2 py-1 mr-1 w-[8rem]"
-                    autoFocus
-                    value={newMaterial}
-                    onChange={(e) => setNewMaterial(e.target.value)}
-                    onBlur={() => {
-                      setIsAddingMaterial(false);
-                      setNewMaterial("");
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        const candidate = newMaterial.trim();
-                        if (candidate === "") {
-                          setNewMaterial("");
-                          setIsAddingMaterial(false);
-                          return;
-                        }
+                {/* Dropdown for selecting new materials */}
+                <select
+                  className="bg-transparent cursor-pointer text-lg ml-1"
+                  value=""
+                  onChange={(e) => {
+                    const selected = e.target.value;
+                    const normalized = selected.toLowerCase();
 
-                        const normalizedCandidate = candidate.toLowerCase();
-                        const alreadyExists = materials.some(
-                          (m) => m.trim().toLowerCase() === normalizedCandidate
-                        );
+                    const exists = materials.some(
+                      (m) => m.trim().toLowerCase() === normalized
+                    );
 
-                        if (!alreadyExists) {
-                          setMaterials((prev) => [...prev, candidate]);
-                        }
-                        setNewMaterial("");
-                        setIsAddingMaterial(false);
-                      }
-                    }}
-                  />
-                ) : (
-                  <button
-                    className="text-2xl font-bold leading-none px-2 hover:text-[#143A4A]"
-                    onClick={() => setIsAddingMaterial(true)}
-                  >
+                    if (!exists) {
+                      setMaterials((prev) => [...prev, selected]);
+                    }
+                  }}
+                >
+                  <option value="" disabled>
                     +
-                  </button>
-                )}
+                  </option>
+
+                  {materialsList
+                    .filter((m) => !materials.includes(m)) // hide already selected
+                    .map((material) => (
+                      <option key={material} value={material}>
+                        {material}
+                      </option>
+                    ))}
+                </select>
               </div>
             </div>
 
