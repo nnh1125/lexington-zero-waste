@@ -28,8 +28,8 @@ export default function UserHome() {
                     phone: signupData.phone || '',
                     city: signupData.city || '',
                     state: signupData.state || '',
-                    zipcode: signupData.zipcode || '',
-                    organizationName: signupData.organizationName || '',
+                    zipCode: signupData.zipCode || '',
+                    orgs: signupData.organizations || '',
                     role: 'borrower'
                 })
             });

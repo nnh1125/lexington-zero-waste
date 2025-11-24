@@ -25,8 +25,11 @@ export default function Page() {
     const [phone, setPhone] = useState("");
     const [city, setCity] = useState("");
     const [state, setState] = useState("");
-    const [zipcode, setZipcode] = useState("");
+    const [zipCode, setZipCode] = useState("");
     const [organizationName, setOrganizationName] = useState("");
+    const [organizations, setOrganizations] = useState<string[]>([]);
+    const [newOrg, setNewOrg] = useState("");
+
     
     // Password visibility and confirmation
     const [showPassword, setShowPassword] = useState(false);
@@ -176,7 +179,7 @@ export default function Page() {
                                         />
                                     </div>
 
-                                    {/* Wrap state and zipcode in a flex box for side by side format */}
+                                    {/* Wrap state and zipCode in a flex box for side by side format */}
                                     <div className="flex w-[650px] gap-[50px]">
                                         {/* State field - CUSTOM */}
                                         <div className="text-black text-nav font-display flex-1">
@@ -194,15 +197,15 @@ export default function Page() {
                                             <label className="text-[20px] flex flex-col">Zipcode</label>
                                             <input
                                                 type="text"
-                                                value={zipcode}
-                                                onChange={(e) => setZipcode(e.target.value)}
+                                                value={zipCode}
+                                                onChange={(e) => setZipCode(e.target.value)}
                                                 className="text-[18px] p-2 w-full h-[50px] border-[2px] border-primary rounded-md pt-[15px]"
                                             />
                                         </div>
                                     </div>
 
                                     {/* Organization name field - CUSTOM */}
-                                    <div className="text-nav font-display text-black w-[650px]">
+                                    {/* <div className="text-nav font-display text-black w-[650px]">
                                         <label className="text-[20px] flex flex-col">Organization Name</label>
                                         <input 
                                             type="text"
@@ -213,7 +216,45 @@ export default function Page() {
                                         <p className="font-display text-primary text-[20px] mt-2">
                                             Add another organization
                                         </p>
+                                    </div> */}
+
+                                    {/* Organization list field - CUSTOM ARRAY */}
+                                    <div className="text-nav font-display text-black w-[650px]">
+                                    <label className="text-[20px] flex flex-col">Organizations</label>
+
+                                    {/* Input for adding organizations */}
+                                    <div className="flex gap-2 mt-1">
+                                        <input
+                                        type="text"
+                                        value={newOrg}
+                                        onChange={(e) => setNewOrg(e.target.value)}
+                                        className="text-[18px] w-full h-[50px] p-2 border-[2px] border-primary rounded-md pt-[15px]"
+                                        />
+                                        <button
+                                        type="button"
+                                        className="bg-secondary text-surface px-4 rounded-lg text-[15px] hover:bg-[#026445]"
+                                        style={{ boxShadow: "4px 4px 0px 0px var(--color-primary)" }}
+                                        onClick={() => {
+                                            if (newOrg.trim().length > 0) {
+                                            setOrganizations([...organizations, newOrg.trim()]);
+                                            setNewOrg("");
+                                            }
+                                        }}
+                                        >
+                                        Add
+                                        </button>
                                     </div>
+
+                                    {/* Display added organizations */}
+                                    <ul className="mt-2">
+                                        {organizations.map((org, idx) => (
+                                        <li key={idx} className="text-primary text-[18px]">
+                                            • {org}
+                                        </li>
+                                        ))}
+                                    </ul>
+                                    </div>
+
 
                                     {/* Password field - CLERK MANAGED */}
                                     <Clerk.Field name="password" className="font-display text-black text-[20px] w-[650px]">
@@ -301,8 +342,8 @@ export default function Page() {
                                                 phone,
                                                 city,
                                                 state,
-                                                zipcode,
-                                                organizationName
+                                                zipCode,
+                                                organizations
                                             }));
                                         }}
                                         className="w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px]"
