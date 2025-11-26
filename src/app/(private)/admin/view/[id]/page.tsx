@@ -1,7 +1,50 @@
-import sampleImage from "../edit/ceramic_plates 1.png";
-export default function ViewItemPage() {
+"use client";
 
-    
+import React, { useState, useEffect } from "react";
+import sampleImage from "./ceramic_plates 1.png";
+
+
+export default function ViewItemPage({ params }: { params: Promise<{ id: string }> }) {
+
+    type Dishware = {
+        id: string;
+        name: string;
+        description: string;
+        totalQuantity: number;
+        material: string;
+        ounces: number;
+        location: string;
+        qtyTotal: number;
+        qtyBorrowed: number;
+        category: string;
+    };
+    const { id } = React.use(params);
+    const [item, setItem] = useState<Dishware | null>(null);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        if (!id) return;
+        fetchitemdata();
+    }, [id]);
+
+    const fetchitemdata = async () => {
+        // Fetch item data based on the id
+        console.log("Fetching data for item ID:", id);
+        try {
+            const res = await fetch(`/api/dishware/${id}`);
+
+            const json = await res.json();
+
+            if (!res.ok) {
+                setError(json.error);
+            } else {
+                setItem(json);
+            }
+        } catch (error) {
+            console.error("Error fetching item data:", error);
+        }
+    };
+
     return (
         <div className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
             <div className="font-sans flex flex-col">
@@ -17,7 +60,7 @@ export default function ViewItemPage() {
                         <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                     {/* Level 3 */}
-                    <button className="font-lexend text-[15px]">Ceramic Plates</button>
+                    <button className="font-lexend text-[15px]">{item?.name}</button>
                 </div>
 
                 <div className="flex flex-row justify-between max-w-[90vw] opacity-100 mt-[1vh] mb-[3vh]">
