@@ -21,6 +21,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
+// Import Header component
+import Header from '@/components/Header';
+
 export default function Page() {
   
 // Stated variable and function to toggle password visibility
@@ -35,10 +38,11 @@ const togglePasswordVisibility = () => {
       className="flex flex-col justify-between min-h-screen bg-neutral-light text-primary bg-cover"
       style={{ backgroundImage: `url(${bg.src})` }}
       >
-      {/* Styled header */}
-      <header className="bg-[#08455A] text-white p-4 font-semibold text-xl z-999">
-        LexWareShare
-      </header>
+      {/* Use Header component */}
+      <Header 
+        titleColor="white" 
+        headerColor="#08455A"
+      />
 
       {/* Wrap all text and fields in a centered flex column */}
       <div className="flex flex-col items-center mt-8 mb-8 gap-4">
