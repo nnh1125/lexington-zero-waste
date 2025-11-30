@@ -1,21 +1,72 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import React, { useState } from 'react';
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import React from 'react';
 import sampleImage from "./ceramic_plates 1.png";
 
-interface DishForm {
-  name: string;
-  description: string;
-  qtyTotal: number;
-  category: string;
-  material: string;
-  location: string;
-  size: number;
-}
-
 export default function AddItemPage() {
+  const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState("");
+  const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleCancel = () => {
+    router.push("/admin/inventory");
+  };
+
+  const handleImageClick = () => {
+    if (!uploading) {
+      fileInputRef.current?.click();
+    }
+  };
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+
+    const file = files[0];
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      setError("Invalid file type. Only JPEG, PNG, WebP, and GIF are allowed.");
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    const maxSize = 5 * 1024 * 1024;
+    if (file.size > maxSize) {
+      setError("File too large. Maximum size is 5MB.");
+      return;
+    }
+
+    setError("");
+    setUploading(true);
+    setUploadProgress("Image ready for upload");
+
+    try {
+      // Create a preview URL for the uploaded image
+      setUploadedImageUrl(URL.createObjectURL(file));
+      
+      // The file is already stored in the input element (event.target)
+      // It will be retrieved when the form is submitted
+      console.log("Image selected:", file.name, file.size, "bytes");
+      
+      setTimeout(() => setUploadProgress(""), 2000);
+    } catch (error) {
+      console.error("Error preparing image:", error);
+      setError("Failed to prepare image");
+      setUploadProgress("");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   useEffect(() => {
     const form = formRef.current;
@@ -24,80 +75,127 @@ export default function AddItemPage() {
     const handler = async (event: SubmitEvent) => {
       event.preventDefault();
 
+      if (submitting) return;
+      
+      setSubmitting(true);
+      setError("");
+
       const fd = new FormData(form);
-      const data: DishForm = {
-        name: fd.get("item-name-input") as string,
-        description: fd.get("description-input") as string,
-        qtyTotal: Number(fd.get("quantity-input")),
-        category: fd.get("type-input") as string,
-        material: fd.get("material-input") as string,
-        location: fd.get("location-input") as string,
-        size: Number(fd.get("size-input"))
+      
+      // Get form values
+      const name = fd.get("item-name-input") as string;
+      const description = fd.get("description-input") as string;
+      const qtyTotal = Number(fd.get("quantity-input"));
+      const category = fd.get("type-input") as string;
+      const material = fd.get("material-input") as string;
+      const location = fd.get("location-input") as string;
+      const ounces = fd.get("size-input") ? Number(fd.get("size-input")) : null;
+
+      // Validate required fields
+      if (!name || name.trim().length === 0) {
+        setError("Item name is required");
+        setSubmitting(false);
+        return;
+      }
+
+      if (!qtyTotal || qtyTotal < 0) {
+        setError("Total quantity must be a non-negative number");
+        setSubmitting(false);
+        return;
       }
 
       try {
-        console.log('Sending data:', data);
+        console.log('Creating dishware item...');
+        
+        // Create the dishware item first
         const response = await fetch('/api/dishware', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data), // Send form data as JSON
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name.trim(),
+            description: description?.trim() || null,
+            qtyTotal,
+            category: category?.trim() || null,
+            material: material?.trim() || null,
+            location: location?.trim() || null,
+            ounces: ounces,
+          }),
         });
 
-        if (response.ok) {
-          const data = await response.json();
-          console.log("Success: ", data);
-        } else {
+        if (!response.ok) {
           const errorData = await response.json();
-          console.log("Server response: ", errorData);
+          console.error("Server response: ", errorData);
+          setError(errorData.error || "Failed to create item");
+          setSubmitting(false);
+          return;
         }
 
+        const data = await response.json();
+        console.log("Item created successfully: ", data);
+
+        // If there's an image, upload it
+        const imageFile = fd.get("image-file") as File;
+        if (imageFile && imageFile.size > 0) {
+          console.log('Uploading image...');
+          const imageFormData = new FormData();
+          imageFormData.append('images', imageFile);
+
+          const imageResponse = await fetch(`/api/dishware/${data.id}/images?setPrimary=true`, {
+            method: 'POST',
+            body: imageFormData,
+          });
+
+          if (!imageResponse.ok) {
+            console.warn('Image upload failed, but item was created');
+          } else {
+            console.log('Image uploaded successfully');
+          }
+        }
+
+        // Navigate to the inventory page
+        router.push("/admin/inventory");
       } catch (err) {
         console.error('Network error:', err);
+        setError("Failed to create item. Please try again.");
+        setSubmitting(false);
       }
     };
 
     form.addEventListener("submit", handler);
     return () => form.removeEventListener("submit", handler);
-  }, []);
+  }, [submitting, router]);
 
-
-    const [tags, setTags] = useState<string[]>([]);
-    const [showInput, setShowInput] = useState(false);
-    const [inputValue, setInputValue] = useState("");
-
-    const addTag = () => {
-        if (inputValue.trim() !== "" && !tags.includes(inputValue.trim())) {
-            setTags([...tags, inputValue.trim()]);
-            setInputValue("");
-        }
-    };
-
-    const removeTag = (tagToRemove: string) => {
-        setTags(tags.filter(tag => tag !== tagToRemove));
-    };
-    
-
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            setShowInput(false);
-            addTag();
-        }
-    };
-
-    return (
+  return (
         <div className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
+            {/* Error message */}
+            {error && (
+                <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                    {error}
+                </div>
+            )}
+            
             {/* upper portion */}
             <div className="font-sans flex flex-col">
-                <form ref={formRef} action="src/app/api/dishware" method="POST" id="add-item-form">
+                <form ref={formRef} onSubmit={(e) => e.preventDefault()}>
                 <div className="font-display flex flex-row justify-between items-center">
                     <div className="flex flex-row justify-between items-center mb-4 content-center"> 
                         <h2 className="text-sub text-blacks mr-4 mt-[1vh]">Add Item</h2>
-                        {/* <button className="flex items-center gap-2 justify-center text-center text-[1rem] text-[#CC3D30] rounded-[50px] border-[2px] border-[#CC3D30] shadow-[2px_2px_0_0_#CC3D30] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw]">Delete Item</button> */}
                     </div>
                     <div className="flex flex-row justify-between items-center mb-4">
-                        <button className="flex items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-orange border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw]">Cancel</button>
-                        <button type="submit" className="flex items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw]">Save Changes</button>
+                        <button 
+                            type="button"
+                            onClick={handleCancel}
+                            className="flex items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-orange border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw]"
+                        >
+                            Cancel
+                        </button>
+                        <button 
+                            type="submit" 
+                            disabled={submitting}
+                            className="flex items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw] disabled:opacity-50"
+                        >
+                            {submitting ? "Saving..." : "Save Changes"}
+                        </button>
                     </div>
                 </div>
                 <hr className="my-4 border-gray-300 mt-[-2] h-2" />
@@ -180,20 +278,39 @@ export default function AddItemPage() {
                                 </div>
                             </div>
                         </div>
-                        <div className="relative w-[30vw] h-[40vh] rounded-xl border-2 border-gray-300 shadow-sm overflow-hidden flex items-center justify-center group cursor-pointer">
-                            <img className="w-[30vw] h-[40vh] absolute inset-0 object-contain object-cover opacity-50 group-hover:opacity-40 transition" src={sampleImage.src} alt="Ceramic Plates" />
+                        <div 
+                            className="relative w-[30vw] h-[40vh] rounded-xl border-2 border-gray-300 shadow-sm overflow-hidden flex items-center justify-center group cursor-pointer"
+                            onClick={handleImageClick}
+                        >
+                            {/* Background image or uploaded preview */}
+                            {uploadedImageUrl ? (
+                                <img className="w-full h-full absolute inset-0 object-cover" src={uploadedImageUrl} alt="Preview" />
+                            ) : (
+                                <img className="w-[30vw] h-[40vh] absolute inset-0 object-cover opacity-50 group-hover:opacity-40 transition" src={sampleImage.src} alt="Ceramic Plates" />
+                            )}
+                            
                             {/* Upload overlay */}
-                            <label htmlFor="photo-input">
-                                <div className="relative flex flex-col items-center justify-center text-center">
-                                  {/* Upload text */}
-                                      {/* Upload Icon */}
-                                  <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" fill="none">
-                                      <path d="M30 7.5V37.5M30 7.5L42.5 20M30 7.5L17.5 20M52.5 37.5V47.5C52.5 48.8261 51.9732 50.0979 51.0355 51.0355C50.0979 51.9732 48.8261 52.5 47.5 52.5H12.5C11.1739 52.5 9.90215 51.9732 8.96447 51.0355C8.02678 50.0979 7.5 48.8261 7.5 47.5V37.5" stroke="black" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-                                  </svg>
-                                  <p className="text-black font-display mt-2">Upload Photo</p>
-                                  <input type="file" id="photo-input" name="photo-input" accept=".jpg, .png, .pdf" className="hidden"/>
-                                </div>
-                            </label>
+                            <div className="relative flex flex-col items-center justify-center text-center z-10 pointer-events-none">
+                                {/* Upload Icon */}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" fill="none">
+                                    <path d="M30 7.5V37.5M30 7.5L42.5 20M30 7.5L17.5 20M52.5 37.5V47.5C52.5 48.8261 51.9732 50.0979 51.0355 51.0355C50.0979 51.9732 48.8261 52.5 47.5 52.5H12.5C11.1739 52.5 9.90215 51.9732 8.96447 51.0355C8.02678 50.0979 7.5 48.8261 7.5 47.5V37.5" stroke="black" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+                                </svg>
+                                <p className="text-black font-display mt-2">
+                                    {uploading ? "Uploading..." : uploadedImageUrl ? "Change Photo" : "Upload Photo"}
+                                </p>
+                                {uploadProgress && <p className="text-sm text-gray-600 mt-1">{uploadProgress}</p>}
+                            </div>
+                            
+                            {/* Hidden file input */}
+                            <input 
+                                type="file" 
+                                id="image-file" 
+                                name="image-file" 
+                                ref={fileInputRef}
+                                accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
+                                onChange={handleImageUpload}
+                                className="hidden"
+                            />
                         </div>
                     </div>
                 </form>

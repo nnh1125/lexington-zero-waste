@@ -125,10 +125,16 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
             });
 
             if (res.ok) {
+                // Successfully deleted (204 No Content)
                 router.push("/admin/inventory");
             } else {
-                const json = await res.json();
-                setError(json.error || "Failed to delete item");
+                // Error response - try to parse JSON if available
+                try {
+                    const json = await res.json();
+                    setError(json.error || "Failed to delete item");
+                } catch {
+                    setError("Failed to delete item");
+                }
             }
         } catch (error) {
             console.error("Error deleting item:", error);

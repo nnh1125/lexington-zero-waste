@@ -233,9 +233,25 @@ export async function DELETE(
 
   try {
     // Check if dishware exists
-    const existing = await prisma.dishware.findUnique({ where: { id } });
+    const existing = await prisma.dishware.findUnique({ 
+      where: { id },
+      include: {
+        borrowItems: true,
+      }
+    });
+    
     if (!existing) {
       return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+    }
+
+    // Check if there are any borrow items associated with this dishware
+    if (existing.borrowItems && existing.borrowItems.length > 0) {
+      return NextResponse.json(
+        { 
+          error: "Cannot delete dishware item that has associated borrow records. Please remove or complete all borrows first." 
+        },
+        { status: 409 } // Conflict
+      );
     }
 
     // Delete the dishware item
