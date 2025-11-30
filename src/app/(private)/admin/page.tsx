@@ -2,7 +2,7 @@
 
 
 import { useState, useEffect } from "react";
-import InventoryItems from "./InventoryItems";
+import InventoryItems from "./inventory/InventoryItems";
 
 export default function Page() {
   const [nameFilter, setNameFilter] = useState("");

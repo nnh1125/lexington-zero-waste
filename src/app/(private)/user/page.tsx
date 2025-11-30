@@ -2,6 +2,8 @@
 
 import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
+import Header from '@/components/Header';
+import { UserButton } from "@clerk/nextjs";
 
 export default function UserHome() {
     const { user, isLoaded } = useUser();
@@ -51,7 +53,12 @@ export default function UserHome() {
     // Your normal dashboard UI
     return (
         <>
-            <div className="w-screen h-screen flex flex-col justify-center">
+            <Header 
+                titleColor="var(--neutral-light)" 
+                headerColor="var(--primary)"
+                rightContent={<UserButton />}
+            />
+            <div className="w-screen h-screen flex flex-col justify-center bg-white">
                 <div className="px-[10%] mb-6" style={{ fontFamily: "var(--font-display)", fontSize: "var(--fs-h1)",color: "var(--primary)", fontWeight: "var(--weight-regular: 400)"}}>
                     <p>Welcome, User</p>
                 </div>
