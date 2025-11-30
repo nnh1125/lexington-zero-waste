@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { clerkClient } from "@clerk/nextjs/server";
 
 // GET /api/users
 // Params: optional
@@ -45,23 +46,56 @@ export async function GET(req: NextRequest) {
 // 200: returns created row
 // 400,... error codes
 export async function POST(req: NextRequest) {
+  console.log("POST log");
   try {
     const body = await req.json();
-    const { clerkId, email, name, phone, city, role } = body;
+    const {
+      clerkId,
+      email,
+      name,
+      phone,
+      city,
+      state,
+      zipCode,
+      orgs,
+      role,
+    } = body;
 
     if (!clerkId || !email || !name) {
       return NextResponse.json(
-        { error: 'Missing clerkId, email, or name' },
+        { error: "Missing clerkId, email, or name" },
         { status: 400 }
       );
     }
 
+    // 1) Update role in Clerk publicMetadata (if provided)
+    //    e.g. role: "admin" | "borrower"
+    if (role) {
+      await clerkClient.users.updateUserMetadata(clerkId, {
+        publicMetadata: {
+          role,
+        },
+      });
+    }
+
+    // 2) Create user in our own DB
     const newUser = await prisma.user.create({
-      data: { clerkId, email, name, phone, city, role },
+      data: {
+        clerkId,
+        email,
+        name,
+        phone,
+        state,
+        city,
+        zipCode,
+        orgs,
+        role,
+      },
     });
 
     return NextResponse.json(newUser, { status: 200 });
   } catch (err) {
+    console.error("Error in POST /api/users:", err);
     return NextResponse.json({ error: String(err) }, { status: 500 });
   }
 }

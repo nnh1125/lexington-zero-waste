@@ -4,10 +4,23 @@ import HomeInfoSection from "./_components/HomeInfoSection";
 import Link from "next/link";
 import bg from './bg_food.png';
 import exampleImg from './example_img.png';
+import Header from '@/components/Header'
+import Login from '@/components/client/Login'
+import AboutUs from '@/components/client/AboutUs'
 
 export default function LandingPage() {
   return (
     <main className="">
+      <Header
+          titleColor = "var(--neutral-light)"
+          headerColor="var(--primary)"
+          rightContent={
+            <>
+            <AboutUs/>
+            <Login/>
+            </>
+          }
+          />
       <div className="flex flex-col w-full">
         <div className="flex-col flex-wrap bg-cover bg-center min-h-screen flex w-full items-center justify-center"
         style={{ backgroundImage: `url(${bg.src})` }}
@@ -48,7 +61,7 @@ export default function LandingPage() {
           <div className="mr-10px">
             <h2 className="font-display text-h1 text-[#FFF9EB]">Our Story</h2>
             <p className="max-w-[50vw]">
-              This is Lexington Zero Waste’s ShareWare project.
+              <span style={{ color: "var(--accent-1)" }}>This is Lexington Zero Waste’s ShareWare project.</span>{' '}
               This is Lexington Zero Waste’s ShareWare project.
               This is Lexington Zero Waste’s ShareWare project.
               This is Lexington Zero Waste’s ShareWare project.
@@ -59,11 +72,11 @@ export default function LandingPage() {
         </div>
 
         <div className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
-          <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_#88D497] rounded-[20%/30%] border-[3px] border-secondary-light" src={exampleImg.src} alt="example" />
+          <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_var(--accent-1)] rounded-[20%/30%] border-[3px] border-accent" src={exampleImg.src} alt="example" />
           <div>
             <h2 className="font-display text-h1 text-[#FFF9EB] text-right">Our Mission</h2>
             <p className="text-right max-w-[50vw]">
-              This is Lexington Zero Waste’s ShareWare project.
+              <span style={{ color: "var(--accent-1)" }}>This is Lexington Zero Waste’s ShareWare project.</span>
               This is Lexington Zero Waste’s ShareWare project.
               This is Lexington Zero Waste’s ShareWare project.
               This is Lexington Zero Waste’s ShareWare project.
@@ -75,14 +88,14 @@ export default function LandingPage() {
           <div>
             <h2 className="font-display text-h1 text-[#FFF9EB]">Get Involved</h2>
             <p className="max-w-[50vw]">
-              This is Lexington Zero Waste’s ShareWare project.
+              <span style={{ color: "var(--accent-1)" }}>This is Lexington Zero Waste’s ShareWare project.</span>
               This is Lexington Zero Waste’s ShareWare project.
               This is Lexington Zero Waste’s ShareWare project.
               This is Lexington Zero Waste’s ShareWare project.
               This is Lexington Zero Waste’s ShareWare project.
             </p>
           </div>
-          <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_#88D497] rounded-[20%/30%] border-[3px] border-secondary-light" src={exampleImg.src} alt="example" />
+          <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_var(--accent-2)] rounded-[20%/30%] border-[3px] border-accent-orange" src={exampleImg.src} alt="example" />
         </div>
 
         <div id="learnmore" className="flex-col bg-cover bg-center w-full flex items-center justify-center bg-secondary-light w-80vw px-[10vw] py-[10vh]">
@@ -96,10 +109,6 @@ export default function LandingPage() {
     <CreateAccountButton />
     <LoginButton />
     <HomeInfoSection />
-     <Link href="/create-account">
-      Create An Account
-    </Link>
-
     </main>
   );
 }

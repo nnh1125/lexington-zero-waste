@@ -3,6 +3,7 @@
 // Import pre-built clerk components
 import * as Clerk from '@clerk/elements/common'
 import * as SignIn from '@clerk/elements/sign-in'
+import { useSignIn } from "@clerk/nextjs";
 import bg from '../../bg_food.png'
 import {
   ClerkProvider,
@@ -20,13 +21,11 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
+// Import Header component
+import Header from '@/components/Header';
+
 export default function Page() {
   
-const handleSubmit = () => {
-      
-      alert("Log in button clicked");
-    };
-
 // Stated variable and function to toggle password visibility
 const [showPassword, setShowPassword] = useState(false);
 const togglePasswordVisibility = () => {
@@ -39,10 +38,11 @@ const togglePasswordVisibility = () => {
       className="flex flex-col justify-between min-h-screen bg-neutral-light text-primary bg-cover"
       style={{ backgroundImage: `url(${bg.src})` }}
       >
-      {/* Styled header */}
-      <header className="bg-[#08455A] text-white p-4 font-semibold text-xl z-999">
-        LexWareShare
-      </header>
+      {/* Use Header component */}
+      <Header 
+        titleColor="white" 
+        headerColor="#08455A"
+      />
 
       {/* Wrap all text and fields in a centered flex column */}
       <div className="flex flex-col items-center mt-8 mb-8 gap-4">
@@ -69,7 +69,8 @@ const togglePasswordVisibility = () => {
 
 
           {/* Initializes sign in flow */}
-          <SignIn.Root>
+          <SignIn.Root
+          >
             {/* Defines first step of sign in process */}
             <SignIn.Step name="start">
               {/* Wrap all forms in flex column */}
@@ -137,7 +138,7 @@ const togglePasswordVisibility = () => {
                   submit 
                   className="text-[32px] w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px]"
                   style={{ boxShadow: "4px 4px 0px 0px #08455A"}}
-                  // onClick={handleSubmit}
+                  // onClick={signin}
                   >
                   Log In
   
