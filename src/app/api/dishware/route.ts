@@ -180,14 +180,13 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json(newDishware, { status: 200 });
-  } catch (error: any) {
+    } catch (error: any) {
     console.error("Error creating dishware:", error);
+    console.error("Error message:", error.message);
+    console.error("Error stack:", error.stack);
     return NextResponse.json(
-      { error: "Failed to create dishware." },
+      { error: "Failed to create dishware.", details: error.message }, // Add details
       { status: 500 }
     );
   }
 }
-
-
-
