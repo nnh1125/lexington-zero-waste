@@ -205,3 +205,48 @@ export async function PATCH(
     );
   }
 }
+
+
+/**
+ * DELETE /api/dishware/:id
+ * Deletes a dishware item by ID.
+ * Params: id (UUID)
+ * 
+ * Responses:
+ * 204: successfully deleted
+ * 404: { error: "NOT_FOUND" }
+ * 422: { error: "VALIDATION_ERROR", details: { id: "Invalid ID" } }
+ */
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+
+  // === Validate id ===
+  if (!isValidId(id)) {
+    return NextResponse.json(
+      { error: "VALIDATION_ERROR", details: { id: "Invalid ID" } },
+      { status: 422 }
+    );
+  }
+
+  try {
+    // Check if dishware exists
+    const existing = await prisma.dishware.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+    }
+
+    // Delete the dishware item
+    await prisma.dishware.delete({ where: { id } });
+
+    return new NextResponse(null, { status: 204 });
+  } catch (error) {
+    console.error("Error deleting dishware:", error);
+    return NextResponse.json(
+      { error: "Failed to delete dishware." },
+      { status: 500 }
+    );
+  }
+}

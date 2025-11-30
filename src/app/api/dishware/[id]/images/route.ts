@@ -1,24 +1,43 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server'; 
-import { prisma } from '@/lib/prisma'; // Use Prisma for database access
-import supabase from '@/lib/supabase-storage'; // Supabase Storage is still needed for file operations
+import { prisma } from '@/lib/prisma';
+import supabase from '@/lib/supabase-storage';
 
 // Type for route parameters
 interface RouteParams {
-  params: { id: string };
+  params: Promise<{ id: string }>;
+}
+
+// Helper function to validate admin access
+async function validateAdminAccess() {
+  try {
+    const authResult = await auth();
+    
+    if (!authResult.userId) {
+      return { authorized: false, response: NextResponse.json({ error: 'Authentication required.' }, { status: 401 }) };
+    }
+    
+    // Type assertion for role access - adjust based on your Clerk setup
+    const userRole = (authResult.sessionClaims as any)?.metadata?.role || (authResult.sessionClaims as any)?.publicMetadata?.role;
+    
+    if (userRole !== 'admin') {
+      return { authorized: false, response: NextResponse.json({ error: 'Admin access required.' }, { status: 403 }) };
+    }
+    
+    return { authorized: true };
+  } catch (error) {
+    return { authorized: false, response: NextResponse.json({ error: 'Authentication failed.' }, { status: 401 }) };
+  }
 }
 
 // Helper function to extract the Storage file path from the public URL
-// Public URL format: [SUPABASE_URL]/storage/v1/object/public/dishware-images/[FILE_PATH]
 const getFilePathFromUrl = (url: string): string | null => {
   try {
     const urlObject = new URL(url);
     const parts = urlObject.pathname.split('/');
-    // Look for the bucket name
     const bucketNameIndex = parts.indexOf('dishware-images');
     if (bucketNameIndex !== -1 && parts.length > bucketNameIndex + 1) {
-        // Return the path relative to the bucket (e.g., dishwareId/timestamp-filename.jpg)
-        return parts.slice(bucketNameIndex + 1).join('/');
+      return parts.slice(bucketNameIndex + 1).join('/');
     }
     return null;
   } catch (e) {
@@ -27,94 +46,128 @@ const getFilePathFromUrl = (url: string): string | null => {
   }
 };
 
+// Helper to validate file type
+function isValidImageType(fileType: string): boolean {
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+  return allowedTypes.includes(fileType);
+}
+
+// Helper to sanitize filename
+function sanitizeFilename(filename: string): string {
+  return filename.replace(/[^a-z0-9.-]/gi, '_').toLowerCase();
+}
+
 
 /**
- * POST /api/dishware/{dishwareId}/images
- * Uploads one or more images, links them to the dishware record, and optionally sets one as primary.
+ * POST /api/dishware/[id]/images
+ * Uploads one or more images for a dishware item.
+ * Query params: setPrimary=true (optional) - sets first uploaded image as primary
+ * Body: FormData with 'images' field containing one or more files
+ * 
+ * Responses:
+ * 200: Updated dishware record
+ * 400: No files uploaded / Invalid file type
+ * 401: Not authenticated
+ * 403: Not admin
+ * 404: Dishware not found
+ * 500: Server error
  */
 export async function POST(req: NextRequest, { params }: RouteParams) {
+  // Validate admin access
+  const accessCheck = await validateAdminAccess();
+  if (!accessCheck.authorized) {
+    return accessCheck.response;
+  }
+
   const { id: dishwareId } = await params;
 
-  // 1. ADMIN PROTECTION: Check for authenticated user AND 'admin' role
   try {
-    const authResult = await auth();
-    
-    if (!authResult.userId) {
-      return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
-    }
-    
-    const userRole = authResult.sessionClaims?.metadata?.role || authResult.sessionClaims?.publicMetadata?.role;
-    
-    if (userRole !== 'admin') {
-      return NextResponse.json(
-        { error: 'Insufficient permissions. Admin role required.' }, 
-        { status: 403 }
-      );
-    }
-  } catch (error) {
-    // Catches missing or expired token
-    return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
-  }
-
-  // 2. FILE HANDLING (Using req.formData() for Next.js compatibility)
-  const formData = await req.formData();
-  // We expect files under the field name 'images'
-  const fileArray = formData.getAll('images') as File[];
-  
-  if (fileArray.length === 0) {
-    return NextResponse.json({ error: 'No files uploaded.' }, { status: 400 });
-  }
-
-  const newImageUrls: string[] = [];
-  // Check optional query param ?setPrimary=true
-  const setPrimary = req.nextUrl.searchParams.get('setPrimary') === 'true';
-
-  try {
-    // 3. FETCH CURRENT DISHWARE DATA
-    const currentDishware = await prisma.dishware.findUnique({
-        where: { id: dishwareId },
-        select: { imageUrls: true, primaryImageUrl: true },
+    // Check if dishware exists
+    const dishware = await prisma.dishware.findUnique({
+      where: { id: dishwareId },
+      select: { imageUrls: true, primaryImageUrl: true },
     });
     
-    if (!currentDishware) {
-        return NextResponse.json({ error: `Dishware item with ID ${dishwareId} not found.` }, { status: 404 });
+    if (!dishware) {
+      return NextResponse.json({ error: 'Dishware item not found.' }, { status: 404 });
     }
 
-    // 4. SUPABASE UPLOAD LOGIC
-    for (const file of fileArray) {
+    // Parse form data
+    const formData = await req.formData();
+    const files = formData.getAll('images');
+    
+    if (files.length === 0) {
+      return NextResponse.json({ error: 'No files uploaded.' }, { status: 400 });
+    }
+
+    // Validate and upload files
+    const newImageUrls: string[] = [];
+    const maxFileSize = 5 * 1024 * 1024; // 5MB
+
+    for (const file of files) {
+      if (!(file instanceof File)) {
+        continue;
+      }
+
+      // Validate file type
+      if (!isValidImageType(file.type)) {
+        return NextResponse.json(
+          { error: `Invalid file type: ${file.type}. Only JPEG, PNG, WebP, and GIF are allowed.` },
+          { status: 400 }
+        );
+      }
+
+      // Validate file size
+      if (file.size > maxFileSize) {
+        return NextResponse.json(
+          { error: `File ${file.name} exceeds maximum size of 5MB.` },
+          { status: 400 }
+        );
+      }
+
+      // Prepare file for upload
       const fileBuffer = await file.arrayBuffer();
-      // Simple sanitization for file name
-      const sanitizedFileName = file.name.replace(/[^a-z0-9.]/gi, '_').toLowerCase(); 
+      const sanitizedFileName = sanitizeFilename(file.name);
       const filePath = `${dishwareId}/${Date.now()}-${sanitizedFileName}`;
       
+      // Upload to Supabase
       const { error: uploadError } = await supabase.storage
-        .from('dishware-images') 
+        .from('dishware-images')
         .upload(filePath, Buffer.from(fileBuffer), { 
           contentType: file.type,
-          upsert: true,
+          upsert: false,
         });
 
-      if (uploadError) throw new Error(uploadError.message);
+      if (uploadError) {
+        console.error('Supabase upload error:', uploadError);
+        throw new Error(`Failed to upload ${file.name}: ${uploadError.message}`);
+      }
 
-      const { data: { publicUrl } } = supabase.storage
+      // Get public URL
+      const { data } = supabase.storage
         .from('dishware-images')
         .getPublicUrl(filePath);
 
-      newImageUrls.push(publicUrl);
+      newImageUrls.push(data.publicUrl);
     }
-    
-    // 5. PREPARE DB UPDATE
-    const existingImageUrls = currentDishware.imageUrls || [];
-    const updatedImageUrls = [...existingImageUrls, ...newImageUrls];
-    let updatedPrimaryUrl = currentDishware.primaryImageUrl;
 
-    // Set the first uploaded image as primary if requested or if no primary exists
+    if (newImageUrls.length === 0) {
+      return NextResponse.json({ error: 'No valid images were uploaded.' }, { status: 400 });
+    }
+
+    // Update database
+    const existingImageUrls = dishware.imageUrls || [];
+    const updatedImageUrls = [...existingImageUrls, ...newImageUrls];
+    
+    // Check if we should set a new primary image
+    const setPrimary = req.nextUrl.searchParams.get('setPrimary') === 'true';
+    let updatedPrimaryUrl = dishware.primaryImageUrl;
+    
     if (setPrimary || !updatedPrimaryUrl) {
-        updatedPrimaryUrl = newImageUrls[0];
+      updatedPrimaryUrl = newImageUrls[0];
     }
     
-    // 6. UPDATE DISHWARE DATABASE RECORD
-    const updatedRecord = await prisma.dishware.update({
+    const updatedDishware = await prisma.dishware.update({
       where: { id: dishwareId },
       data: {
         primaryImageUrl: updatedPrimaryUrl,
@@ -122,114 +175,117 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       },
     });
 
-    // 7. SUCCESS RESPONSE
-    return NextResponse.json(updatedRecord, { status: 200 });
-  } catch (error: any) {
-    console.error('Image upload failed:', error.message);
-    return NextResponse.json({ error: `Image processing error: ${error.message}` }, { status: 500 });
+    return NextResponse.json(updatedDishware, { status: 200 });
+
+  } catch (error: unknown) {
+    console.error('Image upload failed:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json(
+      { error: `Image upload failed: ${errorMessage}` },
+      { status: 500 }
+    );
   }
 }
 
 // ---
 
 /**
- * DELETE /api/dishware/{dishwareId}/images
- * Removes one or more images specified by their URLs.
- * Body: { imageUrls: ["url1", "url2"] }
+ * DELETE /api/dishware/[id]/images
+ * Deletes one or more images from a dishware item.
+ * Body: { imageUrls: string[] } - array of image URLs to delete
+ * 
+ * Responses:
+ * 200: Updated dishware record
+ * 400: Missing imageUrls
+ * 401: Not authenticated
+ * 403: Not admin
+ * 404: Dishware not found
+ * 500: Server error
  */
 export async function DELETE(req: NextRequest, { params }: RouteParams) {
+  // Validate admin access
+  const accessCheck = await validateAdminAccess();
+  if (!accessCheck.authorized) {
+    return accessCheck.response;
+  }
+
   const { id: dishwareId } = await params;
-  
-  // 1. ADMIN PROTECTION: Check for authenticated user AND 'admin' role
+
   try {
-    const authResult = await auth();
-    
-    if (!authResult.userId) {
-      return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
-    }
-    
-    const userRole = authResult.sessionClaims?.metadata?.role || authResult.sessionClaims?.publicMetadata?.role;
-    
-    if (userRole !== 'admin') {
+    // Parse request body
+    const body = await req.json();
+    const { imageUrls: urlsToDelete } = body as { imageUrls?: string[] };
+
+    if (!urlsToDelete || !Array.isArray(urlsToDelete) || urlsToDelete.length === 0) {
       return NextResponse.json(
-        { error: 'Insufficient permissions. Admin role required.' }, 
-        { status: 403 }
+        { error: 'Missing or invalid "imageUrls" array in request body.' },
+        { status: 400 }
       );
     }
-  } catch (error) {
-    // Catches missing or expired token
-    return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
-  }
 
-  // 2. PARSE REQUEST BODY
-  const { imageUrls: urlsToDelete } = await req.json() as { imageUrls: string[] };
-
-  if (!urlsToDelete || urlsToDelete.length === 0) {
-    return NextResponse.json({ error: 'Missing "imageUrls" array in request body.' }, { status: 400 });
-  }
-
-  const filePathsToDelete: string[] = [];
-
-  try {
-    // 3. FETCH CURRENT DISHWARE DATA
-    const currentDishware = await prisma.dishware.findUnique({
-        where: { id: dishwareId },
-        select: { imageUrls: true, primaryImageUrl: true },
+    // Fetch current dishware
+    const dishware = await prisma.dishware.findUnique({
+      where: { id: dishwareId },
+      select: { imageUrls: true, primaryImageUrl: true },
     });
 
-    if (!currentDishware) {
-        return NextResponse.json({ error: `Dishware item with ID ${dishwareId} not found.` }, { status: 404 });
+    if (!dishware) {
+      return NextResponse.json({ error: 'Dishware item not found.' }, { status: 404 });
     }
+
+    const existingUrls = dishware.imageUrls || [];
+    const currentPrimaryUrl = dishware.primaryImageUrl;
     
-    const existingUrls: string[] = currentDishware.imageUrls || [];
-    const currentPrimaryUrl: string | null = currentDishware.primaryImageUrl;
-    
-    // 4. PREPARE STORAGE PATHS & FILTER DATABASE ARRAY
-    const urlsToKeep = existingUrls.filter(url => {
-        const shouldDelete = urlsToDelete.includes(url);
-        if (shouldDelete) {
-            const filePath = getFilePathFromUrl(url);
-            if (filePath) {
-                filePathsToDelete.push(filePath);
-            }
+    // Filter out URLs to delete and collect file paths
+    const filePathsToDelete: string[] = [];
+    const remainingUrls = existingUrls.filter(url => {
+      const shouldDelete = urlsToDelete.includes(url);
+      if (shouldDelete) {
+        const filePath = getFilePathFromUrl(url);
+        if (filePath) {
+          filePathsToDelete.push(filePath);
         }
-        return !shouldDelete; 
+      }
+      return !shouldDelete;
     });
 
-    // 5. DETERMINE NEW PRIMARY IMAGE
+    // Determine new primary image
     let newPrimaryUrl: string | null = currentPrimaryUrl;
-
     if (currentPrimaryUrl && urlsToDelete.includes(currentPrimaryUrl)) {
-        // If the primary image was deleted, select the first remaining URL or set to null
-        newPrimaryUrl = urlsToKeep.length > 0 ? urlsToKeep[0] : null;
+      // Primary image was deleted, set to first remaining or null
+      newPrimaryUrl = remainingUrls.length > 0 ? remainingUrls[0] : null;
     }
-    
-    // 6. DELETE FROM SUPABASE STORAGE (Attempt deletion even if it fails, and proceed to update DB)
-    if (filePathsToDelete.length > 0) {
-        const { error: deleteStorageError } = await supabase.storage
-            .from('dishware-images')
-            .remove(filePathsToDelete);
 
-        if (deleteStorageError) {
-            console.warn('Partial storage deletion failure (check RLS):', deleteStorageError.message);
-        }
+    // Delete from Supabase storage
+    if (filePathsToDelete.length > 0) {
+      const { error: deleteError } = await supabase.storage
+        .from('dishware-images')
+        .remove(filePathsToDelete);
+
+      if (deleteError) {
+        console.warn('Storage deletion warning:', deleteError.message);
+        // Continue with database update even if storage deletion fails
+      }
     }
-    
-    // 7. UPDATE DISHWARE DATABASE RECORD
-    const updatedRecord = await prisma.dishware.update({
+
+    // Update database
+    const updatedDishware = await prisma.dishware.update({
       where: { id: dishwareId },
       data: {
         primaryImageUrl: newPrimaryUrl,
-        imageUrls: urlsToKeep,
+        imageUrls: remainingUrls,
       },
     });
 
-    // 8. SUCCESS RESPONSE
-    return NextResponse.json(updatedRecord, { status: 200 });
+    return NextResponse.json(updatedDishware, { status: 200 });
 
-  } catch (error: any) {
-    console.error('Image deletion failed:', error.message);
-    return NextResponse.json({ error: `Server error: ${error.message}` }, { status: 500 });
+  } catch (error: unknown) {
+    console.error('Image deletion failed:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json(
+      { error: `Image deletion failed: ${errorMessage}` },
+      { status: 500 }
+    );
   }
 }
 
