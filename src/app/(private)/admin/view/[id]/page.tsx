@@ -9,18 +9,22 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
     type Dishware = {
         id: string;
         name: string;
-        description: string;
-        totalQuantity: number;
-        material: string;
-        ounces: number;
-        location: string;
+        description: string | null;
+        material: string | null;
+        ounces: number | null;
+        location: string | null;
         qtyTotal: number;
         qtyBorrowed: number;
-        category: string;
+        category: string | null;
+        primaryImageUrl: string | null;
+        imageUrls: string[];
+        createdAt: string;
+        updatedAt: string;
     };
     const { id } = React.use(params);
     const [item, setItem] = useState<Dishware | null>(null);
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         if (!id) return;
@@ -30,20 +34,59 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
     const fetchitemdata = async () => {
         // Fetch item data based on the id
         console.log("Fetching data for item ID:", id);
+        setLoading(true);
         try {
             const res = await fetch(`/api/dishware/${id}`);
 
             const json = await res.json();
 
             if (!res.ok) {
-                setError(json.error);
+                setError(json.error || "Failed to fetch item");
             } else {
                 setItem(json);
+                setError("");
             }
         } catch (error) {
             console.error("Error fetching item data:", error);
+            setError("Failed to fetch item data");
+        } finally {
+            setLoading(false);
         }
     };
+
+    if (loading) {
+        return (
+            <div className="bg-white min-h-screen min-w-screen p-8 text-black flex items-center justify-center">
+                <p className="text-xl">Loading...</p>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="bg-white min-h-screen min-w-screen p-8 text-black flex items-center justify-center">
+                <div className="text-center">
+                    <p className="text-xl text-red-600 mb-4">Error: {error}</p>
+                    <button 
+                        onClick={fetchitemdata}
+                        className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                    >
+                        Retry
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    if (!item) {
+        return (
+            <div className="bg-white min-h-screen min-w-screen p-8 text-black flex items-center justify-center">
+                <p className="text-xl">Item not found</p>
+            </div>
+        );
+    }
+
+    const qtyAvailable = item.qtyTotal - item.qtyBorrowed;
 
     return (
         <div className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
@@ -55,18 +98,18 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
                         <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                     {/* Level 2 */}
-                    <button className="font-lexend text-[15px]">Plates</button>
+                    <button className="font-lexend text-[15px]">{item.category || "Uncategorized"}</button>
                     <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
                         <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                     {/* Level 3 */}
-                    <button className="font-lexend text-[15px]">{item?.name}</button>
+                    <button className="font-lexend text-[15px]">{item.name}</button>
                 </div>
 
                 <div className="flex flex-row justify-between max-w-[90vw] opacity-100 mt-[1vh] mb-[3vh]">
                     <div className="flex flex-col w-[55vw] gap-[3vh] opacity-100">
                         <div className="flex flex-row items-center font-display w-[55vw] h-[5vh] gap-[3vh] opacity-100">
-                            <h1 className="text-h1 text-blacks mr-4 min-w-100 mt-[1vh]">Ceramic Plates</h1>
+                            <h1 className="text-h1 text-blacks mr-4 min-w-100 mt-[1vh]">{item.name}</h1>
                             <button className="flex items-center justify-center w-[6.5vw] h-[5vh] min-w-23 px-[1.1vw] gap-[0.5vh] bg-white border-2 border-[#037C57] rounded-full shadow-[2px_2px_0_0_#037C57] text-[#037C57] opacity-100 leading-none">Edit
                                 <svg className="flex-shrink-0" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                     <path d="M3 17.25V21H6.75L17.81 9.94L14.06 6.19L3 17.25ZM20.71 7.04C20.8027 6.94749 20.8762 6.8376 20.9264 6.71663C20.9766 6.59565 21.0024 6.46597 21.0024 6.335C21.0024 6.20403 20.9766 6.07435 20.9264 5.95338C20.8762 5.83241 20.8027 5.72252 20.71 5.63L18.37 3.29C18.2775 3.1973 18.1676 3.12375 18.0466 3.07357C17.9257 3.02339 17.796 2.99756 17.665 2.99756C17.534 2.99756 17.4043 3.02339 17.2834 3.07357C17.1624 3.12375 17.0525 3.1973 16.96 3.29L15.13 5.12L18.88 8.87L20.71 7.04Z" fill="#037C57"/>
@@ -80,36 +123,42 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
                         </div>
                         <hr className="my-4 border-gray-300"/>
                         <div className="flex flex-col p-[1vh] items-start gap-[1vh] self-stretch">
-                            <p className="text-[18px] font-normal leading-normal">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. </p>
+                            <p className="text-[18px] font-normal leading-normal">
+                                {item.description || "No description available."}
+                            </p>
                         </div>
                         <div className="flex flex-row w-[55vw] py-[1vh] justify-between">
                             <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                 <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Item Type</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">Plate</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.category || "N/A"}</p>
                             </div>
                             <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                 <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Available</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">10</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{qtyAvailable}</p>
                             </div>
                             <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                 <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Total Quantity</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">20</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.qtyTotal}</p>
                             </div>
                             <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                 <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Material</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">Ceramic</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.material || "N/A"}</p>
                             </div>
                             <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                 <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Size</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">10" diameter</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.ounces ? `${item.ounces} oz` : "N/A"}</p>
                             </div>
                             <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                 <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Location</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">Lexington, MA</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.location || "N/A"}</p>
                             </div>
                         </div>
                     </div>
-                        <img className="w-[27vw] h-[36vh]" src={sampleImage.src} alt="Ceramic Plates" />
+                        <img 
+                            className="w-[27vw] h-[36vh] object-cover" 
+                            src={item.primaryImageUrl || sampleImage.src} 
+                            alt={item.name} 
+                        />
                 </div>
             </div>
 
