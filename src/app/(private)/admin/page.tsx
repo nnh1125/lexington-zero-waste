@@ -205,7 +205,7 @@ const fetchMaterials = async () => {
           </div>
 
           <button 
-            className="bg-secondary text-white font-display text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] border-#2C3538 pt-[0.7vh] w-[13vw] h-[5vh] mb-[0.5vh]"
+            className="bg-secondary text-white font-display text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] border-#2C3538 pt-[0.7vh] w-[13vw] h-[5vh] mb-[0.5vh] cursor-pointer"
             onClick={() => router.push("/admin/inventory/add")}
           >
             Add Items
