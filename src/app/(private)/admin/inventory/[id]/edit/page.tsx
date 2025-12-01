@@ -126,7 +126,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
 
             if (res.ok) {
                 // Successfully deleted (204 No Content)
-                router.push("/admin/inventory");
+                router.push("/admin/");
             } else {
                 // Error response - try to parse JSON if available
                 try {

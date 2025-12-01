@@ -17,7 +17,7 @@ export default function AddItemPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const handleCancel = () => {
-    router.push("/admin/inventory");
+    router.push("/admin");
   };
 
   const handleImageClick = () => {
@@ -153,7 +153,7 @@ export default function AddItemPage() {
         }
 
         // Navigate to the inventory page
-        router.push("/admin/inventory");
+        router.push("/admin");
       } catch (err) {
         console.error('Network error:', err);
         setError("Failed to create item. Please try again.");
