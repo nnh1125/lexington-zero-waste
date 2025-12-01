@@ -53,7 +53,7 @@ export default function InventoryItems({ dish }: DishProps) {
       <div className="flex flex-row gap-[5vw] font-sans">
         <img
           className="w-[20%] object-cover rounded-md"
-          src={dish.primaryImageUrl ?? "/placeholder-plate.png"}
+          src={dish.primaryImageUrl}
           alt={dish.name}
         />
 

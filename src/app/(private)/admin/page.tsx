@@ -2,9 +2,11 @@
 
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import InventoryItems from "./inventory/InventoryItems";
 
 export default function Page() {
+  const router = useRouter();
   const [nameFilter, setNameFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [amountAvailable, setAmountAvailable] = useState("");
@@ -61,7 +63,7 @@ const fetchMaterials = async () => {
   return (
     <main className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
       <div className="mb-8">
-        <h1 className="font-display text-sub text-black">Track Inventory</h1>
+        <h1 className="font-display text-h1 text-black">Track Inventory</h1>
         <div className="flex justify-between font-sans mt-[-2vh] items-end">
           <div className="flex gap-4 items-end">
 
@@ -202,7 +204,10 @@ const fetchMaterials = async () => {
             </button>
           </div>
 
-          <button className="bg-secondary text-white font-display text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] border-#2C3538 pt-[0.7vh] w-[13vw] h-[5vh] mb-[0.5vh]">
+          <button 
+            className="bg-secondary text-white font-display text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] border-#2C3538 pt-[0.7vh] w-[13vw] h-[5vh] mb-[0.5vh]"
+            onClick={() => router.push("/admin/inventory/add")}
+          >
             Add Items
           </button>
         </div>

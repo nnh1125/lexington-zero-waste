@@ -1,6 +1,7 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import DashboardRedirect from "./DashboardRedirect";
 
 export default async function DashboardPage() {
   const user = await currentUser();
@@ -18,8 +19,11 @@ export default async function DashboardPage() {
 
   const role = roleFromClerk ?? "borrower"; // default if missing
 
-  // Upsert into your DB so we always have a User row
-  await prisma.user.upsert({
+  // Determine target URL based on role
+  const targetUrl = role === "admin" ? "/admin" : "/user";
+
+  // Upsert into DB asynchronously (don't await - let it happen in background)
+  prisma.user.upsert({
     where: { clerkId: user.id },
     update: {
       email: user.primaryEmailAddress?.emailAddress ?? "",
@@ -32,12 +36,8 @@ export default async function DashboardPage() {
       name: user.fullName ?? ((`${user.firstName ?? ""} ${user.lastName ?? ""}`.trim()) || "User"),
       role: role,
     },
-  });
-
-  // Redirect based on role
-  if (role === "admin") {
-    redirect("/admin");
-  } else {
-    redirect("/user");
-  }
+  }).catch(err => console.error("Error upserting user:", err));
+  
+  // Use client-side redirect component for immediate redirect
+  return <DashboardRedirect targetUrl={targetUrl} />;
 }

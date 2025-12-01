@@ -70,6 +70,8 @@ const togglePasswordVisibility = () => {
 
           {/* Initializes sign in flow */}
           <SignIn.Root
+            fallbackRedirectUrl="/dashboard"
+            forceRedirectUrl="/dashboard"
           >
             {/* Defines first step of sign in process */}
             <SignIn.Step name="start">

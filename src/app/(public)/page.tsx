@@ -1,6 +1,3 @@
-import CreateAccountButton from "./_components/CreateAccountButton";
-import LoginButton from "./_components/LoginButton";
-import HomeInfoSection from "./_components/HomeInfoSection";
 import Link from "next/link";
 import bg from './bg_food.png';
 import exampleImg from './example_img.png';
@@ -15,10 +12,10 @@ export default function LandingPage() {
           titleColor = "var(--neutral-light)"
           headerColor="var(--primary)"
           rightContent={
-            <>
-            <AboutUs/>
-            <Login/>
-            </>
+            <div className="flex gap-6 items-center ml-auto">
+              <AboutUs/>
+              <Login/>
+            </div>
           }
           />
       <div className="flex flex-col w-full">
@@ -33,14 +30,14 @@ export default function LandingPage() {
               Lexington, MA community. Sign up to access our extensive lending
               library of materials.
             </p>
-            {/* Link Crean An Account button to the sign up page */}
-            <Link href="./sign-up/page.tsx">
+            {/* Link Create An Account button to the sign up page */}
+            <Link href="/sign-up">
             <button className="font-display text-center text-btn text-primary bg-accent py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw] mb-[1.5vh]">
               Create An Account
             </button>
-            {/* Link the Log in button to the log in page */}
             </Link>
-            <Link href="./sign-in/page.tsx">
+            {/* Link the Log in button to the log in page */}
+            <Link href="/sign-in">
             <button className="font-display text-primary text-btn bg-accent-orange py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw]">
               Log in
             </button>
@@ -106,9 +103,6 @@ export default function LandingPage() {
         </div>
       </div>    
     
-    <CreateAccountButton />
-    <LoginButton />
-    <HomeInfoSection />
     </main>
   );
 }

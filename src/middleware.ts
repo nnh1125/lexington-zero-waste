@@ -6,6 +6,7 @@ const isPublicRoute = createRouteMatcher([
   '/',
   '/sign-in(.*)', 
   '/sign-up(.*)',
+  '/dashboard',
   '/api/dishware(.*)' // Make dishware API public for testing as requested
 ])
 
