@@ -216,7 +216,13 @@ export default function AddItemPage() {
                                     <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[10vw] justify-between">
                                         <select name="type-input" className="appearance-none w-full" id="item-type">
                                             <option>Select</option>
-                                            <option>Dish</option>
+                                            <option>Glassware</option>
+                                            <option>Dishware</option>
+                                            <option>Silverware</option>
+                                            <option>Tablecloths</option>
+                                            <option>Pitchers/Dispensers</option>
+                                            <option>Plastic Foodware</option>
+                                            <option>Other</option>
                                         </select>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                             <path d="M19 9L12 16L5 9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
