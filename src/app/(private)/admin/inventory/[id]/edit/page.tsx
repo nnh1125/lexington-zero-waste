@@ -89,7 +89,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                 },
                 body: JSON.stringify({
                     name: name.trim(),
-                    description: description.trim() || null,
+                    description: description.trim() || "",
                     category: category.trim() || null,
                     qtyTotal,
                     material: material.trim() || null,
@@ -304,10 +304,11 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                                         onChange={(e) => setCategory(e.target.value)}
                                     >
                                         <option value="">Select type</option>
-                                        <option value="Plate">Plate</option>
-                                        <option value="Bowl">Bowl</option>
-                                        <option value="Cup">Cup</option>
-                                        <option value="Utensil">Utensil</option>
+                                        <option value="Glassware">Glassware</option>
+                                        <option value="Dishware">Dishware</option>
+                                        <option value="Tablecloths">Tablecloths</option>
+                                        <option value="Pitchers/Dispensers">Pitchers/Dispensers</option>
+                                        <option value="Plastic Foodware">Plastic Foodware</option>
                                         <option value="Other">Other</option>
                                     </select>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
