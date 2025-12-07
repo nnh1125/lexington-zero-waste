@@ -66,18 +66,17 @@ export default function UserHome() {
                     {/* Tab Navigation */}
                     <div className="flex gap-4 mb-8">
                         <button
-                        className="flex-1 py-4 px-4 rounded-full border-2 border-[var(--neutral-dark)] text-btn text-primary "
+                        className="flex-1 py-4 px-4 rounded-full border-2 border-primary text-btn text-primary bg-accent"
+                        style={{
+                            boxShadow: "5px 5px 0 var(--neutral-dark)" 
+                        }}
                         >
                         Borrow Items
                         </button>
 
                         <button 
-                        className="flex-1 py-4 px-4 rounded-full border-2 border-[var(--neutral-dark)]"
+                        className="flex-1 py-4 px-4 rounded-full border-2 border-primary text-btn text-primary bg-accent-2"
                         style={{
-                            backgroundColor: "var(--accent-2)",
-                            fontFamily: "var(--font-display)",
-                            fontSize: "var(--fs-btn)",
-                            fontWeight: "var(--weight-regular)",
                             boxShadow: "5px 5px 0 var(--neutral-dark)" 
                         }}
                         >
@@ -90,36 +89,36 @@ export default function UserHome() {
                     {/* Borrowed Items Section */}
                     <div >
                         <div className="flex justify-between items-center mb-4">
-                            <h2 style={{ fontFamily: "var(--font-display)", fontSize: "var(--fs-sub)", fontWeight: "var(--weight-regular)"}}>Borrowed Items</h2>
-                            <a href="#" style={{ fontFamily: "var(--font-display)", fontSize: "var(--fs-help)", fontWeight: "var(--weight-regular)"}}>View Borrow History</a>
+                            <h2 className="text-h1 text-black">Borrowed Items</h2>
+                            <a href="#" className="text-primary" style={{ fontFamily: "var(--font-display)", fontSize: "var(--fs-help)", fontWeight: "var(--weight-regular)"}}>View Borrow History</a>
                         </div>
 
                         {/* Item List */}
                         <div className="space-y-4">
                             <div className="flex justify-between items-center py-2 px-8 border-2 border-gray-300 rounded-full">
                                 <div>
-                                <p style={{fontFamily: "var(--font-display)", fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)"}}>
+                                <p className="text-primary"style={{fontFamily: "var(--font-display)", fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)"}}>
                                         IKEA Ceramic Plates x 10
                                     </p>
-                                    <p style={{fontFamily: "var(--font-display)", fontSize: "18px",fontWeight: "var(--weight-regular)"}}>
+                                    <p className="text-primary"style={{fontFamily: "var(--font-display)", fontSize: "18px",fontWeight: "var(--weight-regular)"}}>
                                         Due January 1, 2025
                                     </p>
                                 </div>
-                                <button className="py-2 px-8 rounded-full" style={{backgroundColor: "var(--secondary-1)",boxShadow: "5px 5px 0 var(--neutral-dark)" , fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)", color: "var(--neutral-light)" }}>
+                                <button className="py-2 px-8 rounded-full text-btn" style={{backgroundColor: "var(--secondary-1)",boxShadow: "5px 5px 0 var(--neutral-dark)" , fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)", color: "var(--neutral-light)" }}>
                                     Return Now
                                 </button>
                             </div>
 
                             <div className="flex justify-between items-center py-2 px-8 border-2 border-gray-300 rounded-full">
                                 <div>
-                                <p style={{fontFamily: "var(--font-display)", fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)"}}>
+                                <p className="text-primary"style={{fontFamily: "var(--font-display)", fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)"}}>
                                         IKEA Ceramic Plates x 10
                                     </p>
-                                    <p style={{fontFamily: "var(--font-display)", fontSize: "18px",fontWeight: "var(--weight-regular)"}}>
+                                    <p className="text-primary"style={{fontFamily: "var(--font-display)", fontSize: "18px",fontWeight: "var(--weight-regular)"}}>
                                         Due January 1, 2025
                                     </p>
                                 </div>
-                                <button className="py-2 px-8 rounded-full" style={{backgroundColor: "var(--secondary-1)", boxShadow: "5px 5px 0 var(--neutral-dark)" , fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)", color: "var(--neutral-light)" }}>
+                                <button className="py-2 px-8 rounded-full text-btn" style={{backgroundColor: "var(--secondary-1)", boxShadow: "5px 5px 0 var(--neutral-dark)" , fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)", color: "var(--neutral-light)" }}>
                                     Return Now
                                 </button>
                             </div>
