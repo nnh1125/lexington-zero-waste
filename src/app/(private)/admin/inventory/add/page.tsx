@@ -215,7 +215,7 @@ export default function AddItemPage() {
                                     <p>Item Type</p>
                                     <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[10vw] justify-between">
                                         <select name="type-input" className="appearance-none w-full" id="item-type">
-                                            <option>Select</option>
+                                            <option value="" disabled selected hidden>Select</option>
                                             <option>Glassware</option>
                                             <option>Dishware</option>
                                             <option>Silverware</option>
