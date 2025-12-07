@@ -54,7 +54,7 @@ export default function LandingPage() {
           </div>
       </div>
 
-        <div className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
+        <div id="about-section" className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
           <div className="mr-10px">
             <h2 className="font-display text-h1 text-[#FFF9EB]">Our Story</h2>
             <p className="max-w-[50vw]">
