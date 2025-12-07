@@ -21,13 +21,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         rightContent={
           <>
             <nav className="flex gap-6 items-center flex-1 justify-center">
-              <Link href="/admin" className="px-6 py-2 rounded-full bg-secondary text-white hover:bg-secondary-dark transition">
+              <Link href="/admin" className="px-6 py-2 rounded-full bg-secondary text-nav text-surface hover:bg-secondary-dark transition">
                 Track Inventory
               </Link>
-              <Link href="/admin/borrows" className="text-neutral-dark hover:text-secondary transition">
+              <Link href="/admin/borrows" className="text-primary text-nav hover:text-secondary transition">
                 Track Borrows
               </Link>
-              <Link href="/admin/information" className="text-neutral-dark hover:text-secondary transition">
+              <Link href="/admin/information" className="text-primary text-nav  hover:text-secondary transition">
                 Manage Information
               </Link>
             </nav>
