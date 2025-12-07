@@ -238,7 +238,11 @@ const fetchMaterials = async () => {
       {/* pagination */}
       <div className="font-sans">
         <div className="flex items-start justify-center gap-4 text-lg select-none">
-          <button className="flex flex-col items-center gap-1 text-gray-400 hover:text-black disabled:text-gray-300 py-[0.6vh]" disabled>
+          <button 
+            className="flex flex-col items-center gap-1 text-gray-400 hover:text-black disabled:text-gray-300 py-[0.6vh]" 
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage(currentPage - 1)}
+          >
             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
@@ -257,7 +261,11 @@ const fetchMaterials = async () => {
             ))}
           </div>
 
-          <button className="flex flex-col items-center gap-1 text-black hover:underline py-[0.6vh]">
+          <button 
+            className="flex flex-col items-center gap-1 text-black hover:underline disabled:text-gray-300 py-[0.6vh]"
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage(currentPage + 1)}
+          >
             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
             </svg>

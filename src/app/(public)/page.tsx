@@ -38,7 +38,7 @@ export default function LandingPage() {
             </Link>
             {/* Link the Log in button to the log in page */}
             <Link href="/sign-in">
-            <button className="font-display text-primary text-btn bg-accent-orange py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw]">
+            <button className="font-display text-primary text-btn bg-accent-2 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw] hover:bg-orange-500 transition-colors duration-200">
               Log in
             </button>
             </Link>
