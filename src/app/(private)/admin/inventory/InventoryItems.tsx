@@ -79,7 +79,7 @@ export default function InventoryItems({ dish }: DishProps) {
           </div>
           <div>
             <p>Size</p>
-            <p className="font-bold">10&quot; diameter</p> {/* Hard-coded */}
+            <p className="font-bold">{dish.size ?? "Unknown"}</p>
           </div>
           <div>
             <p>Location</p>

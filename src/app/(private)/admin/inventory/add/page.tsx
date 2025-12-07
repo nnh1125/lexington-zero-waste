@@ -89,7 +89,7 @@ export default function AddItemPage() {
       const category = fd.get("type-input") as string;
       const material = fd.get("material-input") as string;
       const location = fd.get("location-input") as string;
-      const ounces = fd.get("size-input") ? Number(fd.get("size-input")) : null;
+      const size = fd.get("size-input") ? fd.get("size-input") : null;
 
       // Validate required fields
       if (!name || name.trim().length === 0) {
@@ -118,7 +118,7 @@ export default function AddItemPage() {
             category: category?.trim() || null,
             material: material?.trim() || null,
             location: location?.trim() || null,
-            ounces: ounces,
+            size: size,
           }),
         });
 

@@ -9,7 +9,7 @@ type Dishware = {
     name: string;
     description: string | null;
     material: string | null;
-    ounces: number | null;
+    size: string | null;
     location: string | null;
     qtyTotal: number;
     qtyBorrowed: number;
@@ -36,7 +36,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
     const [category, setCategory] = useState("");
     const [qtyTotal, setQtyTotal] = useState(0);
     const [material, setMaterial] = useState("");
-    const [ounces, setOunces] = useState<number | null>(null);
+    const [size, setSize] = useState<string | null>(null);
     const [location, setLocation] = useState("");
 
     useEffect(() => {
@@ -60,7 +60,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                 setCategory(json.category || "");
                 setQtyTotal(json.qtyTotal || 0);
                 setMaterial(json.material || "");
-                setOunces(json.ounces);
+                setSize(json.size);
                 setLocation(json.location || "");
                 setError("");
             }
@@ -93,7 +93,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                     category: category.trim() || null,
                     qtyTotal,
                     material: material.trim() || null,
-                    ounces: ounces || null,
+                    size: size || null,
                     location: location.trim() || null,
                 }),
             });
@@ -338,14 +338,13 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                                 />
                             </div>
                             <div>
-                                <p>Size (oz)</p>
+                                <p>Size</p>
                                 <input 
                                     className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[10vw]" 
-                                    type="number" 
-                                    placeholder="8"
-                                    value={ounces || ""}
-                                    onChange={(e) => setOunces(e.target.value ? parseInt(e.target.value) : null)}
-                                    min="0"
+                                    type="text" 
+                                    placeholder="e.g., Large, 10 oz"
+                                    value={size || ""}
+                                    onChange={(e) => setSize(e.target.value || null)}
                                 />
                             </div>
                         </div>

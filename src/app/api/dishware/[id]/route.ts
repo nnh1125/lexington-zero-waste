@@ -56,7 +56,7 @@ export async function GET(
 /**
  * PATCH /api/dishware/:id
  * Partial update for dishware.
- * Body: { name?, description?, primaryImageUrl?, imageUrls?, category?, material?, ounces?, location?, qtyTotal? }
+ * Body: { name?, description?, primaryImageUrl?, imageUrls?, category?, material?, size?, location?, qtyTotal? }
  * 
  * Errors:
  * 404: not found
@@ -78,7 +78,7 @@ export async function PATCH(
 
   try {
     const body = await req.json();
-    const { name, description, primaryImageUrl, imageUrls, category, material, ounces, location, qtyTotal } = body;
+    const { name, description, primaryImageUrl, imageUrls, category, material, size, location, qtyTotal } = body;
 
     // === Validation ===
     const updates: any = {};
@@ -154,14 +154,14 @@ export async function PATCH(
       updates.material = material?.trim() ?? null;
     }
 
-    if (ounces !== undefined) {
-      if (ounces !== null && (!Number.isInteger(ounces) || ounces <= 0)) {
+    if (size !== undefined) {
+      if (size !== null && (typeof size !== "string" || size.trim().length === 0)) {
         return NextResponse.json(
-          { error: "VALIDATION_ERROR", details: { ounces: "Must be a positive integer or null" } },
+          { error: "VALIDATION_ERROR", details: { size: "Must be a non-empty string or null" } },
           { status: 422 }
         );
       }
-      updates.ounces = ounces;
+      updates.size = size?.trim() ?? null;
     }
 
     if (location !== undefined) {

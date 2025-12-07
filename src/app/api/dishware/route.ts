@@ -58,7 +58,7 @@ export async function GET(req: Request) {
 /**
  * POST /api/dishware
  * Creates a new dishware record.
- * Body: { name, description?, primaryImageUrl?, imageUrls?, category?, material?, ounces?, location?, qtyTotal? }
+ * Body: { name, description?, primaryImageUrl?, imageUrls?, category?, material?, size?, location?, qtyTotal? }
  * 
  * Responses:
  * 200: Returns created dishware row
@@ -68,7 +68,7 @@ export async function GET(req: Request) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, description, primaryImageUrl, imageUrls, category, material, ounces, location, qtyTotal } = body;
+    const { name, description, primaryImageUrl, imageUrls, category, material, size, location, qtyTotal } = body;
 
     // === Validation ===
 
@@ -138,10 +138,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 7. Validate 'ounces' (optional, positive integer)
-    if (ounces !== undefined && ounces !== null && (!Number.isInteger(ounces) || ounces <= 0)) {
+    // 7. Validate 'size' (optional, non-empty string)
+    if (size && (typeof size !== "string" || size.trim().length === 0)) {
       return NextResponse.json(
-        { error: "Invalid 'ounces'. Must be a positive integer." },
+        { error: "Invalid 'size'. Must be a non-empty string." },
         { status: 400 }
       );
     }
@@ -173,7 +173,7 @@ export async function POST(req: NextRequest) {
         imageUrls: imageUrls || [],
         category: category?.trim() || null,
         material: material?.trim() || null,
-        ounces: ounces || null,
+        size: size?.trim() || null,
         location: location?.trim() || null,
         qtyTotal: qtyTotal ?? 0, // defaults to 0 if not provided
       },

@@ -11,7 +11,7 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
         name: string;
         description: string | null;
         material: string | null;
-        ounces: number | null;
+        size: string | null;
         location: string | null;
         qtyTotal: number;
         qtyBorrowed: number;
@@ -197,7 +197,7 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
                             </div>
                             <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                 <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Size</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.ounces ? `${item.ounces} oz` : "N/A"}</p>
+                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.size ? item.size : "N/A"}</p>
                             </div>
                             <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                 <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Location</p>

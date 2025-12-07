@@ -45,7 +45,7 @@ model Dishware {
   id          String   @id @default(cuid())
   name        String 
   material    String?
-  ounces      Int?
+  size     String?
   location    String?
   category    String?
   primaryImageUrl String?          // cover image URL
