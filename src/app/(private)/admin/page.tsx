@@ -7,6 +7,7 @@ import InventoryItems from "./inventory/InventoryItems";
 
 export default function Page() {
   const router = useRouter();
+  const unitsPerPage = 5;
   const [nameFilter, setNameFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [amountAvailable, setAmountAvailable] = useState("");
@@ -16,6 +17,9 @@ export default function Page() {
   const [isAddingMaterial, setIsAddingMaterial] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
   const [materialsList, setMaterialsList] = useState<string[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [numItems, setNumItems] = useState(0);
   const fetchCategories = async () => {
   const res = await fetch('/api/dishware');
   const data = await res.json();
@@ -38,6 +42,8 @@ const fetchMaterials = async () => {
   setMaterialsList(uniqueMaterials as string[]);
 };
 
+  // an array of buttons for page selection
+  const numberOfPages = Array.from({ length: totalPages || 1 }, (_, index) => index + 1);
 
   const fetchDishware = async () => {
     const params = new URLSearchParams();
@@ -52,6 +58,9 @@ const fetchMaterials = async () => {
     const res = await fetch(url);
     const data = await res.json();
     setDishware(data);
+    setNumItems(data.length);
+    setTotalPages(Math.ceil(data.length / unitsPerPage));
+    console.log("total pages:", Math.ceil(data.length / unitsPerPage));
   };
 
   useEffect(() => {
@@ -59,6 +68,14 @@ const fetchMaterials = async () => {
     fetchCategories();
     fetchMaterials();
   }, []);
+
+  const startIndex = (currentPage - 1) * unitsPerPage;
+  
+    const currentUnits = dishware
+        .slice(startIndex, startIndex + unitsPerPage)
+        .map((dish: any) => (
+          <InventoryItems key={dish.id} dish={dish} />
+        ));
 
   return (
     <main className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
@@ -215,9 +232,7 @@ const fetchMaterials = async () => {
 
       {/* Inventory items table */}
       <div>
-        {dishware.map((dish: any) => (
-          <InventoryItems key={dish.id} dish={dish} />
-        ))}
+        {currentUnits}
       </div>
 
       {/* pagination */}
@@ -231,13 +246,15 @@ const fetchMaterials = async () => {
           </button>
 
           <div className="flex items-center gap-3">
-            <button className="font-bold underline">1</button>
-            <button className="hover:underline">2</button>
-            <button className="hover:underline">3</button>
-            <button className="hover:underline">4</button>
-            <button className="hover:underline">5</button>
-            <button className="hover:underline">6</button>
-            <button className="hover:underline">7</button>
+            {numberOfPages.map((page) => (
+              <button 
+                key={page}
+                className={`px-3 py-1 rounded-md ${currentPage === page ? 'bg-black text-white' : 'text-black hover:underline'}`}
+                onClick={() => setCurrentPage(page)}
+              >
+                {page}
+              </button>
+            ))}
           </div>
 
           <button className="flex flex-col items-center gap-1 text-black hover:underline py-[0.6vh]">
