@@ -212,22 +212,42 @@ export default function AddItemPage() {
                             </div>
                             <div className="flex flex-row gap-[40px]">
                                 <div>
-                                    <p>Item Type</p>
-                                    <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[10vw] justify-between">
-                                        <select name="type-input" className="appearance-none w-full" id="item-type">
-                                            <option value="" disabled selected hidden>Select</option>
-                                            <option>Glassware</option>
-                                            <option>Dishware</option>
-                                            <option>Silverware</option>
-                                            <option>Tablecloths</option>
-                                            <option>Pitchers/Dispensers</option>
-                                            <option>Plastic Foodware</option>
-                                            <option>Other</option>
-                                        </select>
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                            <path d="M19 9L12 16L5 9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                        </svg>
-                                    </div>
+                                <p>Item Type</p>
+                                <div className="relative border-2 border-[#CCCECF] rounded-md h-[5vh] w-[10vw]">
+                                  <select
+                                    name="type-input"
+                                    id="item-type"
+                                    defaultValue=""
+                                    className="appearance-none w-full h-full px-2 pr-8 text-black"
+                                  >
+                                    <option value="" disabled hidden>
+                                      Select
+                                    </option>
+                                    <option value="Glassware">Glassware</option>
+                                    <option value="Dishware">Dishware</option>
+                                    <option value="Silverware">Silverware</option>
+                                    <option value="Tablecloths">Tablecloths</option>
+                                    <option value="Pitchers/Dispensers">Pitchers/Dispensers</option>
+                                    <option value="Plastic Foodware">Plastic Foodware</option>
+                                    <option value="Other">Other</option>
+                                  </select>
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                  >
+                                    <path
+                                      d="M19 9L12 16L5 9"
+                                      stroke="black"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                    />
+                                  </svg>
+                                </div>
                                 </div>
                                 {/* <div>
                                     <p>Available</p>
