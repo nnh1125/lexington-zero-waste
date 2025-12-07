@@ -66,14 +66,7 @@ export default function UserHome() {
                     {/* Tab Navigation */}
                     <div className="flex gap-4 mb-8">
                         <button
-                        className="flex-1 py-4 px-4 rounded-full border-2 border-[var(--neutral-dark)]"
-                        style={{
-                            backgroundColor: "var(--accent-1)",
-                            fontFamily: "var(--font-display)",
-                            fontSize: "var(--fs-btn)",
-                            fontWeight: "var(--weight-regular)",
-                            boxShadow: "5px 5px 0 var(--neutral-dark)" 
-                        }}
+                        className="flex-1 py-4 px-4 rounded-full border-2 border-[var(--neutral-dark)] text-btn text-primary "
                         >
                         Borrow Items
                         </button>
