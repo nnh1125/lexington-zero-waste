@@ -2,11 +2,12 @@
 
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import InventoryItems from "./inventory/InventoryItems";
 
 export default function Page() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const unitsPerPage = 5;
   const [nameFilter, setNameFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -64,10 +65,28 @@ const fetchMaterials = async () => {
   };
 
   useEffect(() => {
-    fetchDishware();
-    fetchCategories();
-    fetchMaterials();
-  }, []);
+    const initializeFilters = async () => {
+      await fetchCategories();
+      await fetchMaterials();
+      
+      // Apply filters from query parameters
+      const category = searchParams.get("category");
+      if (category) {
+        setCategoryFilter(category);
+      } else {
+        // Fetch with no filters if no query params
+        fetchDishware();
+      }
+    };
+    
+    initializeFilters();
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (categoryFilter) {
+      fetchDishware();
+    }
+  }, [nameFilter, categoryFilter, amountAvailable, materials]);
 
   const startIndex = (currentPage - 1) * unitsPerPage;
   

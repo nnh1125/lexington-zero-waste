@@ -126,12 +126,22 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
             <div className="font-sans flex flex-col">
                 <div className="flex flex-row items-center gap-4 justify-items-start mb-2">
                     {/* Level 1 */}
-                    <button className="font-lexend text-[15px]">Inventory</button>
+                    <button 
+                        onClick={() => router.push("/admin/")}
+                        className="font-lexend text-[15px] hover:underline cursor-pointer"
+                    >
+                        Inventory
+                    </button>
                     <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
                         <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                     {/* Level 2 */}
-                    <button className="font-lexend text-[15px]">{item.category || "Uncategorized"}</button>
+                    <button 
+                        onClick={() => router.push(`/admin/?category=${encodeURIComponent(item.category || "")}`)}
+                        className="font-lexend text-[15px] hover:underline cursor-pointer"
+                    >
+                        {item.category || "Uncategorized"}
+                    </button>
                     <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
                         <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
