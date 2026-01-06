@@ -306,6 +306,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                                         <option value="">Select type</option>
                                         <option value="Glassware">Glassware</option>
                                         <option value="Dishware">Dishware</option>
+                                        <option value="Silverware">Silverware</option>
                                         <option value="Tablecloths">Tablecloths</option>
                                         <option value="Pitchers/Dispensers">Pitchers/Dispensers</option>
                                         <option value="Plastic Foodware">Plastic Foodware</option>
