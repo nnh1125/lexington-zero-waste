@@ -20,11 +20,11 @@ async function findOrCreateDishByName(
 }
 
 const catalog = [
-  { name: 'Plate 10"', material: "Ceramic", ounces: null as number | null, qtyTotal: 120, location: "Main Depot" },
-  { name: 'Plate 8"',  material: "Ceramic", ounces: null as number | null, qtyTotal: 100, location: "Main Depot" },
-  { name: "Bowl 12oz", material: "Ceramic", ounces: 12,                   qtyTotal: 80,  location: "Main Depot" },
-  { name: "Cup 8oz",   material: "PLA",     ounces: 8,                    qtyTotal: 200, location: "Annex" },
-  { name: "Utensil Set (Fork+Spoon)", material: "Stainless", ounces: null as number | null, qtyTotal: 150, location: "Annex" },
+  { name: 'Plate 10"', material: "Ceramic", size: null as string | null, qtyTotal: 120, location: "Main Depot" },
+  { name: 'Plate 8"',  material: "Ceramic", size: null as string | null, qtyTotal: 100, location: "Main Depot" },
+  { name: "Bowl 12oz", material: "Ceramic", size: "12oz",                   qtyTotal: 80,  location: "Main Depot" },
+  { name: "Cup 8oz",   material: "PLA",     size: "8oz",                    qtyTotal: 200, location: "Annex" },
+  { name: "Utensil Set (Fork+Spoon)", material: "Stainless", size: null as string | null, qtyTotal: 150, location: "Annex" },
 ] as const;
 
 async function main() {
@@ -33,10 +33,11 @@ async function main() {
   for (const d of catalog) {
     await findOrCreateDishByName(d.name, {
       material: d.material ?? null,
-      ounces: d.ounces ?? null,
+      size: d.size ?? null,
       location: d.location ?? null,
       description: "Seed item",
-      photoUrl: null,
+      primaryImageUrl: null,
+      imageUrls: [],
       qtyTotal: d.qtyTotal,
     });
   }

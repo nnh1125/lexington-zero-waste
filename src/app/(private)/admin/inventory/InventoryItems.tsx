@@ -8,6 +8,7 @@ type DishProps = {
     name: string;
     category: string;
     material?: string | null;
+    size?: string | null;
     location?: string | null;
     primaryImageUrl?: string | null;
     description?: string | null;
@@ -51,11 +52,13 @@ export default function InventoryItems({ dish }: DishProps) {
       <hr className="my-4 border-gray-300" />
 
       <div className="flex flex-row gap-[5vw] font-sans">
-        <img
-          className="w-[20%] object-cover rounded-md"
-          src={dish.primaryImageUrl}
-          alt={dish.name}
-        />
+        {dish.primaryImageUrl && (
+          <img
+            className="w-[20%] object-cover rounded-md"
+            src={dish.primaryImageUrl}
+            alt={dish.name}
+          />
+        )}
 
         <div className="w-[25%] flex flex-col justify-between p-[1vh] items-start">
           <div>

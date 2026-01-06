@@ -1,18 +1,10 @@
 import { type Metadata } from 'next'
 import {
   ClerkProvider,
-  SignInButton,
-  SignUpButton,
-  SignedIn,
-  SignedOut,
-  UserButton,
 } from '@clerk/nextjs'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './styles/globals.css'
-import User from '@/components/client/User'
-import SignIn from '@/components/client/Signin'
 import Footer from '@/components/Footer'
-import { title } from 'process'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',

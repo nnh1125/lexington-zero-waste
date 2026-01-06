@@ -10,9 +10,9 @@ Response:
 422 (bad id shape): { "error":"VALIDATION_ERROR", "details":{...} }
 500: other errors
 */
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const userId = params.id;
+    const { id: userId } = await params;
 
     if (!userId) {
       return NextResponse.json(
@@ -51,9 +51,9 @@ Response
 200: returns updated record
 200 updated user; 404 unknown; 403 insufficient role; 422 invalid.
 */
-export async function PATCH(req: NextRequest, { params }: { params: { id: string }}) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }>}) {
   try {
-    const { id } = params;
+    const { id } = await params;
     const body = await req.json();
     const { role } = body;
     

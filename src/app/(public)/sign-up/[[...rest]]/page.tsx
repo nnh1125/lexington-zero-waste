@@ -6,7 +6,7 @@ import * as SignUp from '@clerk/elements/sign-up'
 import { useSignUp } from "@clerk/nextjs";
 import bg from '../../bg_food.png'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   SignedIn,
   SignedOut,
@@ -26,7 +26,6 @@ export default function Page() {
     const [city, setCity] = useState("");
     const [state, setState] = useState("");
     const [zipCode, setZipCode] = useState("");
-    const [organizationName, setOrganizationName] = useState("");
     const [organizations, setOrganizations] = useState<string[]>([]);
     const [newOrg, setNewOrg] = useState("");
 
@@ -36,15 +35,7 @@ export default function Page() {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [passwordError, setPasswordError] = useState("");
 
-    const [formSubmitted, setFormSubmitted] = useState(false);
-    const [formVerified, setFormVerified] = useState(false);
-
-
-    const { signUp, isLoaded, setActive } = useSignUp();
-    const router = useRouter();
-    
-    // Add a ref to track if we've already synced
-    const [hasSynced, setHasSynced] = useState(false);
+    const { } = useSignUp();
     
 
     const togglePasswordVisibility = () => {
@@ -83,7 +74,7 @@ export default function Page() {
                     style={{ boxShadow: "0px 0px 4px 0px rgba(0,0,0,0.25)" }}
                     >
                         <h1 className="text-2xl text-primary text-center mb-4 font-display text-[40px]">
-                            You're already signed in!
+                            You&apos;re already signed in!
                         </h1>
                         <p className="text-center text-primary text-[20px] mb-4">
                             Click your profile picture above to sign out, or

@@ -10,7 +10,7 @@ export async function GET(req: Request) {
     const category = searchParams.get("category");
     const name = searchParams.get("name");
 
-    const where: any = {};
+    const where: Record<string, unknown> = {};
 
     if (materials.length > 0) {
       where.material = { in: materials };
@@ -180,12 +180,12 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json(newDishware, { status: 200 });
-    } catch (error: any) {
+    } catch (error: Error | unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     console.error("Error creating dishware:", error);
-    console.error("Error message:", error.message);
-    console.error("Error stack:", error.stack);
+    console.error("Error message:", errorMessage);
     return NextResponse.json(
-      { error: "Failed to create dishware.", details: error.message }, // Add details
+      { error: "Failed to create dishware.", details: errorMessage }, // Add details
       { status: 500 }
     );
   }

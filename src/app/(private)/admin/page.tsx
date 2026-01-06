@@ -1,7 +1,7 @@
 "use client";
 
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import InventoryItems from "./inventory/InventoryItems";
 
@@ -12,30 +12,27 @@ export default function Page() {
   const [nameFilter, setNameFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [amountAvailable, setAmountAvailable] = useState("");
-  const [dishware, setDishware] = useState([]);
-  const [materials, setMaterials] = useState([]);
-  const [newMaterial, setNewMaterial] = useState("");
-  const [isAddingMaterial, setIsAddingMaterial] = useState(false);
+  const [dishware, setDishware] = useState<Record<string, unknown>[]>([]);
+  const [materials, setMaterials] = useState<string[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [materialsList, setMaterialsList] = useState<string[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
-  const [numItems, setNumItems] = useState(0);
   const fetchCategories = async () => {
   const res = await fetch('/api/dishware');
-  const data = await res.json();
+  const data = await res.json() as Array<Record<string, unknown>>;
   // Get unique categories
-  const uniqueCategories = [...new Set(data.map((item: any) => item.category).filter(Boolean))];
+  const uniqueCategories = [...new Set(data.map((item: Record<string, unknown>) => item.category).filter(Boolean))];
   setCategories(uniqueCategories as string[]);
 };
 
 const fetchMaterials = async () => {
   const res = await fetch('/api/dishware');
-  const data = await res.json();
+  const data = await res.json() as Array<Record<string, unknown>>;
   const uniqueMaterials = [
     ...new Set(
       data
-        .map((item: any) => item.material)
+        .map((item: Record<string, unknown>) => item.material)
         .flat()               // in case material is an array
         .filter(Boolean)
     ),
@@ -46,7 +43,7 @@ const fetchMaterials = async () => {
   // an array of buttons for page selection
   const numberOfPages = Array.from({ length: totalPages || 1 }, (_, index) => index + 1);
 
-  const fetchDishware = async () => {
+  const fetchDishware = useCallback(async () => {
     const params = new URLSearchParams();
 
     if (nameFilter) params.append("name", nameFilter);
@@ -57,12 +54,11 @@ const fetchMaterials = async () => {
     const url = "/api/dishware" + (params.toString() ? `?${params}` : "");
 
     const res = await fetch(url);
-    const data = await res.json();
+    const data = await res.json() as Array<Record<string, unknown>>;
     setDishware(data);
-    setNumItems(data.length);
     setTotalPages(Math.ceil(data.length / unitsPerPage));
     console.log("total pages:", Math.ceil(data.length / unitsPerPage));
-  };
+  }, [nameFilter, categoryFilter, amountAvailable, materials, unitsPerPage]);
 
   useEffect(() => {
     const initializeFilters = async () => {
@@ -86,14 +82,14 @@ const fetchMaterials = async () => {
     if (categoryFilter) {
       fetchDishware();
     }
-  }, [nameFilter, categoryFilter, amountAvailable, materials]);
+  }, [nameFilter, categoryFilter, amountAvailable, materials, fetchDishware]);
 
   const startIndex = (currentPage - 1) * unitsPerPage;
   
     const currentUnits = dishware
         .slice(startIndex, startIndex + unitsPerPage)
-        .map((dish: any) => (
-          <InventoryItems key={dish.id} dish={dish} />
+        .map((dish: Record<string, unknown>) => (
+          <InventoryItems key={dish.id as string} dish={dish as Record<string, unknown> & { id: string; name: string; category: string; qtyTotal: number; qtyBorrowed: number }} />
         ));
 
   return (

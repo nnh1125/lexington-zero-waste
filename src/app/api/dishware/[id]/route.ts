@@ -81,7 +81,7 @@ export async function PATCH(
     const { name, description, primaryImageUrl, imageUrls, category, material, size, location, qtyTotal } = body;
 
     // === Validation ===
-    const updates: any = {};
+    const updates: Record<string, unknown> = {};
 
     if (name !== undefined) {
       if (

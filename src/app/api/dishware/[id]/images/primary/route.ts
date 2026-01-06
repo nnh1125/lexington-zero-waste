@@ -3,7 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import { prisma } from '@/lib/prisma';
 
 interface RouteParams {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 /**
@@ -21,7 +21,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
     }
     
-    const userRole = authResult.sessionClaims?.metadata?.role || authResult.sessionClaims?.publicMetadata?.role;
+    const userRole = ((authResult.sessionClaims as Record<string, Record<string, unknown>>)?.metadata as Record<string, unknown>)?.role || ((authResult.sessionClaims as Record<string, Record<string, unknown>>)?.publicMetadata as Record<string, unknown>)?.role;
     
     if (userRole !== 'admin') {
       return NextResponse.json(
@@ -29,7 +29,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
         { status: 403 }
       );
     }
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
   }
 
@@ -77,9 +77,10 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
     // 7. SUCCESS RESPONSE
     return NextResponse.json(updatedRecord, { status: 200 });
 
-  } catch (error: any) {
-    console.error('Set primary image failed:', error.message);
-    return NextResponse.json({ error: `Server error: ${error.message}` }, { status: 500 });
+  } catch (error: Error | unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error('Set primary image failed:', errorMessage);
+    return NextResponse.json({ error: `Server error: ${errorMessage}` }, { status: 500 });
   }
 }
 

@@ -18,14 +18,14 @@ async function validateAdminAccess() {
     }
     
     // Type assertion for role access - adjust based on your Clerk setup
-    const userRole = (authResult.sessionClaims as any)?.metadata?.role || (authResult.sessionClaims as any)?.publicMetadata?.role;
+    const userRole = ((authResult.sessionClaims as Record<string, Record<string, unknown>>)?.metadata as Record<string, unknown>)?.role || ((authResult.sessionClaims as Record<string, Record<string, unknown>>)?.publicMetadata as Record<string, unknown>)?.role;
     
     if (userRole !== 'admin') {
       return { authorized: false, response: NextResponse.json({ error: 'Admin access required.' }, { status: 403 }) };
     }
     
     return { authorized: true };
-  } catch (error) {
+  } catch (_error) {
     return { authorized: false, response: NextResponse.json({ error: 'Authentication failed.' }, { status: 401 }) };
   }
 }
