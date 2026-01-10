@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server'; 
 import { prisma } from '@/lib/prisma';
-import supabase from '@/lib/supabase-storage';
+import { getSupabaseClient } from '@/lib/supabase-storage';
 
 // Type for route parameters
 interface RouteParams {
@@ -131,7 +131,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       const filePath = `${dishwareId}/${Date.now()}-${sanitizedFileName}`;
       
       // Upload to Supabase
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError } = await getSupabaseClient().storage
         .from('dishware-images')
         .upload(filePath, Buffer.from(fileBuffer), { 
           contentType: file.type,
@@ -144,7 +144,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       }
 
       // Get public URL
-      const { data } = supabase.storage
+      const { data } = getSupabaseClient().storage
         .from('dishware-images')
         .getPublicUrl(filePath);
 
@@ -258,7 +258,7 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
 
     // Delete from Supabase storage
     if (filePathsToDelete.length > 0) {
-      const { error: deleteError } = await supabase.storage
+      const { error: deleteError } = await getSupabaseClient().storage
         .from('dishware-images')
         .remove(filePathsToDelete);
 
