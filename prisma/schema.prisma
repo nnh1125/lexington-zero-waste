@@ -81,6 +81,5 @@ model BorrowItem {
   dishwareId   String
   dishware     Dishware @relation(fields: [dishwareId], references: [id])
   qtyRequested Int
-  qtyReturned  Int      @default(0)
   @@unique([borrowId, dishwareId])
 }
