@@ -62,7 +62,7 @@ model Borrow {
   id          String   @id @default(cuid())
   userId      String
   user        User     @relation(fields: [userId], references: [id])
-  purpose     String
+  notes     String?
   pickupAt    DateTime
   returnDueAt DateTime
   status      BorrowStatus @default(pending)
