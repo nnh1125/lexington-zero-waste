@@ -228,7 +228,7 @@ const fetchMaterials = async () => {
 
             {/* Apply Button */}
             <button
-              className="bg-[#2C3538] text-white font-display text-btn rounded-md border-[3px] border-#2C3538 pt-[0.7vh] w-[8vw] h-[6.5vh] 
+              className="bg-neutral-dark text-white font-display text-btn rounded-md border-[3px] border-#2C3538 pt-[0.7vh] w-[8vw] h-[6.5vh] 
                         hover:bg-[#1f2628] hover:border-[#1f2628] transition-colors duration-200 cursor-pointer"
               onClick={fetchDishware}
             >

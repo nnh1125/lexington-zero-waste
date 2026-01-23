@@ -56,7 +56,7 @@ export default function LandingPage() {
 
         <div id="about-section" className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
           <div className="mr-10px">
-            <h2 className="font-display text-h1 text-[#FFF9EB]">Our Story</h2>
+            <h2 className="font-display text-title">Our Story</h2>
             <p className="max-w-[50vw]">
               <span className="text-[var(--accent-1)]">This is Lexington Zero Waste’s ShareWare project.</span>{' '}
               <span className="text-[var(--neutral-light)]">This is Lexington Zero Waste’s ShareWare project.
@@ -71,7 +71,7 @@ export default function LandingPage() {
         <div className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
           <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_var(--accent-1)] rounded-[20%/30%] border-[3px] border-accent" src={exampleImg.src} alt="example" />
           <div>
-            <h2 className="font-display text-h1 text-[#FFF9EB] text-right">Our Mission</h2>
+            <h2 className="font-display text-title text-right">Our Mission</h2>
             <p className="text-right max-w-[50vw]">
               <span className="text-[var(--accent-1)]">This is Lexington Zero Waste’s ShareWare project.</span>{' '}
               <span className="text-[var(--neutral-light)]">This is Lexington Zero Waste’s ShareWare project.
@@ -83,7 +83,7 @@ export default function LandingPage() {
         
         <div className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
           <div>
-            <h2 className="font-display text-h1 text-[#FFF9EB]">Get Involved</h2>
+            <h2 className="font-display text-title">Get Involved</h2>
             <p className="max-w-[50vw]">
               <span className="text-[var(--accent-1)]">This is Lexington Zero Waste’s ShareWare project.</span>{' '}
               <span className="text-[var(--neutral-light)]">This is Lexington Zero Waste’s ShareWare project.
