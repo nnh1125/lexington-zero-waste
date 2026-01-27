@@ -18,8 +18,20 @@ export default async function UserLayout({ children }: { children: React.ReactNo
         titleColor='var(--secondary-1)' 
         headerColor="#FFF"
         rightContent={
-          <div className="ml-auto">
+          <div className="ml-auto text-[(var(--fs-nav)] text-black flex flex-row justify-center items-center">
+            <p className="px-8">Borrow</p>
+            <p className="px-8">Return</p>
+            <p className="px-8">History</p>
+            <p className="px-8 pr-20">Information</p>
             <UserMenu userName={userName} initials={initials} />
+            <button
+              className="flex-1 py-2 px-2 rounded-md border-2 border-primary  text-[(var(--font-size-p)] bg-accent"
+              style={{
+                  boxShadow: "5px 5px 0 var(--neutral-dark)" 
+              }}
+              >
+              My Items (0)
+            </button>
           </div>
         }
       />
