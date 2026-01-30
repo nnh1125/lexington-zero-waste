@@ -131,7 +131,7 @@ const fetchCategories = async () => {
   return (
     <main className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]]">
       {/* Green Banner */}
-      <div className="bg-teal-700 px-8 py-4 flex items-center justify-between">
+      <div className="bg-secondary px-8 py-4 flex items-center justify-between">
         <div className=" flex items-center gap-6">
           <div>
             <p className="text-white text-xs">Borrowing</p>
