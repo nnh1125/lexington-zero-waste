@@ -1,11 +1,13 @@
 'use client'
 
+import BorrowsBox from "@/components/BorrowsBox";
 import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 
 export default function UserHome() {
     const { user, isLoaded } = useUser();
     const [syncComplete, setSyncComplete] = useState(false);
+    const [hasBorrows, sethasBorrows] = useState(false);
 
     useEffect(() => {
     const syncIfNeeded = async () => {
@@ -82,14 +84,12 @@ export default function UserHome() {
 
                 {/* Borrowed Items Section */}
                 <div >
-                    <div className="flex justify-between items-center mb-4">
-                        <h2 className="text-h1 text-black">Borrowed Items</h2>
-                        <a href="#" className="text-primary" style={{ fontFamily: "var(--font-display)", fontSize: "var(--fs-help)", fontWeight: "var(--weight-regular)"}}>View Borrow History</a>
-                    </div>
+                    
+                    <BorrowsBox />
 
                     {/* Item List */}
                     <div className="space-y-4">
-                        <div className="flex justify-between items-center py-2 px-8 border-2 border-gray-300 rounded-full">
+                        {/* <div className="flex justify-between items-center py-2 px-8 border-2 border-gray-300 rounded-full">
                             <div>
                             <p className="text-primary"style={{fontFamily: "var(--font-display)", fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)"}}>
                                     IKEA Ceramic Plates x 10
@@ -101,9 +101,9 @@ export default function UserHome() {
                             <button className="py-2 px-8 rounded-full text-btn" style={{backgroundColor: "var(--secondary-1)",boxShadow: "5px 5px 0 var(--neutral-dark)" , fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)", color: "var(--neutral-light)" }}>
                                 Return Now
                             </button>
-                        </div>
+                        </div> */}
 
-                        <div className="flex justify-between items-center py-2 px-8 border-2 border-gray-300 rounded-full">
+                        {/* <div className="flex justify-between items-center py-2 px-8 border-2 border-gray-300 rounded-full">
                             <div>
                             <p className="text-primary"style={{fontFamily: "var(--font-display)", fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)"}}>
                                     IKEA Ceramic Plates x 10
@@ -115,7 +115,7 @@ export default function UserHome() {
                             <button className="py-2 px-8 rounded-full text-btn" style={{backgroundColor: "var(--secondary-1)", boxShadow: "5px 5px 0 var(--neutral-dark)" , fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)", color: "var(--neutral-light)" }}>
                                 Return Now
                             </button>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             </div>
