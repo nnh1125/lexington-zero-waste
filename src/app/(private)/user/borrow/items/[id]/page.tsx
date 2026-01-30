@@ -138,7 +138,7 @@ export default function BorrowedItemPage() {
                                 </div>
                                 <div className="flex flex-row items-center justify-between">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                        <path d="M15 19L8 12L15 5" stroke="#2C3538" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M15 19L8 12L15 5" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                                     </svg>
                                     <div className="flex flex-col items-center w-[30%] gap-2 p-2">
                                         <img className="h-auto border border-gray-300 rounded-md shadow-[0_0_4px_0_#CCCECF] font-sans text-sub" src={ceramicplates.src}/>
@@ -153,7 +153,7 @@ export default function BorrowedItemPage() {
                                         <p>10" Plastic Plates</p>
                                     </div>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                        <path d="M9 19L16 12L9 5" stroke="#2C3538" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M9 19L16 12L9 5" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                                     </svg>
                                 </div>
                             </div>
