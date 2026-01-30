@@ -4,19 +4,41 @@ import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import bg from '../../../../(public)/home_bg.png';
 
-/* Vanilla Calendar Imports */
-// import "tailwindcss";
-
-/* Preline UI */
-// import "../../../../node_modules/preline/variants.css";
-// import "../../../../node_modules/preline/src/plugins/datepicker/styles.css";
-
-/* Plugins */
-// plugin "@tailwindcss/forms";
-
 export default function UserHome() {
     const { user, isLoaded } = useUser();
     const [syncComplete, setSyncComplete] = useState(false);
+
+    useEffect(() => {
+        const initDatepicker = () => {
+            const HSDatepicker = (window as any).HSDatepicker;
+            
+            if (HSDatepicker) {
+                console.log('HSDatepicker class found, initializing...');
+                
+                // Find all datepicker elements and initialize
+                const datepickers = document.querySelectorAll('.hs-datepicker');
+                datepickers.forEach((el, index) => {
+                    console.log(`Initializing datepicker ${index}`, el);
+                    new HSDatepicker(el);
+                });
+            } else {
+                console.log('HSDatepicker class not found');
+                // Try autoInit as fallback
+                if ((window as any).HSStaticMethods) {
+                    (window as any).HSStaticMethods.autoInit();
+                }
+            }
+        };
+        
+        // Try multiple times
+        const t1 = setTimeout(initDatepicker, 500);
+        const t2 = setTimeout(initDatepicker, 1000);
+        
+        return () => {
+            clearTimeout(t1);
+            clearTimeout(t2);
+        };
+    }, []);
 
     useEffect(() => {
     const syncIfNeeded = async () => {
@@ -59,7 +81,6 @@ export default function UserHome() {
     syncIfNeeded();
 }, [user, isLoaded, syncComplete]);
 
-    // Your normal dashboard UI
     return (
         <>
             <div className="w-screen h-screen flex flex-col justify-center bg-white"> 
@@ -69,21 +90,6 @@ export default function UserHome() {
                     style={{ backgroundImage: `url(${bg.src})` }}>
                     <div className="bg-white rounded-2xl shadow-xl p-10 flex flex-col items-center w-[1228px]"
                         style={{ boxShadow: "0px 0px 4px 0px rgba(0,0,0,0.25)" }}>
-                            {/* Datepicker */}
-                            <input className="hs-datepicker py-3 px-4 block w-full bg-white border-gray-200 rounded-lg sm:text-sm text-gray-800 placeholder:text-gray-500 focus:border-blue-700 focus:ring-blue-700 disabled:opacity-50 disabled:pointer-events-none"
-                            type="text" placeholder="Select day"
-                            data-hs-datepicker='{
-                                "type": "default",
-                                "applyUtilityClasses": true,
-                                "dateMax": "2050-12-31",
-                                "mode": "custom-white",
-                                "templates": {
-                                "arrowPrev": "<button data-vc-arrow=\"prev\" /><svg className=\"shrink-0 size-4\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\"><path d=\"m15 18-6-6 6-6\"></path></svg></button>",
-                                "arrowNext": "<button data-vc-arrow=\"next\"><svg className=\"shrink-0 size-4\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\"><path d=\"m9 18 6-6-6-6\"></path></svg></button>"
-                                }
-                            }'>
-                                </input>
-                            {/* End Datepicker */}
                         <div className="flex flex-col justify-around px-[10%] items-center gap-4 w-[100%] m-0 p-0">
                             <div className="w-[100%]">
                                 <h2 className="text-h1 text-primary">Select Dates</h2>
@@ -98,27 +104,25 @@ export default function UserHome() {
                                 <div className = "grid w-[257px] max-w-[25%]">
                                     <p className="text-help">Pick Up</p>
                                     <p className="text-sub">after 12pm</p>
+                                    <input 
+                                        className="hs-datepicker py-3 px-4 block w-full bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500"
+                                        type="text" 
+                                        placeholder="Select pickup date"
+                                        data-hs-datepicker='{"type":"default","dateMin":"2026-01-29"}'
+                                    />
                                 </div>
                                 <div className = "grid w-[257px] max-w-[25%]">
                                     <p className="text-help">Return</p>
                                     <p className="text-sub">before 12pm</p>
+                                    <input 
+                                        className="hs-datepicker py-3 px-4 block w-full bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500"
+                                        type="text" 
+                                        placeholder="Select return date"
+                                        data-hs-datepicker='{"type":"default","dateMin":"2026-01-29"}'
+                                    />
+                                    {/* Datepicker */}
                                 </div>
                             </div>
-                            {/* Datepicker */}
-                            <input className="hs-datepicker py-3 px-4 block w-full bg-white border-gray-200 rounded-lg sm:text-sm text-gray-800 placeholder:text-gray-500 focus:border-blue-700 focus:ring-blue-700 disabled:opacity-50 disabled:pointer-events-none"
-                            type="text" placeholder="Select day"
-                            data-hs-datepicker='{
-                                "type": "default",
-                                "applyUtilityClasses": true,
-                                "dateMax": "2050-12-31",
-                                "mode": "custom-white",
-                                "templates": {
-                                "arrowPrev": "<button data-vc-arrow=\"prev\" /><svg className=\"shrink-0 size-4\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\"><path d=\"m15 18-6-6 6-6\"></path></svg></button>",
-                                "arrowNext": "<button data-vc-arrow=\"next\"><svg className=\"shrink-0 size-4\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\"><path d=\"m9 18 6-6-6-6\"></path></svg></button>"
-                                }
-                            }'>
-                                </input>
-                            {/* End Datepicker */}
                             <button
                             className="flex-1 py-4 px-4 rounded-full border-2 border-primary text-btn text-primary bg-accent"
                             style={{

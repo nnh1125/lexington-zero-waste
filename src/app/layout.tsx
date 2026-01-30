@@ -5,6 +5,7 @@ import {
 import { Geist, Geist_Mono } from 'next/font/google'
 import './styles/globals.css'
 import Footer from '@/components/Footer'
+import PrelineScriptWrapper from '@/components/PrelineScriptWrapper';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -51,8 +52,11 @@ export default function RootLayout({
           {/* You pass in props and for the content you pass in whatever client componenet is needed */}
           {children}
           <Footer/>
-          <script src="./assets/vendor/lodash/lodash.min.js"></script>
-          <script src="./assets/vendor/vanilla-calendar-pro/index.js"></script>
+          <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
+          <script src="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@2.9.6/build/vanilla-calendar.min.js"></script>
+          <script src="https://cdn.jsdelivr.net/npm/@preline/datepicker@latest"></script>
+          <script src="https://cdn.jsdelivr.net/npm/preline@2.6.0/dist/preline.min.js"></script>
+          <PrelineScriptWrapper/>
         </body>
       </html>
     </ClerkProvider>

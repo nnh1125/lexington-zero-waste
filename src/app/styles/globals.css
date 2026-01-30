@@ -1,11 +1,13 @@
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 
-@import "../../../node_modules/preline/variants.css";
-@import "../../../node_modules/preline/src/plugins/datepicker/styles.css";
+@import "preline/variants.css";
+@source "../node_modules/preline/dist/*.js";
+@import "preline/src/plugins/datepicker/styles.css";
 
 @plugin "@tailwindcss/forms";
 
+/* @import "./themes/theme.css"; */
 html { scroll-behavior: smooth; }
 
 /* ====== LexShareWare – Design Tokens ====== */
