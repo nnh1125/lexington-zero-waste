@@ -24,17 +24,17 @@ export default function InventoryItems({ dish }: DishProps) {
 
 
   const handleViewDetails = () => {
-    router.push(`/admin/inventory/${dish.id}/view`);
+    router.push(`/user/borrow/items/${dish.id}`);
   };
 
   return (
-    <div className="overflow-x-auto font-display text-black min-h-[40vh] border border-gray-300 rounded-lg p-6 mb-8 shadow-[0_0_4px_0_#CCCECF]">
+    <div className="overflow-x-auto font-display text-black min-h-[40vh] bg-white border border-gray-300 rounded-lg p-6 mb-8 shadow-[0_0_4px_0_#CCCECF]">
       <div className="flex justify-between content-center items-center">
         <h1 className="font-display text-sub">{dish.name}</h1>
         <div className="flex justify-center gap-4">
           <button 
             onClick={handleViewDetails}
-            className="flex items-center gap-2 text-[1rem] text-primary rounded-[50px] border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1vw] py-[0.5vh] pt-[1.5vh] cursor-pointer hover:bg-primary hover:text-white transition-colors"
+            className="flex items-center gap-2 text-[1rem] text-secondary rounded-[50px] border-[2px] border-secondary shadow-[2px_2px_0_0_#2C3538] px-[1vw] py-[0.5vh] cursor-pointer hover:bg-secondary hover:text-white transition-colors"
           >
             View Details
           </button>

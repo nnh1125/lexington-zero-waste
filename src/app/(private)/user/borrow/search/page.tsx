@@ -4,6 +4,9 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import InventoryItems from "./InventoryItems";
 
+
+
+
 export default function Page() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -17,13 +20,6 @@ export default function Page() {
   const [materialsList, setMaterialsList] = useState<string[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
-//   const fetchCategories = async () => {
-//   const res = await fetch('/api/dishware');
-//   const data = await res.json() as Array<Record<string, unknown>>;
-//   // Get unique categories
-//   const uniqueCategories = [...new Set(data.map((item: Record<string, unknown>) => item.category).filter(Boolean))];
-//   setCategories(uniqueCategories as string[]);
-// };
 
 const fetchCategories = async () => {
     try {
@@ -129,9 +125,10 @@ const fetchCategories = async () => {
         ));
   
   return (
-    <main className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]]">
+    <main className="min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]]"
+    style={{ backgroundImage: `url(${"/blueutensils.svg"})` }}>
       {/* Green Banner */}
-      <div className="bg-teal-700 px-8 py-4 flex items-center justify-between">
+      <div className="bg-secondary px-8 py-4 flex items-center justify-between -mx-[5vw] -mt-[4.5vh]">
         <div className=" flex items-center gap-6">
           <div>
             <p className="text-white text-xs">Borrowing</p>
@@ -147,7 +144,7 @@ const fetchCategories = async () => {
         <div className="flex items-center gap-4">
           <span className="text-white text-lg font-medium">0 Items</span>
           <button
-            className="bg-white text-teal-700 font-semibold px-4 py-2 rounded-full hover:bg-gray-100"
+            className="bg-white text-secondary font-semibold px-4 py-2 rounded-full hover:bg-gray-100"
             onClick={() => router.push('/user/borrow/checkout')}
           >
             Confirm Borrow
@@ -163,9 +160,9 @@ const fetchCategories = async () => {
               <div className="relative w-1/2">
 
                 <input
-                  className="w-full px-6 py-4 pr-14 rounded-full border-2 border-gray-800 bg-white text-lg"
+                  className="w-full px-6 py-4 pr-14 rounded-full border-2 border-gray-800 bg-white text-lg shadow-[4px_4px_0_0_rgba(0,0,0,1)]"
                   type="text"
-                  placeholder="Plates"
+                  placeholder="Search dishware"
                   value={nameFilter}
                   onChange={(e) => setNameFilter(e.target.value)}
                   onKeyDown={(e) => {
@@ -174,11 +171,11 @@ const fetchCategories = async () => {
                     }
                   }}
                 />
-                <div className=" absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-orange-500 item-white rounded-full flex items-center justify-center"></div> 
+                <div className=" absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-accent-2 item-white rounded-full flex items-center justify-center shadow-[1px_1px_0_2px_#9E510B]"></div> 
                 <svg 
                   xmlns="http://www.w3.org/2000/svg" 
-                  width="20" 
-                  height="20" 
+                  width="25" 
+                  height="25" 
                   viewBox="0 0 24 24" 
                   fill="none"
                   className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer"
