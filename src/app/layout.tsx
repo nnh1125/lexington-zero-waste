@@ -51,6 +51,8 @@ export default function RootLayout({
           {/* You pass in props and for the content you pass in whatever client componenet is needed */}
           {children}
           <Footer/>
+          <script src="./assets/vendor/lodash/lodash.min.js"></script>
+          <script src="./assets/vendor/vanilla-calendar-pro/index.js"></script>
         </body>
       </html>
     </ClerkProvider>
