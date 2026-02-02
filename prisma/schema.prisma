@@ -21,8 +21,10 @@ enum Role {
 
 enum BorrowStatus {
   pending
-  picked_up
-  returned
+  approved
+  active
+  cancelled
+  completed
 }
 
 model User {

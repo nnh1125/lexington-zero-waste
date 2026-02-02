@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-export async function GET(req: Request) {
+/**
+ * GET /api/dishware
+ * Filters by material, category, name, and minimum current availability.
+ */
+export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
 
@@ -27,15 +31,13 @@ export async function GET(req: Request) {
       };
     }
 
-    // fetch with basic filters only
     const dishware = await prisma.dishware.findMany({
       where,
       orderBy: { createdAt: "desc" },
     });
 
-    // apply amountAvailable filter in JS
+    // Apply amountAvailable filter in JS based on (Total - Currently Borrowed)
     let filtered = dishware;
-
     if (amountAvailable) {
       const amount = parseInt(amountAvailable, 10);
       filtered = dishware.filter(
@@ -53,133 +55,62 @@ export async function GET(req: Request) {
   }
 }
 
-
-
 /**
  * POST /api/dishware
- * Creates a new dishware record.
- * Body: { name, description?, primaryImageUrl?, imageUrls?, category?, material?, ounces?, location?, qtyTotal? }
- * 
- * Responses:
- * 200: Returns created dishware row
- * 400: Various errors for body object requirements.
- * 500: {error: "Failed to create dishware."}
+ * Creates a record matching the new schema.
  */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, description, primaryImageUrl, imageUrls, category, material, ounces, location, qtyTotal } = body;
+    const { 
+      name, 
+      description, 
+      primaryImageUrl, 
+      imageUrls, 
+      category, 
+      material, 
+      size,      // Replaced 'ounces'
+      location, 
+      qtyTotal 
+    } = body;
 
-    // === Validation ===
+    // --- Validation ---
 
-    // 1. Validate 'name' (required, 1–120 chars)
-    if (
-      !name ||
-      typeof name !== "string" ||
-      name.trim().length === 0 ||
-      name.trim().length > 120
-    ) {
-      return NextResponse.json(
-        { error: "Invalid 'name'. Must be a non-empty string (1–120 chars)." },
-        { status: 400 }
-      );
+    if (!name || typeof name !== "string" || name.trim().length === 0 || name.trim().length > 120) {
+      return NextResponse.json({ error: "Invalid 'name'. (1–120 chars required)" }, { status: 400 });
     }
 
-    // 2. Validate 'description' (optional, ≤2000 chars)
     if (description && (typeof description !== "string" || description.length > 2000)) {
-      return NextResponse.json(
-        { error: "Invalid 'description'. Must be ≤2000 characters." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Description exceeds 2000 chars." }, { status: 400 });
     }
 
-    // URL validation helper
     const isValidUrl = (url: string) => typeof url === "string" && /^https?:\/\/.+/i.test(url);
-
-    // 3. Validate 'primaryImageUrl' (optional, must be valid URL)
     if (primaryImageUrl && !isValidUrl(primaryImageUrl)) {
-      return NextResponse.json(
-        { error: "Invalid 'primaryImageUrl'. Must be a valid http(s) URL." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Invalid primaryImageUrl URL." }, { status: 400 });
     }
 
-    // 4. Validate 'imageUrls' (optional array of valid URLs)
-    if (imageUrls) {
-      if (!Array.isArray(imageUrls)) {
-        return NextResponse.json(
-          { error: "'imageUrls' must be an array of strings." },
-          { status: 400 }
-        );
-      }
-
-      const allValid = imageUrls.every((url) => isValidUrl(url));
-      if (!allValid) {
-        return NextResponse.json(
-          { error: "All entries in 'imageUrls' must be valid http(s) URLs." },
-          { status: 400 }
-        );
-      }
-    }
-
-    // 5. Validate 'category' (optional, non-empty string)
-    if (category && (typeof category !== "string" || category.trim().length === 0)) {
-      return NextResponse.json(
-        { error: "Invalid 'category'. Must be a non-empty string." },
-        { status: 400 }
-      );
-    }
-
-    // 6. Validate 'material' (optional, non-empty string)
-    if (material && (typeof material !== "string" || material.trim().length === 0)) {
-      return NextResponse.json(
-        { error: "Invalid 'material'. Must be a non-empty string." },
-        { status: 400 }
-      );
-    }
-
-    // 7. Validate 'ounces' (optional, positive integer)
-    if (ounces !== undefined && ounces !== null && (!Number.isInteger(ounces) || ounces <= 0)) {
-      return NextResponse.json(
-        { error: "Invalid 'ounces'. Must be a positive integer." },
-        { status: 400 }
-      );
-    }
-
-    // 8. Validate 'location' (optional, non-empty string)
-    if (location && (typeof location !== "string" || location.trim().length === 0)) {
-      return NextResponse.json(
-        { error: "Invalid 'location'. Must be a non-empty string." },
-        { status: 400 }
-      );
-    }
-
-    // 9. Validate 'qtyTotal' (optional, non-negative integer, defaults to 0)
     if (qtyTotal !== undefined && (!Number.isInteger(qtyTotal) || qtyTotal < 0)) {
-      return NextResponse.json(
-        { error: "Invalid 'qtyTotal'. Must be a non-negative integer." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "qtyTotal must be a non-negative integer." }, { status: 400 });
     }
 
-    const trimmedName = name.trim();
+    // --- Database Operation ---
 
-    // === Create record ===
     const newDishware = await prisma.dishware.create({
       data: {
-        name: trimmedName,
+        name: name.trim(),
         description: description?.trim() || null,
         primaryImageUrl: primaryImageUrl || null,
-        imageUrls: imageUrls || [],
+        imageUrls: Array.isArray(imageUrls) ? imageUrls : [],
         category: category?.trim() || null,
         material: material?.trim() || null,
-        ounces: ounces || null,
+        size: size?.trim() || null, // Updated to match schema
         location: location?.trim() || null,
-        qtyTotal: qtyTotal ?? 0, // defaults to 0 if not provided
+        qtyTotal: qtyTotal ?? 0,
+        qtyBorrowed: 0, // Explicit default for new items
       },
     });
 
-    return NextResponse.json(newDishware, { status: 200 });
+    return NextResponse.json(newDishware, { status: 201 });
   } catch (error: any) {
     console.error("Error creating dishware:", error);
     return NextResponse.json(
@@ -188,6 +119,3 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-
-
-

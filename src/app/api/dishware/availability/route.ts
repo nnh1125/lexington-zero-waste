@@ -19,17 +19,19 @@ export async function GET(req: NextRequest) {
     // DEBUG STAGE 1: Pulling correct dishware first
     // We use a flexible filter to avoid "Unknown Argument" crashes
     const dishware = await prisma.dishware.findMany({
-      where: {
-        ...(category && { category }), // If this crashes, 'category' is missing from schema.prisma
-        ...(q && {
-          OR: [
-            { name: { contains: q, mode: "insensitive" } },
-            { material: { contains: q, mode: "insensitive" } },
-            { description: { contains: q, mode: "insensitive" } },
-          ],
-        }),
-      },
-    });
+        where: {
+            ...(category && { category }),
+            ...(q && {
+            OR: [
+                { name: { contains: q, mode: "insensitive" } },
+                { material: { contains: q, mode: "insensitive" } },
+                { description: { contains: q, mode: "insensitive" } },
+                { size: { contains: q, mode: "insensitive" } }, // Use 'size' instead of 'ounces'
+            ],
+            }),
+        },
+        orderBy: { createdAt: "desc" },
+        });
 
     // DEBUG STAGE 2: Calculating dynamic availability
     const results = await Promise.all(
@@ -40,7 +42,7 @@ export async function GET(req: NextRequest) {
           where: {
             dishwareId: item.id,
             borrow: {
-              status: { in: ["pending", "picked_up"] },
+              status: { in: ['pending', 'approved', 'active'] },
               // Overlap: (BookingStart <= SearchEnd) AND (BookingEnd >= SearchStart)
               pickupAt: { lte: endDate },
               returnDueAt: { gte: startDate },
