@@ -104,24 +104,45 @@ export default function UserHome() {
                                 <div className = "grid w-[257px] max-w-[25%]">
                                     <p className="text-help">Pick Up</p>
                                     <p className="text-sub">after 12pm</p>
-                                    <input 
+                                    {/* <input 
                                         className="hs-datepicker py-3 px-4 block w-full bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500"
                                         type="text" 
                                         placeholder="Select pickup date"
                                         data-hs-datepicker='{"type":"default","dateMin":"2026-01-29"}'
-                                    />
+                                    /> */}
                                 </div>
                                 <div className = "grid w-[257px] max-w-[25%]">
                                     <p className="text-help">Return</p>
                                     <p className="text-sub">before 12pm</p>
-                                    <input 
+                                    {/* <input 
                                         className="hs-datepicker py-3 px-4 block w-full bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500"
                                         type="text" 
                                         placeholder="Select return date"
                                         data-hs-datepicker='{"type":"default","dateMin":"2026-01-29"}'
-                                    />
-                                    {/* Datepicker */}
+                                    /> */}
                                 </div>
+                            </div>
+                            <div className="w-[1000px] h-[500px]">
+                                {/* Datepicker */}
+                                <input className="hs-datepicker py-3 px-4 block w-full bg-white border-gray-200 rounded-lg sm:text-sm text-gray-800 placeholder:text-gray-500 focus:border-blue-700 focus:ring-blue-700 disabled:opacity-50 disabled:pointer-events-none"
+                                type="text" placeholder="Select day"
+                                data-hs-datepicker='{
+                                "applyUtilityClasses": true,
+                                "type": "multiple",
+                                "displayDatesOutside": false,
+                                "selectionDatesMode": "multiple-ranged",
+                                "displayMonthsCount": 2,
+                                "dateMax": "2050-12-31",
+                                "mode": "custom-white",
+                                "inputModeOptions": {
+                                    "itemsSeparator": "/"
+                                },
+                                "templates": {
+                                    "arrowPrev": "<button style=\"z-index: 99999; position: relative; left: 50px;\" data-vc-arrow=\"prev\" /><svg className=\"shrink-0 size-4\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\"><path d=\"m15 18-6-6 6-6\"></path></svg></button>",
+                                    "arrowNext": "<button style=\"position: relative; left: 550px; visibility: visible; z-index: 99999\" data-vc-arrow=\"next\"><svg className=\"shrink-0 size-4\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\"><path d=\"m9 18 6-6-6-6\"></path></svg></button>"
+                                }
+                                }'/>
+                                {/* End Datepicker */}
                             </div>
                             <button
                             className="flex-1 py-4 px-4 rounded-full border-2 border-primary text-btn text-primary bg-accent"
