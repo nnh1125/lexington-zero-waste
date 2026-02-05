@@ -10,16 +10,25 @@ export default function BorrowedItemPage() {
             {/* header */}
             <div className ="flex flex-row bg-secondary">
                 {/* first level */}
-                <div className = "flex flex-col">
-                        <p className="text-white font-lexend">Borrowing</p>
+                <div className = "flex flex-col  mx-10">
+                        <p className="text-white font-lexend text-[14px] px-0.5 pt-3">Borrowing</p>
                         <div className="flex flex-row">
-                            <p>October 4-11, 2025</p>
-                            <p>change dates</p>
+                            <p className="text-white font-display text-[30px] mt-0.5 mb-1">October 4-11, 2025</p>
+                            <p className="text-white font-lexend text-[14px] underline pl-3 pr-1 py-2 mt-3">Change Dates</p>
+                            <svg className="mt-5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 19 19" fill="none">
+                                                <path d="M2.375 13.6562V16.625H5.34375L14.0996 7.86915L11.1308 4.9004L2.375 13.6562ZM16.3954 5.57332C16.4688 5.50008 16.527 5.41308 16.5668 5.31731C16.6065 5.22154 16.6269 5.11887 16.6269 5.01519C16.6269 4.91151 16.6065 4.80884 16.5668 4.71307C16.527 4.6173 16.4688 4.53031 16.3954 4.45707L14.5429 2.60457C14.4697 2.53117 14.3827 2.47295 14.2869 2.43322C14.1911 2.3935 14.0885 2.37305 13.9848 2.37305C13.8811 2.37305 13.7784 2.3935 13.6827 2.43322C13.5869 2.47295 13.4999 2.53117 13.4267 2.60457L11.9779 4.05331L14.9467 7.02207L16.3954 5.57332Z" fill="white"/>
+</svg>
                         </div>
                 </div>
-                <div className="flex flex-row">
+                <div className="flex-1" />
 
+                <div className="flex items-center gap-4 mx-10">
+                    <div className="text-white font-bold text-[18px]">0 Items</div>
+                    <button className="bg-white text-black px-4 py-2 font-display rounded border border-black">
+                    Confirm Borrow
+                    </button>
                 </div>
+                
 
             </div>
             {/* body */}
