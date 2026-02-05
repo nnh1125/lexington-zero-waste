@@ -123,6 +123,12 @@ export default function UserHome() {
                                 </div>
                             </div>
                             <div className="w-[1000px] h-[500px]">
+                                <style>
+                                    .hs-datepicker:hover {
+                                        color: green;
+                                        
+                                    }
+                                </style>
                                 {/* Datepicker */}
                                 <input className="hs-datepicker py-3 px-4 block w-full bg-white border-gray-200 rounded-lg sm:text-sm text-gray-800 placeholder:text-gray-500 focus:border-blue-700 focus:ring-blue-700 disabled:opacity-50 disabled:pointer-events-none"
                                 type="text" placeholder="Select day"
@@ -133,14 +139,34 @@ export default function UserHome() {
                                 "selectionDatesMode": "multiple-ranged",
                                 "displayMonthsCount": 2,
                                 "dateMax": "2050-12-31",
-                                "mode": "custom-white",
+                                "styles": {
+                                        "customSelect": {
+                                            "shared": {
+                                                "toggleClasses": "hs-select-disabled:pointer-events-none hs-select-disabled:opacity-50 relative py-1 px-2 flex text-nowrap w-full cursor-pointer bg-layer text-start text-sm focus:outline-hidden focus:opacity-80 before:absolute before:inset-0 before:z-1"
+                                            },
+                                            "months": {
+                                                "toggleClasses": "text-sub text-black font-sans"
+                                            },
+                                            "years": {
+                                                "toggleClasses": "text-sub text-black font-sans"
+                                            },
+                                            "days": {
+                                                "toggleClasses": "text-sub text-black font-sans"
+                                            }
+                                        }
+                                    },
+                                "layouts": {
+                                    "multiple": "<div class=\"relative flex flex-col\"><div class=\"absolute top-2 start-2\"><#CustomArrowPrev /></div><div class=\"absolute top-2 end-2\"><#CustomArrowNext /></div><div class=\"sm:flex\" data-vc=\"grid\"><#Multiple><div class=\"p-3 space-y-0.5 --single-month\" data-vc=\"column\"><div class=\"pb-3\" data-vc=\"header\"><div class=\"flex justify-center items-center gap-x-1\" data-vc-header=\"content\"><#CustomMonth /><span class=\"text-foreground\">/</span><#CustomYear /></div></div><div data-vc=\"wrapper\"><div data-vc=\"content\"><#Week /><#Dates /></div></div></div><#/Multiple></div></div>"
+                                },
+
+                                "mode": "custom-select",
                                 "inputModeOptions": {
                                     "itemsSeparator": "/"
-                                },
+                                    },
                                 "templates": {
                                     "arrowPrev": "<button style=\"z-index: 99999; position: relative; left: 50px;\" data-vc-arrow=\"prev\" /><svg className=\"shrink-0 size-4\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\"><path d=\"m15 18-6-6 6-6\"></path></svg></button>",
                                     "arrowNext": "<button style=\"position: relative; left: 550px; visibility: visible; z-index: 99999\" data-vc-arrow=\"next\"><svg className=\"shrink-0 size-4\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\"><path d=\"m9 18 6-6-6-6\"></path></svg></button>"
-                                }
+                                    }
                                 }'/>
                                 {/* End Datepicker */}
                             </div>
