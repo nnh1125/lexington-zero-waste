@@ -128,7 +128,7 @@ const fetchCategories = async () => {
     <main className="min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]]"
     style={{ backgroundImage: `url(${"/blueutensils.svg"})` }}>
       {/* Green Banner */}
-      <div className="bg-secondary px-8 py-4 flex items-center justify-between -mx-[5vw] -mt-[4.5vh]">
+      <div className="bg-secondary px-8 py-4 flex items-center justify-between">
         <div className=" flex items-center gap-6">
           <div>
             <p className="text-white text-xs">Borrowing</p>
