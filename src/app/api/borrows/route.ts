@@ -10,6 +10,11 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    // Get limit from query params (default to 10 if not provided)
+    const { searchParams } = new URL(req.url);
+    const limitParam = searchParams.get("limit");
+    const limit = limitParam ? parseInt(limitParam, 10) : 10;
+
     // Find the user by their Clerk ID
     const user = await prisma.user.findUnique({
       where: { clerkId },
@@ -26,6 +31,7 @@ export async function GET(req: NextRequest) {
         items: { include: { dishware: true } },
       },
       orderBy: { createdAt: "desc" }, // Most recent first
+      take: limit,
     });
 
     return NextResponse.json(borrows);
