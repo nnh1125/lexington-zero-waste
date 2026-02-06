@@ -5,7 +5,7 @@ export default async function PrivateLayout({ children }: { children: React.Reac
       {/* <AppTopbar /> */}
       <div className="grid grid-cols-[240px_1fr]">
         {/* <AppSidebar /> */}
-        <main className="p-6">{children}</main>
+        <main>{children}</main>
       </div>
     </div>
   );

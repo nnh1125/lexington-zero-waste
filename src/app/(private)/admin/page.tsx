@@ -1,34 +1,38 @@
 "use client";
 
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import InventoryItems from "./inventory/InventoryItems";
 
 export default function Page() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const unitsPerPage = 5;
   const [nameFilter, setNameFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [amountAvailable, setAmountAvailable] = useState("");
-  const [dishware, setDishware] = useState([]);
-  const [materials, setMaterials] = useState([]);
-  const [newMaterial, setNewMaterial] = useState("");
-  const [isAddingMaterial, setIsAddingMaterial] = useState(false);
+  const [dishware, setDishware] = useState<Record<string, unknown>[]>([]);
+  const [materials, setMaterials] = useState<string[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [materialsList, setMaterialsList] = useState<string[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
   const fetchCategories = async () => {
   const res = await fetch('/api/dishware');
-  const data = await res.json();
+  const data = await res.json() as Array<Record<string, unknown>>;
   // Get unique categories
-  const uniqueCategories = [...new Set(data.map((item: any) => item.category).filter(Boolean))];
+  const uniqueCategories = [...new Set(data.map((item: Record<string, unknown>) => item.category).filter(Boolean))];
   setCategories(uniqueCategories as string[]);
 };
 
 const fetchMaterials = async () => {
   const res = await fetch('/api/dishware');
-  const data = await res.json();
+  const data = await res.json() as Array<Record<string, unknown>>;
   const uniqueMaterials = [
     ...new Set(
       data
-        .map((item: any) => item.material)
+        .map((item: Record<string, unknown>) => item.material)
         .flat()               // in case material is an array
         .filter(Boolean)
     ),
@@ -36,8 +40,10 @@ const fetchMaterials = async () => {
   setMaterialsList(uniqueMaterials as string[]);
 };
 
+  // an array of buttons for page selection
+  const numberOfPages = Array.from({ length: totalPages || 1 }, (_, index) => index + 1);
 
-  const fetchDishware = async () => {
+  const fetchDishware = useCallback(async () => {
     const params = new URLSearchParams();
 
     if (nameFilter) params.append("name", nameFilter);
@@ -48,20 +54,48 @@ const fetchMaterials = async () => {
     const url = "/api/dishware" + (params.toString() ? `?${params}` : "");
 
     const res = await fetch(url);
-    const data = await res.json();
+    const data = await res.json() as Array<Record<string, unknown>>;
     setDishware(data);
-  };
+    setTotalPages(Math.ceil(data.length / unitsPerPage));
+    console.log("total pages:", Math.ceil(data.length / unitsPerPage));
+  }, [nameFilter, categoryFilter, amountAvailable, materials, unitsPerPage]);
 
   useEffect(() => {
-    fetchDishware();
-    fetchCategories();
-    fetchMaterials();
-  }, []);
+    const initializeFilters = async () => {
+      await fetchCategories();
+      await fetchMaterials();
+      
+      // Apply filters from query parameters
+      const category = searchParams.get("category");
+      if (category) {
+        setCategoryFilter(category);
+      } else {
+        // Fetch with no filters if no query params
+        fetchDishware();
+      }
+    };
+    
+    initializeFilters();
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (categoryFilter) {
+      fetchDishware();
+    }
+  }, [nameFilter, categoryFilter, amountAvailable, materials, fetchDishware]);
+
+  const startIndex = (currentPage - 1) * unitsPerPage;
+  
+    const currentUnits = dishware
+        .slice(startIndex, startIndex + unitsPerPage)
+        .map((dish: Record<string, unknown>) => (
+          <InventoryItems key={dish.id as string} dish={dish as Record<string, unknown> & { id: string; name: string; category: string; qtyTotal: number; qtyBorrowed: number }} />
+        ));
 
   return (
     <main className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
       <div className="mb-8">
-        <h1 className="font-display text-sub text-black">Track Inventory</h1>
+        <h1 className="font-display text-h1 text-black">Track Inventory</h1>
         <div className="flex justify-between font-sans mt-[-2vh] items-end">
           <div className="flex gap-4 items-end">
 
@@ -190,11 +224,11 @@ const fetchMaterials = async () => {
                 </select>
               </div>
             </div>
-
+                      
 
             {/* Apply Button */}
             <button
-              className="bg-[#2C3538] text-white font-display text-btn rounded-md border-[3px] border-#2C3538 pt-[0.7vh] w-[8vw] h-[6.5vh] 
+              className="bg-neutral-dark text-white font-display text-btn rounded-md border-[3px] border-#2C3538 pt-[0.7vh] w-[8vw] h-[6.5vh] 
                         hover:bg-[#1f2628] hover:border-[#1f2628] transition-colors duration-200 cursor-pointer"
               onClick={fetchDishware}
             >
@@ -202,7 +236,10 @@ const fetchMaterials = async () => {
             </button>
           </div>
 
-          <button className="bg-secondary text-white font-display text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] border-#2C3538 pt-[0.7vh] w-[13vw] h-[5vh] mb-[0.5vh]">
+          <button 
+            className="bg-secondary text-white font-display text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] border-#2C3538 pt-[0.7vh] w-[13vw] h-[5vh] mb-[0.5vh] cursor-pointer"
+            onClick={() => router.push("/admin/inventory/add")}
+          >
             Add Items
           </button>
         </div>
@@ -210,15 +247,17 @@ const fetchMaterials = async () => {
 
       {/* Inventory items table */}
       <div>
-        {dishware.map((dish: any) => (
-          <InventoryItems key={dish.id} dish={dish} />
-        ))}
+        {currentUnits}
       </div>
 
       {/* pagination */}
       <div className="font-sans">
         <div className="flex items-start justify-center gap-4 text-lg select-none">
-          <button className="flex flex-col items-center gap-1 text-gray-400 hover:text-black disabled:text-gray-300 py-[0.6vh]" disabled>
+          <button 
+            className="flex flex-col items-center gap-1 text-gray-400 hover:text-black disabled:text-gray-300 py-[0.6vh]" 
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage(currentPage - 1)}
+          >
             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
@@ -226,16 +265,22 @@ const fetchMaterials = async () => {
           </button>
 
           <div className="flex items-center gap-3">
-            <button className="font-bold underline">1</button>
-            <button className="hover:underline">2</button>
-            <button className="hover:underline">3</button>
-            <button className="hover:underline">4</button>
-            <button className="hover:underline">5</button>
-            <button className="hover:underline">6</button>
-            <button className="hover:underline">7</button>
+            {numberOfPages.map((page) => (
+              <button 
+                key={page}
+                className={`px-3 py-1 rounded-md ${currentPage === page ? 'bg-black text-white' : 'text-black hover:underline'}`}
+                onClick={() => setCurrentPage(page)}
+              >
+                {page}
+              </button>
+            ))}
           </div>
 
-          <button className="flex flex-col items-center gap-1 text-black hover:underline py-[0.6vh]">
+          <button 
+            className="flex flex-col items-center gap-1 text-black hover:underline disabled:text-gray-300 py-[0.6vh]"
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage(currentPage + 1)}
+          >
             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
             </svg>

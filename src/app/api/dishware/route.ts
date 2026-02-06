@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     const category = searchParams.get("category");
     const name = searchParams.get("name");
 
-    const where: any = {};
+    const where: Record<string, unknown> = {};
 
     if (materials.length > 0) {
       where.material = { in: materials };
@@ -57,22 +57,18 @@ export async function GET(req: NextRequest) {
 
 /**
  * POST /api/dishware
- * Creates a record matching the new schema.
+ * Creates a new dishware record.
+ * Body: { name, description?, primaryImageUrl?, imageUrls?, category?, material?, size?, location?, qtyTotal? }
+ * 
+ * Responses:
+ * 200: Returns created dishware row
+ * 400: Various errors for body object requirements.
+ * 500: {error: "Failed to create dishware."}
  */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { 
-      name, 
-      description, 
-      primaryImageUrl, 
-      imageUrls, 
-      category, 
-      material, 
-      size,      // Replaced 'ounces'
-      location, 
-      qtyTotal 
-    } = body;
+    const { name, description, primaryImageUrl, imageUrls, category, material, size, location, qtyTotal } = body;
 
     // --- Validation ---
 
@@ -89,6 +85,57 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid primaryImageUrl URL." }, { status: 400 });
     }
 
+    // 4. Validate 'imageUrls' (optional array of valid URLs)
+    if (imageUrls) {
+      if (!Array.isArray(imageUrls)) {
+        return NextResponse.json(
+          { error: "'imageUrls' must be an array of strings." },
+          { status: 400 }
+        );
+      }
+
+      const allValid = imageUrls.every((url) => isValidUrl(url));
+      if (!allValid) {
+        return NextResponse.json(
+          { error: "All entries in 'imageUrls' must be valid http(s) URLs." },
+          { status: 400 }
+        );
+      }
+    }
+
+    // 5. Validate 'category' (optional, non-empty string)
+    if (category && (typeof category !== "string" || category.trim().length === 0)) {
+      return NextResponse.json(
+        { error: "Invalid 'category'. Must be a non-empty string." },
+        { status: 400 }
+      );
+    }
+
+    // 6. Validate 'material' (optional, non-empty string)
+    if (material && (typeof material !== "string" || material.trim().length === 0)) {
+      return NextResponse.json(
+        { error: "Invalid 'material'. Must be a non-empty string." },
+        { status: 400 }
+      );
+    }
+
+    // 7. Validate 'size' (optional, non-empty string)
+    if (size && (typeof size !== "string" || size.trim().length === 0)) {
+      return NextResponse.json(
+        { error: "Invalid 'size'. Must be a non-empty string." },
+        { status: 400 }
+      );
+    }
+
+    // 8. Validate 'location' (optional, non-empty string)
+    if (location && (typeof location !== "string" || location.trim().length === 0)) {
+      return NextResponse.json(
+        { error: "Invalid 'location'. Must be a non-empty string." },
+        { status: 400 }
+      );
+    }
+
+    // 9. Validate 'qtyTotal' (optional, non-negative integer, defaults to 0)
     if (qtyTotal !== undefined && (!Number.isInteger(qtyTotal) || qtyTotal < 0)) {
       return NextResponse.json({ error: "qtyTotal must be a non-negative integer." }, { status: 400 });
     }
@@ -103,18 +150,20 @@ export async function POST(req: NextRequest) {
         imageUrls: Array.isArray(imageUrls) ? imageUrls : [],
         category: category?.trim() || null,
         material: material?.trim() || null,
-        size: size?.trim() || null, // Updated to match schema
+        size: size?.trim() || null,
         location: location?.trim() || null,
         qtyTotal: qtyTotal ?? 0,
         qtyBorrowed: 0, // Explicit default for new items
       },
     });
 
-    return NextResponse.json(newDishware, { status: 201 });
-  } catch (error: any) {
+    return NextResponse.json(newDishware, { status: 200 });
+    } catch (error: Error | unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     console.error("Error creating dishware:", error);
+    console.error("Error message:", errorMessage);
     return NextResponse.json(
-      { error: "Failed to create dishware." },
+      { error: "Failed to create dishware.", details: errorMessage }, // Add details
       { status: 500 }
     );
   }

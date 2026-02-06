@@ -72,7 +72,7 @@ html { scroll-behavior: smooth; }
   --color-secondary: var(--secondary-1);
   --color-secondary-light: var(--secondary-2);
   --color-accent: var(--accent-1);
-  --color-accent-orange: var(--accent-2);
+  --color-accent-2: var(--accent-2);
   --color-danger: var(--alarm);
   --color-surface: var(--neutral-light);
   --color-neutral-dark: var(--neutral-dark);
@@ -119,14 +119,15 @@ html { scroll-behavior: smooth; }
   
   /* Shadows */
   --shadow-hard: var(--shadow-hard);
+  --shadow-header: 0 2px 6px 0 rgba(30, 30, 30, 0.20);
 }
 
 @layer utilities {
-  .text-title { font-size: var(--font-size-title); line-height: 1.1; font-family: var(--font-display); }
-  .text-h1    { font-size: var(--font-size-h1);    line-height: 1.2; font-family: var(--font-display); }
-  .text-h2    { font-size: var(--font-size-h2);    line-height: 1.3; font-family: var(--font-sans); }
-  .text-sub   { font-size: var(--font-size-sub);   line-height: 1.3; font-family: var(--font-sans); }
-  .text-p     { font-size: var(--font-size-p);     line-height: 1.6; font-family: var(--font-sans); }
+  .text-title { font-size: var(--font-size-title); font-family: var(--font-display); }
+  .text-h1    { font-size: var(--font-size-h1);     font-family: var(--font-display); }
+  .text-h2    { font-size: var(--font-size-h2);     font-family: var(--font-sans); }
+  .text-sub   { font-size: var(--font-size-sub);    font-family: var(--font-sans); }
+  .text-p     { font-size: var(--font-size-p);      font-family: var(--font-sans); }
   .text-help  { font-size: var(--font-size-help);  font-family: var(--font-sans); }
   .text-btn   { font-size: var(--font-size-btn);   font-family: var(--font-display); }
   .text-nav   { font-size: var(--font-size-nav);   font-family: var(--font-display); }

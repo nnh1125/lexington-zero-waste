@@ -46,7 +46,7 @@ model Dishware {
   id          String   @id @default(cuid())
   name        String 
   material    String?
-  size      String?
+  size     String?
   location    String?
   category    String?
   primaryImageUrl String?          // cover image URL
@@ -63,7 +63,7 @@ model Borrow {
   id          String   @id @default(cuid())
   userId      String
   user        User     @relation(fields: [userId], references: [id])
-  purpose     String
+  notes     String?
   pickupAt    DateTime
   returnDueAt DateTime
   status      BorrowStatus @default(approved)
@@ -82,6 +82,5 @@ model BorrowItem {
   dishwareId   String
   dishware     Dishware @relation(fields: [dishwareId], references: [id])
   qtyRequested Int
-  qtyReturned  Int      @default(0)
   @@unique([borrowId, dishwareId])
 }

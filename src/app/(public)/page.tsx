@@ -1,8 +1,5 @@
-import CreateAccountButton from "./_components/CreateAccountButton";
-import LoginButton from "./_components/LoginButton";
-import HomeInfoSection from "./_components/HomeInfoSection";
 import Link from "next/link";
-import bg from './bg_food.png';
+import bg from './home_bg.png';
 import exampleImg from './example_img.png';
 import Header from '@/components/Header'
 import Login from '@/components/client/Login'
@@ -15,10 +12,10 @@ export default function LandingPage() {
           titleColor = "var(--neutral-light)"
           headerColor="var(--primary)"
           rightContent={
-            <>
-            <AboutUs/>
-            <Login/>
-            </>
+            <div className="flex gap-6 items-center ml-auto">
+              <AboutUs/>
+              <Login/>
+            </div>
           }
           />
       <div className="flex flex-col w-full">
@@ -26,22 +23,22 @@ export default function LandingPage() {
         style={{ backgroundImage: `url(${bg.src})` }}
         >
           <div className="flex flex-col items-center">
-            <h1 className="font-display text-h1 font-medium leading-normal text-center text-secondary max-w-[30vw]">
+            <h1 className="font-display text-title font-medium leading-normal text-center text-secondary max-w-[30vw]">
             Welcome to LexShareWare</h1>
-            <p className="font-sans text-p text-primary text-center max-w-[50vw] mb-[3vh]">
+            <p className="font-sans text-sub text-primary text-center max-w-[50vw] mb-[3vh]">
               We are on a mission to provide reusable dishware to the entire
               Lexington, MA community. Sign up to access our extensive lending
               library of materials.
             </p>
-            {/* Link Crean An Account button to the sign up page */}
-            <Link href="./sign-up/page.tsx">
+            {/* Link Create An Account button to the sign up page */}
+            <Link href="/sign-up">
             <button className="font-display text-center text-btn text-primary bg-accent py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw] mb-[1.5vh]">
               Create An Account
             </button>
-            {/* Link the Log in button to the log in page */}
             </Link>
-            <Link href="./sign-in/page.tsx">
-            <button className="font-display text-primary text-btn bg-accent-orange py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw]">
+            {/* Link the Log in button to the log in page */}
+            <Link href="/sign-in">
+            <button className="font-display text-primary text-btn bg-accent-2 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw] hover:bg-orange-500 transition-colors duration-200">
               Log in
             </button>
             </Link>
@@ -57,15 +54,15 @@ export default function LandingPage() {
           </div>
       </div>
 
-        <div className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
+        <div id="about-section" className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
           <div className="mr-10px">
-            <h2 className="font-display text-h1 text-[#FFF9EB]">Our Story</h2>
+            <h2 className="font-display text-title">Our Story</h2>
             <p className="max-w-[50vw]">
-              <span style={{ color: "var(--accent-1)" }}>This is Lexington Zero Waste’s ShareWare project.</span>{' '}
+              <span className="text-[var(--accent-1)]">This is Lexington Zero Waste’s ShareWare project.</span>{' '}
+              <span className="text-[var(--neutral-light)]">This is Lexington Zero Waste’s ShareWare project.
               This is Lexington Zero Waste’s ShareWare project.
               This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project. </span>
             </p>
           </div>
           <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_#88D497] rounded-[20%/30%] border-[3px] border-secondary-light" src={exampleImg.src} alt="example" />
@@ -74,25 +71,25 @@ export default function LandingPage() {
         <div className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
           <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_var(--accent-1)] rounded-[20%/30%] border-[3px] border-accent" src={exampleImg.src} alt="example" />
           <div>
-            <h2 className="font-display text-h1 text-[#FFF9EB] text-right">Our Mission</h2>
+            <h2 className="font-display text-title text-right">Our Mission</h2>
             <p className="text-right max-w-[50vw]">
-              <span style={{ color: "var(--accent-1)" }}>This is Lexington Zero Waste’s ShareWare project.</span>
+              <span className="text-[var(--accent-1)]">This is Lexington Zero Waste’s ShareWare project.</span>{' '}
+              <span className="text-[var(--neutral-light)]">This is Lexington Zero Waste’s ShareWare project.
               This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project. </span>
             </p>
           </div>
         </div>
         
         <div className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
           <div>
-            <h2 className="font-display text-h1 text-[#FFF9EB]">Get Involved</h2>
+            <h2 className="font-display text-title">Get Involved</h2>
             <p className="max-w-[50vw]">
-              <span style={{ color: "var(--accent-1)" }}>This is Lexington Zero Waste’s ShareWare project.</span>
+              <span className="text-[var(--accent-1)]">This is Lexington Zero Waste’s ShareWare project.</span>{' '}
+              <span className="text-[var(--neutral-light)]">This is Lexington Zero Waste’s ShareWare project.
               This is Lexington Zero Waste’s ShareWare project.
               This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project.
+              This is Lexington Zero Waste’s ShareWare project. </span>
             </p>
           </div>
           <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_var(--accent-2)] rounded-[20%/30%] border-[3px] border-accent-orange" src={exampleImg.src} alt="example" />
@@ -106,9 +103,7 @@ export default function LandingPage() {
         </div>
       </div>    
     
-    <CreateAccountButton />
-    <LoginButton />
-    <HomeInfoSection />
     </main>
   );
 }
+

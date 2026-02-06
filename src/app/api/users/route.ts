@@ -71,16 +71,28 @@ export async function POST(req: NextRequest) {
     // 1) Update role in Clerk publicMetadata (if provided)
     //    e.g. role: "admin" | "borrower"
     if (role) {
-      await clerkClient.users.updateUserMetadata(clerkId, {
+      const clerk = await clerkClient();
+      await clerk.users.updateUserMetadata(clerkId, {
         publicMetadata: {
           role,
         },
       });
     }
 
-    // 2) Create user in our own DB
-    const newUser = await prisma.user.create({
-      data: {
+    // 2) Create or update user in our own DB
+    const newUser = await prisma.user.upsert({
+      where: { clerkId },
+      update: {
+        email,
+        name,
+        phone,
+        state,
+        city,
+        zipCode,
+        orgs: typeof orgs === 'string' ? (orgs ? [orgs] : []) : (orgs || []),
+        role,
+      },
+      create: {
         clerkId,
         email,
         name,
@@ -88,7 +100,7 @@ export async function POST(req: NextRequest) {
         state,
         city,
         zipCode,
-        orgs,
+        orgs: typeof orgs === 'string' ? (orgs ? [orgs] : []) : (orgs || []),
         role,
       },
     });

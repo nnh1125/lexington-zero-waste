@@ -56,7 +56,7 @@ export async function GET(
 /**
  * PATCH /api/dishware/:id
  * Partial update for dishware.
- * Body: { name?, description?, primaryImageUrl?, imageUrls?, category?, material?, ounces?, location?, qtyTotal? }
+ * Body: { name?, description?, primaryImageUrl?, imageUrls?, category?, material?, size?, location?, qtyTotal? }
  * 
  * Errors:
  * 404: not found
@@ -78,10 +78,10 @@ export async function PATCH(
 
   try {
     const body = await req.json();
-    const { name, description, primaryImageUrl, imageUrls, category, material, ounces, location, qtyTotal } = body;
+    const { name, description, primaryImageUrl, imageUrls, category, material, size, location, qtyTotal } = body;
 
     // === Validation ===
-    const updates: any = {};
+    const updates: Record<string, unknown> = {};
 
     if (name !== undefined) {
       if (
@@ -154,14 +154,14 @@ export async function PATCH(
       updates.material = material?.trim() ?? null;
     }
 
-    if (ounces !== undefined) {
-      if (ounces !== null && (!Number.isInteger(ounces) || ounces <= 0)) {
+    if (size !== undefined) {
+      if (size !== null && (typeof size !== "string" || size.trim().length === 0)) {
         return NextResponse.json(
-          { error: "VALIDATION_ERROR", details: { ounces: "Must be a positive integer or null" } },
+          { error: "VALIDATION_ERROR", details: { size: "Must be a non-empty string or null" } },
           { status: 422 }
         );
       }
-      updates.ounces = ounces;
+      updates.size = size?.trim() ?? null;
     }
 
     if (location !== undefined) {
@@ -201,6 +201,67 @@ export async function PATCH(
     console.error("Error updating dishware:", error);
     return NextResponse.json(
       { error: "Failed to update dishware." },
+      { status: 500 }
+    );
+  }
+}
+
+
+/**
+ * DELETE /api/dishware/:id
+ * Deletes a dishware item by ID.
+ * Params: id (UUID)
+ * 
+ * Responses:
+ * 204: successfully deleted
+ * 404: { error: "NOT_FOUND" }
+ * 422: { error: "VALIDATION_ERROR", details: { id: "Invalid ID" } }
+ */
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+
+  // === Validate id ===
+  if (!isValidId(id)) {
+    return NextResponse.json(
+      { error: "VALIDATION_ERROR", details: { id: "Invalid ID" } },
+      { status: 422 }
+    );
+  }
+
+  try {
+    // Check if dishware exists
+    const existing = await prisma.dishware.findUnique({ 
+      where: { id },
+      include: {
+        borrowItems: true,
+      }
+    });
+    
+    if (!existing) {
+      return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+    }
+
+    // Check if there are any borrow items associated with this dishware
+    if (existing.borrowItems && existing.borrowItems.length > 0) {
+      return NextResponse.json(
+        { 
+          error: "Cannot delete dishware item that has associated borrow records. Please remove or complete all borrows first." 
+        },
+        { status: 409 } // Conflict
+      );
+    }
+
+    // Delete the dishware item
+    await prisma.dishware.delete({ where: { id } });
+
+    return new NextResponse(null, { status: 204 });
+  } catch (error) {
+    console.error("Error deleting dishware:", error);
+    return NextResponse.json(
+      { error: "Failed to delete dishware." },
       { status: 500 }
     );
   }

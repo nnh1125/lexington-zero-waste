@@ -3,15 +3,8 @@
 // Import pre-built clerk components
 import * as Clerk from '@clerk/elements/common'
 import * as SignIn from '@clerk/elements/sign-in'
-import { useSignIn } from "@clerk/nextjs";
 import bg from '../../bg_food.png'
 import {
-  ClerkProvider,
-  SignInButton,
-  SignUpButton,
-  SignedIn,
-  SignedOut,
-  UserButton,
 } from '@clerk/nextjs'
 
 // Import routing component for link to sign up
@@ -58,7 +51,7 @@ const togglePasswordVisibility = () => {
 
         {/* Create account message */}
         <p className="text-center text-primary mt-0 pb-[20px] text-[23px] font-sans">
-          Don't have an account yet?{' '}
+          Don&apos;t have an account yet?{' '}
           {/* Link to sign up page */}
           <Link
             href="/sign-up"
@@ -69,8 +62,7 @@ const togglePasswordVisibility = () => {
 
 
           {/* Initializes sign in flow */}
-          <SignIn.Root
-          >
+          <SignIn.Root>
             {/* Defines first step of sign in process */}
             <SignIn.Step name="start">
               {/* Wrap all forms in flex column */}
