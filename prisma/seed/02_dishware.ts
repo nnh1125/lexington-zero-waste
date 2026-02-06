@@ -1,7 +1,7 @@
 /**
  * 02_dishware.ts — Seed a small Dishware catalog 
  * Run:
- *   pnpm db:seed:dishware
+ * pnpm db:seed:dishware
  */
 
 import { PrismaClient } from "../../src/generated/prisma"; 
@@ -9,10 +9,9 @@ import { PrismaClient } from "../../src/generated/prisma";
 const db = new PrismaClient();
 const log = (msg: string) => console.log("seeds", msg);
 
-// Since Dishware.name isn't unique in our schema, we "find or create" by name for idempotency.
 async function findOrCreateDishByName(
   name: string,
-  data: Omit<Parameters<typeof db.dishware.create>[0]["data"], "name">
+  data: any // Using any here to simplify the transition, or use db.dishware.create parameters
 ) {
   const existing = await db.dishware.findFirst({ where: { name } });
   if (existing) return existing;
@@ -39,6 +38,7 @@ async function main() {
       primaryImageUrl: null,
       imageUrls: [],
       qtyTotal: d.qtyTotal,
+      qtyBorrowed: 0,        // Explicitly set default
     });
   }
   log("Dishware done.");

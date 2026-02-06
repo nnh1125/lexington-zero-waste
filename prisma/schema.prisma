@@ -20,9 +20,10 @@ enum Role {
 }
 
 enum BorrowStatus {
-  pending
-  picked_up
-  returned
+  approved
+  active
+  cancelled
+  completed
 }
 
 model User {
@@ -65,7 +66,7 @@ model Borrow {
   notes     String?
   pickupAt    DateTime
   returnDueAt DateTime
-  status      BorrowStatus @default(pending)
+  status      BorrowStatus @default(approved)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   items       BorrowItem[]

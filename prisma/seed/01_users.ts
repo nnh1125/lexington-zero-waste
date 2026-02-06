@@ -18,10 +18,34 @@ faker.seed(20250925);
 async function main() {
   log("Seeding Users…");
 
-  // admin (email can be overridden per env)
+  // 1. Create Admin
   const adminEmail = "admin@example.com";
+  await db.user.upsert({
+    where: { email: adminEmail },
+    update: {},
+    create: {
+      email: adminEmail,
+      name: "System Admin",
+      role: Role.ADMIN,
+      clerkId: "clerk_admin_seed_001", // Satisfy the missing field
+    },
+  });
+  log(`Admin created: ${adminEmail}`);
 
-  // five sample borrowers
+  // 2. Create 5 Sample Borrowers
+  for (let i = 0; i < 5; i++) {
+    const email = faker.internet.email().toLowerCase();
+    await db.user.upsert({
+      where: { email },
+      update: {},
+      create: {
+        email: email,
+        name: faker.person.fullName(),
+        role: Role.BORROWER,
+        clerkId: `clerk_user_${faker.string.alphanumeric(10)}`, // Generate unique dummy ID
+      },
+    });
+  }
 
   log("Users done.");
 }
