@@ -1,7 +1,7 @@
 /**
  * 02_dishware.ts — Seed a small Dishware catalog 
  * Run:
- *   pnpm db:seed:dishware
+ * pnpm db:seed:dishware
  */
 
 import { PrismaClient } from "../../src/generated/prisma"; 
@@ -9,10 +9,9 @@ import { PrismaClient } from "../../src/generated/prisma";
 const db = new PrismaClient();
 const log = (msg: string) => console.log("seeds", msg);
 
-// Since Dishware.name isn't unique in our schema, we "find or create" by name for idempotency.
 async function findOrCreateDishByName(
   name: string,
-  data: Omit<Parameters<typeof db.dishware.create>[0]["data"], "name">
+  data: any // Using any here to simplify the transition, or use db.dishware.create parameters
 ) {
   const existing = await db.dishware.findFirst({ where: { name } });
   if (existing) return existing;
@@ -20,24 +19,27 @@ async function findOrCreateDishByName(
 }
 
 const catalog = [
-  { name: 'Plate 10"', material: "Ceramic", ounces: null as number | null, qtyTotal: 120, location: "Main Depot" },
-  { name: 'Plate 8"',  material: "Ceramic", ounces: null as number | null, qtyTotal: 100, location: "Main Depot" },
-  { name: "Bowl 12oz", material: "Ceramic", ounces: 12,                   qtyTotal: 80,  location: "Main Depot" },
-  { name: "Cup 8oz",   material: "PLA",     ounces: 8,                    qtyTotal: 200, location: "Annex" },
-  { name: "Utensil Set (Fork+Spoon)", material: "Stainless", ounces: null as number | null, qtyTotal: 150, location: "Annex" },
-] as const;
+  { name: 'Plate 10"', material: "Ceramic", size: "10 inch", qtyTotal: 120, location: "Main Depot", category: "Plates" },
+  { name: 'Plate 8"',  material: "Ceramic", size: "8 inch",  qtyTotal: 100, location: "Main Depot", category: "Plates" },
+  { name: "Bowl 12oz", material: "Ceramic", size: "12oz",     qtyTotal: 80,  location: "Main Depot", category: "Bowls" },
+  { name: "Cup 8oz",   material: "PLA",     size: "8oz",      qtyTotal: 200, location: "Annex",      category: "Cups" },
+  { name: "Utensil Set", material: "Stainless", size: "Standard", qtyTotal: 150, location: "Annex", category: "Cutlery" },
+];
 
 async function main() {
   log("Seeding Dishware…");
 
   for (const d of catalog) {
     await findOrCreateDishByName(d.name, {
-      material: d.material ?? null,
-      ounces: d.ounces ?? null,
-      location: d.location ?? null,
+      material: d.material,
+      size: d.size,
+      location: d.location,
+      category: d.category,
       description: "Seed item",
-      photoUrl: null,
+      primaryImageUrl: null, // Replaced photoUrl
+      imageUrls: [],         // Added required array
       qtyTotal: d.qtyTotal,
+      qtyBorrowed: 0,        // Explicitly set default
     });
   }
   log("Dishware done.");

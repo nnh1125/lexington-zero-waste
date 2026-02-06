@@ -36,7 +36,7 @@ export async function POST(
     const result = await prisma.$transaction(async (tx) => {
       // A. Decrement qtyBorrowed for each item in the borrow
       // We only do this if the items were actually "borrowed" (e.g., status was approved or active)
-      if (currentBorrow.status === "approved" || currentBorrow.status === "active" || currentBorrow.status === "pending") {
+      if (currentBorrow.status === "approved" || currentBorrow.status === "active") {
         for (const item of currentBorrow.items) {
           await tx.dishware.update({
             where: { id: item.dishwareId },

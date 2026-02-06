@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
           where: {
             dishwareId: item.id,
             borrow: {
-              status: { in: ['pending', 'approved', 'active'] },
+              status: { in: ['approved', 'active'] },
               // Overlap: (BookingStart <= SearchEnd) AND (BookingEnd >= SearchStart)
               pickupAt: { lte: endDate },
               returnDueAt: { gte: startDate },

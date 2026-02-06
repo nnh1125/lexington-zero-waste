@@ -4,100 +4,90 @@ import { auth } from "@clerk/nextjs/server";
 
 export async function GET(req: NextRequest) {
   try {
-    // 1. Get the authenticated user from Clerk
-    const { userId: clerkId } = await auth(); 
-
     const { searchParams } = new URL(req.url);
     const queryUserId = searchParams.get("userId");
 
-    // Logic: Use query ID if provided (admin view), otherwise use the logged-in user's ID
-    const targetUserId = queryUserId || clerkId;
-
-    if (!targetUserId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    // DEBUG: If userId is "all", fetch everything. 
+    // Otherwise, try to filter.
+    const where = (queryUserId && queryUserId !== "all") 
+      ? { 
+          OR: [
+            { userId: queryUserId },
+            { user: { clerkId: queryUserId } }
+          ]
+        } 
+      : {}; // Empty object means "fetch all"
 
     const borrows = await prisma.borrow.findMany({
-      where: {
-        // Note: If you stored clerkId in the DB, use that. 
-        // If you used internal IDs, you might need to find the user first.
-        user: { clerkId: targetUserId } 
-      },
+      where,
       include: {
-        items: {
-          select: {
-            qtyRequested: true,
-            dishware: {
-              select: {
-                name: true,
-                primaryImageUrl: true,
-              },
-            },
-          },
-        },
-      },
-      orderBy: { createdAt: "desc" },
+        user: true, // Add this so you can see the REAL IDs to use next time
+        items: { include: { dishware: true } }
+      }
     });
 
-    return NextResponse.json(borrows, { status: 200 });
+    return NextResponse.json(borrows);
   } catch (error: any) {
-    console.error("GET_BORROWS_ERROR:", error.message);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId: clerkId } = await auth();
-    if (!clerkId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
+    const { userId: clerkIdFromAuth } = await auth();
     const body = await req.json();
-    const { purpose, pickupAt, returnDueAt, items } = body;
+    const { userId: bodyClerkId, purpose, pickupAt, returnDueAt, items } = body;
+
+    // Use Clerk ID from Auth, or fall back to body for CURL testing
+    const clerkId = clerkIdFromAuth || bodyClerkId;
+
+    if (!clerkId) {
+      return NextResponse.json({ error: "Unauthorized: No Clerk ID found" }, { status: 401 });
+    }
 
     const result = await prisma.$transaction(async (tx) => {
-      // 1. Find the internal User record via Clerk ID
+      // 1. Find User by Clerk ID
       const user = await tx.user.findUnique({ where: { clerkId } });
-      if (!user) throw new Error("User record not found in database.");
+      if (!user) throw new Error(`User with clerkId ${clerkId} not found in DB.`);
 
-      for (const item of items) {
-        const { dishwareId, qtyRequested } = item;
+      // 2. Validate Items (Only if items are provided)
+      if (items && items.length > 0) {
+        for (const item of items) {
+          const { dishwareId, qtyRequested } = item;
 
-        const dish = await tx.dishware.findUnique({
-          where: { id: dishwareId },
-          select: { name: true, qtyTotal: true }
-        });
-        if (!dish) throw new Error(`Dishware ${dishwareId} not found.`);
+          const dish = await tx.dishware.findUnique({
+            where: { id: dishwareId },
+            select: { name: true, qtyTotal: true }
+          });
+          if (!dish) throw new Error(`Dishware ${dishwareId} not found.`);
 
-        // 3. Calculate currently "Committed" stock across ALL states
-        const aggregate = await tx.borrowItem.aggregate({
-        _sum: { qtyRequested: true },
-        where: {
-            dishwareId: dishwareId,
-            // Removing the 'borrow: { status: ... }' filter counts everything
-        }
-        });
+          const aggregate = await tx.borrowItem.aggregate({
+            _sum: { qtyRequested: true },
+            where: { dishwareId }
+          });
 
-        const committed = aggregate._sum.qtyRequested || 0;
-        const realTimeAvailable = dish.qtyTotal - committed;
+          const committed = aggregate._sum.qtyRequested || 0;
+          const realTimeAvailable = dish.qtyTotal - committed;
 
-        if (realTimeAvailable < qtyRequested) {
-          throw new Error(`${dish.name} is fully booked. Available: ${realTimeAvailable}`);
+          if (realTimeAvailable < qtyRequested) {
+            throw new Error(`${dish.name} is fully booked. Available: ${realTimeAvailable}`);
+          }
         }
       }
 
-      // 4. Create the Borrow using the internal user.id
+      // 3. Create the Borrow
       return await tx.borrow.create({
         data: {
-          userId: user.id, // Internal ID from our DB
+          userId: user.id,
           purpose,
           pickupAt: new Date(pickupAt),
           returnDueAt: new Date(returnDueAt),
-          status: "pending", 
+          status: "approved", // Use the exact string/enum from your schema
           items: {
-            create: items.map((i: any) => ({
+            create: items?.map((i: any) => ({
               dishwareId: i.dishwareId,
               qtyRequested: i.qtyRequested,
-            })),
+            })) || [],
           },
         },
       });
