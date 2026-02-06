@@ -4,26 +4,28 @@ import { auth } from "@clerk/nextjs/server";
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
-    const queryUserId = searchParams.get("userId");
+    const { userId: clerkId } = await auth();
 
-    // DEBUG: If userId is "all", fetch everything. 
-    // Otherwise, try to filter.
-    const where = (queryUserId && queryUserId !== "all") 
-      ? { 
-          OR: [
-            { userId: queryUserId },
-            { user: { clerkId: queryUserId } }
-          ]
-        } 
-      : {}; // Empty object means "fetch all"
+    if (!clerkId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Find the user by their Clerk ID
+    const user = await prisma.user.findUnique({
+      where: { clerkId },
+    });
+
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
 
     const borrows = await prisma.borrow.findMany({
-      where,
+      where: { userId: user.id },
       include: {
-        user: true, // Add this so you can see the REAL IDs to use next time
-        items: { include: { dishware: true } }
-      }
+        user: true,
+        items: { include: { dishware: true } },
+      },
+      orderBy: { createdAt: "desc" }, // Most recent first
     });
 
     return NextResponse.json(borrows);
