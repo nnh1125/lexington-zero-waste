@@ -1,0 +1,114 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import plates from "./plates.png"
+
+
+
+export default function Page() {
+    const [selectedBox, setSelectedBox] = useState<number | null>(null);
+
+    const selectBox = (boxNumber: number) => {
+        setSelectedBox(selectedBox === boxNumber ? null : boxNumber);
+    };
+    const isBoxSelected = (boxNumber: number) => selectedBox === boxNumber;
+    const hasSelectedBox = selectedBox !== null;
+
+    return (
+        <main className="min-h-screen min-w-screen p-8 bg-white flex flex-col px-[5vw] py-[4vh]]">
+            <h1 className="mb-8 text-[40px] font-display text-black font-Rokkit">What are you returning?</h1>
+            {/* Boxes */}
+                {/* Box1 */}
+                <div 
+                    onClick={() => selectBox(1)}
+                    className={`overflow-x-auto font-display text-black min-h-[40vh] bg-white rounded-lg p-6 mb-8 cursor-pointer transition-colors
+                    ${isBoxSelected(1) ? 'border-[3px] border-[#037C57]' : 'border border-gray-300'}`}
+                    style={{ boxShadow: isBoxSelected(1) ? '4px 4px 0 0 #037C57' : '0 0 4px 0 #CCCECF' }}
+                >  
+                    <div className="grid grid-cols-2 gap-4 mb-6">  
+                        <div>
+                        <p className="text-sm text-gray mb-1">Pick up after 12pm</p>
+                        <p className="text-2xl font-Rokkit">October 4, 2025</p>
+                        </div>   
+                        <div>
+                        <p className="text-sm text-gray mb-1">Pick up after 12pm</p>
+                        <p className="text-2xl font-Rokkit">October 4, 2025</p>
+                        </div>   
+                    </div>
+
+                    {/* Items List */}
+                    <div className="flex flex-col-reverse space-y-reverse space-y-4 pb-5 pt-5 border-t">
+                        <div className="flex items-center gap-4">
+                            <img src={plates.src} alt="Plates" className="w-[50px] h-[50px] object-cover rounded-[10px] border border-[#CCCECF] p-0.5" style={{ boxShadow: '0px 0px 4px 0px rgba(17, 21, 22, 0.25)' }} />
+                            <div>
+                                <h3 className="font-sans underline text-[23px] pb-2 w-fit">Ceramic Plates x10</h3>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <img src={plates.src} alt="Plates" className="w-[50px] h-[50px] object-cover rounded-[10px] border border-[#CCCECF] p-0.5" style={{ boxShadow: '0px 0px 4px 0px rgba(17, 21, 22, 0.25)' }} />
+                            <div>
+                                <h3 className="font-sans underline text-[23px] pb-2 w-fit">Ceramic Plates x10</h3>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <img src={plates.src} alt="Plates" className="w-[50px] h-[50px] object-cover rounded-[10px] border border-[#CCCECF] p-0.5" style={{ boxShadow: '0px 0px 4px 0px rgba(17, 21, 22, 0.25)' }} />
+                            <div>
+                                <h3 className="font-sans underline text-[23px] pb-2 w-fit">Ceramic Plates x10</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div> 
+                
+                {/* Box2 */}
+                <div 
+                    onClick={() => selectBox(2)}
+                    className={`overflow-x-auto font-display text-black min-h-[40vh] bg-white rounded-lg p-6 mb-8 cursor-pointer transition-colors
+                    ${isBoxSelected(2) ? 'border-[3px] border-[#037C57]' : 'border border-gray-300'}`}
+                    style={{ boxShadow: isBoxSelected(2) ? '4px 4px 0 0 #037C57' : '0 0 4px 0 #CCCECF' }}
+                >  
+                        <div className="grid grid-cols-2 gap-4 mb-6">  
+                            <div>
+                            <p className="text-sm text-gray mb-1">Pick up after 12pm</p>
+                            <p className="text-2xl font-Rokkit">October 4, 2025</p>
+                            </div>   
+                            <div>
+                            <p className="text-sm text-gray mb-1">Pick up after 12pm</p>
+                            <p className="text-2xl font-Rokkit">October 4, 2025</p>
+                            </div>   
+                        </div>
+
+                        {/* Items List */}
+                        <div className="flex flex-col-reverse space-y-reverse space-y-4 pb-5 pt-5 border-t min-h-full justify-end">
+                            <div className="flex items-center gap-4">
+                                <img src={plates.src} alt="Plates" className="w-[50px] h-[50px] object-cover rounded-[10px] border border-[#CCCECF] p-0.5" style={{ boxShadow: '0px 0px 4px 0px rgba(17, 21, 22, 0.25)' }} />
+                                <div>
+                                    <h3 className="font-sans underline text-[23px] pb-2 w-fit">Ceramic Plates x10</h3>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <img src={plates.src} alt="Plates" className="w-[50px] h-[50px] object-cover rounded-[10px] border border-[#CCCECF] p-0.5" style={{ boxShadow: '0px 0px 4px 0px rgba(17, 21, 22, 0.25)' }} />
+                                <div>
+                                    <h3 className="font-sans underline text-[23px] pb-2 w-fit">Ceramic Plates x10</h3>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <img src={plates.src} alt="Plates" className="w-[50px] h-[50px] object-cover rounded-[10px] border border-[#CCCECF] p-0.5" style={{ boxShadow: '0px 0px 4px 0px rgba(17, 21, 22, 0.25)' }} />
+                                <div>
+                                    <h3 className="font-sans underline text-[23px] pb-2 w-fit">Ceramic Plates x10</h3>
+                                </div>
+                            </div>
+                        </div>
+                </div> 
+            <div className="flex justify-end gap-10 mt-8 text-Rokkitt text-2xl">
+                <button
+                    className={`items-center gap-2 font-display text-gray
+                    text-primary rounded-[50px] border-[3px] max-w-[450px] w-full p-[15px] border-[#4C4F51] shadow-[4px_4px_0_0_#4C4F51] cursor-pointer transition-colors
+                    ${hasSelectedBox ? 'bg-[#FAD14C]' : 'bg-[#E5E6E7]'}`}>
+                    Continue 
+                </button>
+            </div>
+
+        </main>
+    );
+}
