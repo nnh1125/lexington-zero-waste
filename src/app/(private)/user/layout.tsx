@@ -18,9 +18,14 @@ export default async function UserLayout({ children }: { children: React.ReactNo
         titleColor='var(--secondary-1)' 
         headerColor="#FFF"
         rightContent={
-          <div className="ml-auto">
-            <UserMenu userName={userName} initials={initials} />
+        <div className="flex ml-auto text-nav text-black items-center">
+            <p className="px-8">Borrow</p>
+            <p className="px-8">Return</p>
+            <p className="px-8">History</p>
+            <p className="px-8 pr-50">Information</p>
+            <UserMenu userName={userName} initials={initials} /> 
           </div>
+          
         }
       />
       <div className="space-y-4">{children}</div>
