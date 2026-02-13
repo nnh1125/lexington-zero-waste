@@ -4,10 +4,39 @@ import BorrowsBox from "@/components/BorrowsBox";import { useUser } from "@clerk
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
-import ReturnsBox from "@/components/ReturnsBox";export default function UserHome() {
+import ReturnsBox from "@/components/ReturnsBox";
+
+type ItemType = {
+  dishwareId: string;
+  dishware: {
+    name: string;
+  };
+  qtyRequested: number;
+}
+
+type Borrow = {
+  items: ItemType[];
+  pickupAt: string;
+  returnDueAt: string;
+}
+
+export default function UserHome() {
     const { user, isLoaded } = useUser();
     const [syncComplete, setSyncComplete] = useState(false);
     const [hasBorrows, sethasBorrows] = useState(true);
+    const [data, setData] = useState<Borrow[]>([]);
+
+     useEffect(() => {
+        async function fetchData() {
+          const res = await fetch("../../api/borrows?limit=5");
+          const json = await res.json();
+          setData(json);
+        }
+
+        fetchData();
+    }, []);
+
+    console.log(data)
 
     useEffect(() => {
     const syncIfNeeded = async () => {
@@ -93,8 +122,13 @@ import ReturnsBox from "@/components/ReturnsBox";export default function UserHom
                         <h2 className="text-h1 text-black">Recently Borrowed</h2>
                         <a href="#" className="text-primary" style={{ fontFamily: "var(--font-display)", fontSize: "var(--fs-help)", fontWeight: "var(--weight-regular)"}}>View Borrow History</a>
                     </div>
-                    <BorrowsBox />
-                  </div>
+                    {data?.map((borrow) => (<BorrowsBox 
+                      items={borrow.items}
+                      pickupAt={borrow.pickupAt}
+                      returnDueAt={borrow.returnDueAt}
+                    />))}
+                    
+                    </div>
                 ) : (
                   <Image
                     src="/burrow.png"

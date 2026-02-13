@@ -1,6 +1,19 @@
-import Image from "next/image";
+type ItemType = {
+  dishwareId: string;
+  dishware: {
+    name: string;
+  };
+  qtyRequested: number;
+}
 
-export default function BorrowsBox() {
+interface BorrowsBoxProps {
+  items?: ItemType[];
+  pickupAt: string;
+  returnDueAt: string;
+}
+
+export default function BorrowsBox({ items, pickupAt, returnDueAt }: BorrowsBoxProps) {
+  
   return (
     <div className="w-full">
       <div className="flex flex-col gap-4 py-4 px-8 border-2 border-gray-300 rounded-md">
@@ -8,13 +21,13 @@ export default function BorrowsBox() {
         {/* Dates + Button */}
         <div className="flex justify-between items-center text-black">
           <div>
-            <p>Pick up after 12pm</p>
-            <p>October 4, 2025</p>
+            <p>Pick up after</p>
+            <p>{pickupAt}</p>
           </div>
 
           <div>
-            <p>Return before 12pm</p>
-            <p>October 11, 2025</p>
+            <p>Return before</p>
+            <p>{returnDueAt}</p>
           </div>
 
           <button
@@ -28,22 +41,13 @@ export default function BorrowsBox() {
         <hr className="border-t border-gray-300" />
 
         {/* Items */}
-        <div className="flex flex-col gap-3 text-black">
-          <div className="flex items-center gap-3">
-            <Image src="/plates.png" width={50} height={50} alt="plates" />
-            <p>Ceramic Plates x 10</p>
-          </div>
 
-          <div className="flex items-center gap-3">
-            <Image src="/dispenser.png" width={50} height={50} alt="dispenser" />
-            <p>5 Gallon Beverage Dispenser x 1</p>
+        {items?.map((item) => (
+          <div className="flex flex-col gap-3 text-black" key={item.dishwareId}>
+            <h2>{item.dishware.name}</h2>
+            <p>{item.qtyRequested} x</p>
           </div>
-
-          <div className="flex items-center gap-3">
-            <Image src="/forks.png" width={50} height={50} alt="forks" />
-            <p>Stainless Steel Forks x 10</p>
-          </div>
-        </div>
+        ))}
 
       </div>
     </div>

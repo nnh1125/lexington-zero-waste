@@ -34,8 +34,11 @@ export async function GET(req: NextRequest) {
       take: limit,
     });
 
+    console.log("Borrows retrieved:", borrows);
+
     return NextResponse.json(borrows);
   } catch (error: any) {
+    console.error("GET_BORROWS_ERROR:", error.message);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
@@ -44,7 +47,7 @@ export async function POST(req: NextRequest) {
   try {
     const { userId: clerkIdFromAuth } = await auth();
     const body = await req.json();
-    const { userId: bodyClerkId, purpose, pickupAt, returnDueAt, items } = body;
+    const { userId: bodyClerkId, notes, pickupAt, returnDueAt, items } = body;
 
     // Use Clerk ID from Auth, or fall back to body for CURL testing
     const clerkId = clerkIdFromAuth || bodyClerkId;
@@ -87,7 +90,7 @@ export async function POST(req: NextRequest) {
       return await tx.borrow.create({
         data: {
           userId: user.id,
-          purpose,
+          notes,
           pickupAt: new Date(pickupAt),
           returnDueAt: new Date(returnDueAt),
           status: "approved", // Use the exact string/enum from your schema
