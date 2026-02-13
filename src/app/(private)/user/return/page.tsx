@@ -16,24 +16,30 @@ export default function Page() {
     const hasSelectedBox = selectedBox !== null;
 
     return (
-        <main className="min-h-screen min-w-screen p-8 bg-white flex flex-col px-[5vw] py-[4vh]]">
-            <h1 className="mb-8 text-[40px] font-display text-black font-Rokkit">What are you returning?</h1>
+        <main 
+            className="min-h-screen min-w-screen p-8 bg-white flex flex-col pt-[50px] px-[100px] pb-[50px] gap-[30px]"
+            onClick={() => setSelectedBox(null)}
+        >
+            <h1 className="mb-3 mt-[60px] text-[40px] font-display text-black font-Rokkit font-medium ">What are you returning?</h1>
             {/* Boxes */}
                 {/* Box1 */}
                 <div 
-                    onClick={() => selectBox(1)}
-                    className={`overflow-x-auto font-display text-black min-h-[40vh] bg-white rounded-lg p-6 mb-8 cursor-pointer transition-colors
-                    ${isBoxSelected(1) ? 'border-[3px] border-[#037C57]' : 'border border-gray-300'}`}
-                    style={{ boxShadow: isBoxSelected(1) ? '4px 4px 0 0 #037C57' : '0 0 4px 0 #CCCECF' }}
+                    onClick={(e) => {
+                        e.stopPropagation(); // Prevent the click event from bubbling up to the parent
+                        selectBox(1)
+                    }}
+                    className={`w-full text-black bg-white rounded-[20px] p-[20px] border-[2px] cursor-pointer transition-all duration-200 select-none
+                    ${isBoxSelected(1) ? 'border-[3px] border-[var(--secondary-1)]' : 'border border-gray-300'}`}
+                    style={{ boxShadow: isBoxSelected(1) ? '4px 4px 0 0 var(--secondary-1)' : '0 0 4px 0 #CCCECF' }}
                 >  
                     <div className="grid grid-cols-2 gap-4 mb-6">  
                         <div>
-                        <p className="text-sm text-gray mb-1">Pick up after 12pm</p>
+                        <p className="text-sm text-gray font-sans mb-1">Pick up after 12pm</p>
                         <p className="text-2xl font-Rokkit">October 4, 2025</p>
                         </div>   
                         <div>
-                        <p className="text-sm text-gray mb-1">Pick up after 12pm</p>
-                        <p className="text-2xl font-Rokkit">October 4, 2025</p>
+                        <p className="text-sm text-gray font-sans mb-1">Pick up after 12pm</p>
+                        <p className="text-2xl font-Rokkit ">October 11, 2025</p>
                         </div>   
                     </div>
 
@@ -62,19 +68,22 @@ export default function Page() {
                 
                 {/* Box2 */}
                 <div 
-                    onClick={() => selectBox(2)}
-                    className={`overflow-x-auto font-display text-black min-h-[40vh] bg-white rounded-lg p-6 mb-8 cursor-pointer transition-colors
-                    ${isBoxSelected(2) ? 'border-[3px] border-[#037C57]' : 'border border-gray-300'}`}
-                    style={{ boxShadow: isBoxSelected(2) ? '4px 4px 0 0 #037C57' : '0 0 4px 0 #CCCECF' }}
+                    onClick={(e) => {
+                        e.stopPropagation(); // Prevent the click event from bubbling up to the parent
+                        selectBox(2)
+                    }}
+                    className={`overflow-x-auto text-black bg-white rounded-lg p-6 mb-8 cursor-pointer transition-colors
+                    ${isBoxSelected(2) ? 'border-[3px] border-[var(--secondary-1)]' : 'border border-gray-300'}`}
+                    style={{ boxShadow: isBoxSelected(2) ? '4px 4px 0 0 var(--secondary-1)' : '0 0 4px 0 #CCCECF' }}
                 >  
                         <div className="grid grid-cols-2 gap-4 mb-6">  
                             <div>
-                            <p className="text-sm text-gray mb-1">Pick up after 12pm</p>
+                            <p className="text-sm text-gray font-sans mb-1">Pick up after 12pm</p>
                             <p className="text-2xl font-Rokkit">October 4, 2025</p>
                             </div>   
                             <div>
-                            <p className="text-sm text-gray mb-1">Pick up after 12pm</p>
-                            <p className="text-2xl font-Rokkit">October 4, 2025</p>
+                            <p className="text-sm text-gray font-sans mb-1">Pick up after 12pm</p>
+                            <p className="text-2xl font-Rokkit">October 11, 2025</p>
                             </div>   
                         </div>
 
@@ -100,11 +109,16 @@ export default function Page() {
                             </div>
                         </div>
                 </div> 
-            <div className="flex justify-end gap-10 mt-8 text-Rokkitt text-2xl">
+            <div className="flex justify-end gap-10 mt-8 font-rokkitt font-medium text-2xl">
                 <button
-                    className={`items-center gap-2 font-display text-gray
-                    text-primary rounded-[50px] border-[3px] max-w-[450px] w-full p-[15px] border-[#4C4F51] shadow-[4px_4px_0_0_#4C4F51] cursor-pointer transition-colors
-                    ${hasSelectedBox ? 'bg-[#FAD14C]' : 'bg-[#E5E6E7]'}`}>
+                    onClick={(e) => e.stopPropagation()}
+                    className={`items-center gap-2 rounded-[50px] border-[3px] max-w-[450px] w-full p-[15px] border-[#4C4F51] cursor-pointer transition-colors
+                    ${hasSelectedBox ? 'bg-accent-1 border-primary text-primary' : 'bg-ink-200 border-ink-500 text-ink-500'}`}
+                    style={{
+                        boxShadow: hasSelectedBox 
+                            ? '4px 4px 0 0 var(--primary)' // Button when active
+                            : '4px 4px 0 0 var(--ink-500)' // Button when inactive
+                    }}>
                     Continue 
                 </button>
             </div>
