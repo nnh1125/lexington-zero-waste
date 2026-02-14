@@ -7,38 +7,26 @@ import bg from '../../../../(public)/home_bg.png';
 export default function UserHome() {
     const { user, isLoaded } = useUser();
     const [syncComplete, setSyncComplete] = useState(false);
+    let [duration, setDuration] = useState(2);
+    const [show, setShow] = useState(false);
 
-    useEffect(() => {
-        const initDatepicker = () => {
-            const HSDatepicker = (window as any).HSDatepicker;
-            
-            if (HSDatepicker) {
-                console.log('HSDatepicker class found, initializing...');
-                
-                // Find all datepicker elements and initialize
-                const datepickers = document.querySelectorAll('.hs-datepicker');
-                datepickers.forEach((el, index) => {
-                    console.log(`Initializing datepicker ${index}`, el);
-                    new HSDatepicker(el);
-                });
-            } else {
-                console.log('HSDatepicker class not found');
-                // Try autoInit as fallback
-                if ((window as any).HSStaticMethods) {
-                    (window as any).HSStaticMethods.autoInit();
-                }
+        function incrementDuration() {
+        duration = duration + 1;
+        setDuration(duration);
+            if (duration > 2) {
+                setShow(true);
             }
-        };
-        
-        // Try multiple times
-        const t1 = setTimeout(initDatepicker, 500);
-        const t2 = setTimeout(initDatepicker, 1000);
-        
-        return () => {
-            clearTimeout(t1);
-            clearTimeout(t2);
-        };
-    }, []);
+        }
+        function decrementDuration() {
+            if (duration > 2) {
+                duration = duration - 1;
+                setDuration(duration);
+            }
+            else {
+                setShow(false);
+            }
+        }
+
 
     useEffect(() => {
     const syncIfNeeded = async () => {
@@ -95,81 +83,44 @@ export default function UserHome() {
                                 <h2 className="text-h1 text-primary">Select Dates</h2>
                             </div>
                             <hr className="border-t border-gray-300 w-[100%] h-px bg-gray-300 mb-5 mx-auto" />
-                            <div className ="flex flex-row justify-between w-[100%]">
-                                <div className = "text-help w-[50%]">
-                                    Duration (weeks)
-                                    <div className = "border-2 border-gray-300 h-[49px] w-[100px] rounded-[10px]">
+                            <div className = "flex flex-col justify-between w-[100%]">
+                                <div className = "text-help w-[50%] mb-4">
+                                    <div className = "grid w-[257px] max-w-[100%]">
+                                        <p className="text-help w-[50%] mb-2">Duration (weeks)</p>
+                                        <div className="justify-center text-sub flex flex-row gap-[10px] justify-center items-center border-2 border-gray-300 h-[50px] w-[101px] rounded-[10px]">
+                                            {show ? (<button id="decrement-duration" className="flex justify-center items-center text-sub h-[24px] w-[24px]" onClick={decrementDuration}>-</button>)
+                                            : (<button id="decrement-duration" className="flex justify-center items-center text-gray-400 text-sub h-[24px] w-[24px]" onClick={decrementDuration}>-</button>)}
+                                            
+                                            {duration}
+                                            <button className="flex justify-center items-center text-sub h-[24px] w-[24px]" onClick={incrementDuration}>+</button>
+                                            
+                                        </div>
+                                        
                                     </div>
                                 </div>
-                                <div className = "grid w-[257px] max-w-[25%]">
-                                    <p className="text-help">Pick Up</p>
-                                    <p className="text-sub">after 12pm</p>
-                                    {/* <input 
-                                        className="hs-datepicker py-3 px-4 block w-full bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500"
-                                        type="text" 
-                                        placeholder="Select pickup date"
-                                        data-hs-datepicker='{"type":"default","dateMin":"2026-01-29"}'
-                                    /> */}
-                                </div>
-                                <div className = "grid w-[257px] max-w-[25%]">
-                                    <p className="text-help">Return</p>
-                                    <p className="text-sub">before 12pm</p>
-                                    {/* <input 
-                                        className="hs-datepicker py-3 px-4 block w-full bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500"
-                                        type="text" 
-                                        placeholder="Select return date"
-                                        data-hs-datepicker='{"type":"default","dateMin":"2026-01-29"}'
-                                    /> */}
-                                </div>
-                            </div>
-                            <div className="w-[1000px] h-[500px]">
-                                <style>
-                                    .hs-datepicker:hover {
-                                        color: green;
-                                        
-                                    }
-                                </style>
-                                {/* Datepicker */}
-                                <input className="hs-datepicker py-3 px-4 block w-full bg-white border-gray-200 rounded-lg sm:text-sm text-gray-800 placeholder:text-gray-500 focus:border-blue-700 focus:ring-blue-700 disabled:opacity-50 disabled:pointer-events-none"
-                                type="text" placeholder="Select day"
-                                data-hs-datepicker='{
-                                "applyUtilityClasses": true,
-                                "type": "multiple",
-                                "displayDatesOutside": false,
-                                "selectionDatesMode": "multiple-ranged",
-                                "displayMonthsCount": 2,
-                                "dateMax": "2050-12-31",
-                                "styles": {
-                                        "customSelect": {
-                                            "shared": {
-                                                "toggleClasses": "hs-select-disabled:pointer-events-none hs-select-disabled:opacity-50 relative py-1 px-2 flex text-nowrap w-full cursor-pointer bg-layer text-start text-sm focus:outline-hidden focus:opacity-80 before:absolute before:inset-0 before:z-1"
-                                            },
-                                            "months": {
-                                                "toggleClasses": "text-sub text-black font-sans"
-                                            },
-                                            "years": {
-                                                "toggleClasses": "text-sub text-black font-sans"
-                                            },
-                                            "days": {
-                                                "toggleClasses": "text-sub text-black font-sans"
-                                            }
-                                        }
-                                    },
-                                "layouts": {
-                                    "multiple": "<div class=\"relative flex flex-col\"><div class=\"absolute top-2 start-2\"><#CustomArrowPrev /></div><div class=\"absolute top-2 end-2\"><#CustomArrowNext /></div><div class=\"sm:flex\" data-vc=\"grid\"><#Multiple><div class=\"p-3 space-y-0.5 --single-month\" data-vc=\"column\"><div class=\"pb-3\" data-vc=\"header\"><div class=\"flex justify-center items-center gap-x-1\" data-vc-header=\"content\"><#CustomMonth /><span class=\"text-foreground\">/</span><#CustomYear /></div></div><div data-vc=\"wrapper\"><div data-vc=\"content\"><#Week /><#Dates /></div></div></div><#/Multiple></div></div>"
-                                },
 
-                                "mode": "custom-select",
-                                "inputModeOptions": {
-                                    "itemsSeparator": "/"
-                                    },
-                                "templates": {
-                                    "arrowPrev": "<button style=\"z-index: 99999; position: relative; left: 50px;\" data-vc-arrow=\"prev\" /><svg className=\"shrink-0 size-4\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\"><path d=\"m15 18-6-6 6-6\"></path></svg></button>",
-                                    "arrowNext": "<button style=\"position: relative; left: 550px; visibility: visible; z-index: 99999\" data-vc-arrow=\"next\"><svg className=\"shrink-0 size-4\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\"><path d=\"m9 18 6-6-6-6\"></path></svg></button>"
-                                    }
-                                }'/>
-                                {/* End Datepicker */}
+                                <div className ="flex flex-row justify-between w-[100%]">
+                                    
+                                    <div className = "grid w-[50%]">
+                                        <p className="text-help mb-2">Pick Up</p>
+                                        <div className ="flex flex-row justify-between w-[100%]">
+                                            {/* TODO: add data verification so you cannot submit dates in the past */}
+                                            <input type="date" className = "text-sub border-2 border-gray-300 h-[49px] w-[50%] rounded-[10px]"></input>
+                                            <p className="text-sub w-[45%]">after 12pm</p>
+                                        </div>    
+                                    </div>
+                                    
+                                    <div className = "grid w-[50%]">
+                                        <p className="text-help mb-2">Return</p>
+                                        <div className ="flex flex-row justify-between w-[100%]">
+                                            {/* TODO: add date to return date using JS*/}
+                                            <div id="returnDate" className = "text-sub border-2 border-gray-300 h-[49px] w-[50%] rounded-[10px]"></div>
+                                            <p className="text-sub w-[45%]">before 12pm</p>
+                                        </div>    
+                                    </div>
+                                </div>
                             </div>
+                            
                             <button
                             className="flex-1 py-4 px-4 rounded-full border-2 border-primary text-btn text-primary bg-accent"
                             style={{
