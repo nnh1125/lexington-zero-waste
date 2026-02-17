@@ -60,7 +60,7 @@ export default function InventoryItems({ dish }: DishProps) {
             <p className="font-bold">{dish.category}</p> {/* Hard-coded */}
           </div>
           <div>
-            <p>Availability</p>
+            <p>Quantity Available</p>
             <p className="font-bold">{dish.qtyAvailableForDates}</p>
           </div>
           <div>
