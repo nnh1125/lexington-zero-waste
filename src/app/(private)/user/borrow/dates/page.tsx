@@ -9,6 +9,15 @@ export default function UserHome() {
     const [syncComplete, setSyncComplete] = useState(false);
     let [duration, setDuration] = useState(2);
     const [show, setShow] = useState(false);
+    const [isClicked, setIsClicked] = useState(false);
+
+    const handleClick = () => {
+        setIsClicked(true);
+        // Change back to original color after 1 second
+        setTimeout(() => {
+        setIsClicked(false);
+        }, 500);
+    };
 
         function incrementDuration() {
         duration = duration + 1;
@@ -26,7 +35,20 @@ export default function UserHome() {
                 setShow(false);
             }
         }
+    
+    const [pickupDate, setPickupDate] = useState('');
 
+    function getTodayString() {
+        return new Date().toISOString().split('T')[0];
+    }
+    
+    function getReturnDate() {
+        if (!pickupDate) return '';
+        const pickup = new Date(pickupDate);
+        pickup.setDate(pickup.getDate() + duration * 7);
+        const [year, month, day] = pickup.toISOString().split('T')[0].split('-');
+        return `${month}/${day}/${year}`
+    }
 
     useEffect(() => {
     const syncIfNeeded = async () => {
@@ -67,6 +89,7 @@ export default function UserHome() {
     };
 
     syncIfNeeded();
+
 }, [user, isLoaded, syncComplete]);
 
     return (
@@ -74,7 +97,7 @@ export default function UserHome() {
             <div className="w-screen h-screen flex flex-col justify-center bg-white"> 
                 
                 <div
-                    className="flex flex-col justify-around min-h-screen bg-neutral-light text-primary bg-cover items-center"
+                    className="flex flex-col justify-around gap-[20px] min-h-screen bg-neutral-light text-primary bg-cover items-center"
                     style={{ backgroundImage: `url(${bg.src})` }}>
                     <div className="bg-white rounded-2xl shadow-xl p-10 flex flex-col items-center w-[1228px]"
                         style={{ boxShadow: "0px 0px 4px 0px rgba(0,0,0,0.25)" }}>
@@ -104,8 +127,7 @@ export default function UserHome() {
                                     <div className = "grid w-[50%]">
                                         <p className="text-help mb-2">Pick Up</p>
                                         <div className ="flex flex-row justify-between w-[100%]">
-                                            {/* TODO: add data verification so you cannot submit dates in the past */}
-                                            <input type="date" className = "text-sub border-2 border-gray-300 h-[49px] w-[50%] rounded-[10px]"></input>
+                                            <input type="date" min={getTodayString()} onChange={(e) => setPickupDate(e.target.value)} className = "text-sub border-2 border-gray-300 h-[49px] w-[50%] rounded-[10px]"></input>
                                             <p className="text-sub w-[45%]">after 12pm</p>
                                         </div>    
                                     </div>
@@ -113,22 +135,34 @@ export default function UserHome() {
                                     <div className = "grid w-[50%]">
                                         <p className="text-help mb-2">Return</p>
                                         <div className ="flex flex-row justify-between w-[100%]">
-                                            {/* TODO: add date to return date using JS*/}
-                                            <div id="returnDate" className = "text-sub border-2 border-gray-300 h-[49px] w-[50%] rounded-[10px]"></div>
-                                            <p className="text-sub w-[45%]">before 12pm</p>
+                                            <div id="returnDate" className = "text-sub h-[49px] w-[50%] rounded-[10px]">{getReturnDate()}</div>
+                                            <p className="text-sub w-[100%]">before 12pm</p>
                                         </div>    
                                     </div>
                                 </div>
                             </div>
                             
-                            <button
-                            className="flex-1 py-4 px-4 rounded-full border-2 border-primary text-btn text-primary bg-accent"
-                            style={{
-                                boxShadow: "5px 5px 0 var(--neutral-dark)" 
-                            }}
-                            >
-                            Continue
-                            </button>
+                            <div className="flex flex-col w-[100%] items-end">
+                                {/* TODO: Colour for disabled button from Figma needs to be added to globals.css, we are currently using a stand-in grey colour.*/}
+                                {(pickupDate != '') ? (<button
+                                onClick={handleClick}
+                                className={isClicked ? "flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-surface bg-secondary" : "flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-accent"}
+                                style={{
+                                    boxShadow: "5px 5px 0 var(--neutral-dark)" 
+                                }}
+                                >
+                                Continue
+                                </button>) : (<button
+                                onClick={handleClick}
+                                className="flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-ink-200"
+                                style={{
+                                    boxShadow: "5px 5px 0 var(--neutral-dark)" 
+                                }}
+                                >
+                                Continue
+                                </button>)}
+                                
+                            </div>
                         </div>
                     </div>
                 </div>
