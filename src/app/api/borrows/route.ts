@@ -12,6 +12,11 @@ export async function GET(req: NextRequest) {
 
     // Get limit from query params (default to 10 if not provided)
     const { searchParams } = new URL(req.url);
+
+      if (!clerkId) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+
     const limitParam = searchParams.get("limit");
     const limit = limitParam ? parseInt(limitParam, 10) : 10;
 
@@ -33,6 +38,7 @@ export async function GET(req: NextRequest) {
       orderBy: { createdAt: "desc" }, // Most recent first
       take: limit,
     });
+
 
     return NextResponse.json(borrows);
   } catch (error: any) {
@@ -87,7 +93,6 @@ export async function POST(req: NextRequest) {
       return await tx.borrow.create({
         data: {
           userId: user.id,
-          purpose,
           pickupAt: new Date(pickupAt),
           returnDueAt: new Date(returnDueAt),
           status: "approved", // Use the exact string/enum from your schema
