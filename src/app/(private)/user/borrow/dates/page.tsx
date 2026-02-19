@@ -1,0 +1,173 @@
+'use client'
+
+import { useUser } from "@clerk/nextjs";
+import { useEffect, useState } from "react";
+import bg from '../../../../(public)/home_bg.png';
+
+export default function UserHome() {
+    const { user, isLoaded } = useUser();
+    const [syncComplete, setSyncComplete] = useState(false);
+    let [duration, setDuration] = useState(2);
+    const [show, setShow] = useState(false);
+    const [isClicked, setIsClicked] = useState(false);
+
+    const handleClick = () => {
+        setIsClicked(true);
+        // Change back to original color after 1 second
+        setTimeout(() => {
+        setIsClicked(false);
+        }, 500);
+    };
+
+        function incrementDuration() {
+        duration = duration + 1;
+        setDuration(duration);
+            if (duration > 2) {
+                setShow(true);
+            }
+        }
+        function decrementDuration() {
+            if (duration > 2) {
+                duration = duration - 1;
+                setDuration(duration);
+            }
+            else {
+                setShow(false);
+            }
+        }
+    
+    const [pickupDate, setPickupDate] = useState('');
+
+    function getTodayString() {
+        return new Date().toISOString().split('T')[0];
+    }
+    
+    function getReturnDate() {
+        if (!pickupDate) return '';
+        const pickup = new Date(pickupDate);
+        pickup.setDate(pickup.getDate() + duration * 7);
+        const [year, month, day] = pickup.toISOString().split('T')[0].split('-');
+        return `${month}/${day}/${year}`
+    }
+
+    useEffect(() => {
+    const syncIfNeeded = async () => {
+        if (!isLoaded || !user || syncComplete) return;
+
+        try {
+            // Get custom fields from sessionStorage
+            const signupDataStr = sessionStorage.getItem('signupData');
+            const signupData = signupDataStr ? JSON.parse(signupDataStr) : {};
+            
+            console.log('Syncing user data:', signupData);
+            
+            await fetch('http://localhost:3000/api/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    clerkId: user.id,
+                    email: user.primaryEmailAddress?.emailAddress,
+                    name: user.firstName,
+                    phone: signupData.phone || '',
+                    city: signupData.city || '',
+                    state: signupData.state || '',
+                    zipCode: signupData.zipCode || '',
+                    orgs: signupData.organizations || '',
+                    role: 'borrower'
+                })
+            });
+
+            // Clear sessionStorage after successful sync
+            sessionStorage.removeItem('signupData');
+            setSyncComplete(true);
+        } catch (err) {
+            console.error("Sync error:", err);
+            // Still clear and mark complete to avoid retry loops
+            sessionStorage.removeItem('signupData');
+            setSyncComplete(true);
+        }
+    };
+
+    syncIfNeeded();
+
+}, [user, isLoaded, syncComplete]);
+
+    return (
+        <>
+            <div className="w-screen h-screen flex flex-col justify-center bg-white"> 
+                
+                <div
+                    className="flex flex-col justify-around gap-[20px] min-h-screen bg-neutral-light text-primary bg-cover items-center"
+                    style={{ backgroundImage: `url(${bg.src})` }}>
+                    <div className="bg-white rounded-2xl shadow-xl p-10 flex flex-col items-center w-[1228px]"
+                        style={{ boxShadow: "0px 0px 4px 0px rgba(0,0,0,0.25)" }}>
+                        <div className="flex flex-col justify-around px-[10%] items-center gap-4 w-[100%] m-0 p-0">
+                            <div className="w-[100%]">
+                                <h2 className="text-h1 text-primary">Select Dates</h2>
+                            </div>
+                            <hr className="border-t border-gray-300 w-[100%] h-px bg-gray-300 mb-5 mx-auto" />
+                            <div className = "flex flex-col justify-between w-[100%]">
+                                <div className = "text-help w-[50%] mb-4">
+                                    <div className = "grid w-[257px] max-w-[100%]">
+                                        <p className="text-help w-[50%] mb-2">Duration (weeks)</p>
+                                        <div className="justify-center text-sub flex flex-row gap-[10px] justify-center items-center border-2 border-gray-300 h-[50px] w-[101px] rounded-[10px]">
+                                            {show ? (<button id="decrement-duration" className="flex justify-center items-center text-sub h-[24px] w-[24px]" onClick={decrementDuration}>-</button>)
+                                            : (<button id="decrement-duration" className="flex justify-center items-center text-gray-400 text-sub h-[24px] w-[24px]" onClick={decrementDuration}>-</button>)}
+                                            
+                                            {duration}
+                                            <button className="flex justify-center items-center text-sub h-[24px] w-[24px]" onClick={incrementDuration}>+</button>
+                                            
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+
+                                <div className ="flex flex-row justify-between w-[100%]">
+                                    
+                                    <div className = "grid w-[50%]">
+                                        <p className="text-help mb-2">Pick Up</p>
+                                        <div className ="flex flex-row justify-between w-[100%]">
+                                            <input type="date" min={getTodayString()} onChange={(e) => setPickupDate(e.target.value)} className = "text-sub border-2 border-gray-300 h-[49px] w-[50%] rounded-[10px]"></input>
+                                            <p className="text-sub w-[45%]">after 12pm</p>
+                                        </div>    
+                                    </div>
+                                    
+                                    <div className = "grid w-[50%]">
+                                        <p className="text-help mb-2">Return</p>
+                                        <div className ="flex flex-row justify-between w-[100%]">
+                                            <div id="returnDate" className = "text-sub h-[49px] w-[50%] rounded-[10px]">{getReturnDate()}</div>
+                                            <p className="text-sub w-[100%]">before 12pm</p>
+                                        </div>    
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="flex flex-col w-[100%] items-end">
+                                {/* TODO: Colour for disabled button from Figma needs to be added to globals.css, we are currently using a stand-in grey colour.*/}
+                                {(pickupDate != '') ? (<button
+                                onClick={handleClick}
+                                className={isClicked ? "flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-surface bg-secondary" : "flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-accent"}
+                                style={{
+                                    boxShadow: "5px 5px 0 var(--neutral-dark)" 
+                                }}
+                                >
+                                Continue
+                                </button>) : (<button
+                                onClick={handleClick}
+                                className="flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-ink-200"
+                                style={{
+                                    boxShadow: "5px 5px 0 var(--neutral-dark)" 
+                                }}
+                                >
+                                Continue
+                                </button>)}
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+}
+
