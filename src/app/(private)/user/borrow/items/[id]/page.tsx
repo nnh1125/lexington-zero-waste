@@ -74,7 +74,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
 
                 <div className="flex items-center gap-4 mx-10">
                     <div className="text-white font-bold text-[18px]">0 Items</div>
-                    <button className="bg-white text-black px-4 py-2 font-display rounded border border-black">
+                    <button className="bg-gray-200 text-black px-4 py-2 font-display rounded border border-black">
                     Confirm Borrow
                     </button>
                 </div>
@@ -103,7 +103,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                         <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                     {/* Level 3 */}
-                    <button className="font-lexend text-[15px]">Items Name</button>
+                    <button className="font-lexend text-[15px]">{item.name}</button>
                 </div>
 
                 <div className="flex flex-col justify-between max-w-[90vw] opacity-100 mt-[1vh] mb-[3vh]">
@@ -183,14 +183,14 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                         </svg>
                                     </div>
                                     <button 
-                                        className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
+                                        className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
                                     >
                                         Add to Borrow
                                     </button>
                                 </div>
                             </div>
                             {/* lower section */}
-                            <div className="flex flex-col w-[35vw] gap-0 font-display">
+                            {/* <div className="flex flex-col w-[35vw] gap-0 font-display">
                                 <div className="flex flex-row justify-between items-center ">
                                     <h1 className="font-sans text-sub w-[10vw]">Plates</h1>
                                     <p className="font-sans text-[1rem] underline">View All</p>
@@ -214,8 +214,8 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                         <path d="M9 19L16 12L9 5" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                                     </svg>
-                                </div>
-                            </div>
+                                </div> */}
+                            {/* </div> */}
                         </div>
                     </div>
                 </div>
