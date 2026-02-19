@@ -71,7 +71,7 @@ html { scroll-behavior: smooth; }
   --color-primary: var(--primary);
   --color-secondary: var(--secondary-1);
   --color-secondary-light: var(--secondary-2);
-  --color-accent: var(--accent-1);
+  --color-accent-1: var(--accent-1);
   --color-accent-2: var(--accent-2);
   --color-danger: var(--alarm);
   --color-surface: var(--neutral-light);
