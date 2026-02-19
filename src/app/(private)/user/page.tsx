@@ -1,11 +1,13 @@
 'use client'
 
-import { useUser } from "@clerk/nextjs";
+import BorrowsBox from "@/components/BorrowsBox";import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
-export default function UserHome() {
+import ReturnsBox from "@/components/ReturnsBox";export default function UserHome() {
     const { user, isLoaded } = useUser();
     const [syncComplete, setSyncComplete] = useState(false);
+    const [hasBorrows, sethasBorrows] = useState(true);
 
     useEffect(() => {
     const syncIfNeeded = async () => {
@@ -50,17 +52,17 @@ export default function UserHome() {
 
     // Your normal dashboard UI
     return (
-        <div className="w-screen h-screen flex flex-col justify-center bg-white">
+        <div className="w-screen min-h-screen flex flex-col bg-white pb-40">
             <div className="px-[10%]">
                 {/* Welcome Message */}
-                <div className="mb-8">
+                <div className="my-8 flex justify-center">
                     <h1 className="text-title text-primary">Welcome, {user?.firstName || "User"}</h1>
                 </div>
 
                 {/* Tab Navigation */}
                 <div className="flex gap-4 mb-8">
                     <button
-                    className="flex-1 py-4 px-4 rounded-full border-2 border-primary text-btn text-primary bg-accent"
+                    className="flex-1 py-4 px-4 pt-6 rounded-full border-2 border-primary text-btn text-primary bg-accent"
                     style={{
                         boxShadow: "5px 5px 0 var(--neutral-dark)" 
                     }}
@@ -69,7 +71,7 @@ export default function UserHome() {
                     </button>
 
                     <button 
-                    className="flex-1 py-4 px-4 rounded-full border-2 border-primary text-btn text-primary bg-accent-2"
+                    className="flex-1 py-4 px-4 pt-6 rounded-full border-2 border-primary text-btn text-primary bg-accent-2"
                     style={{
                         boxShadow: "5px 5px 0 var(--neutral-dark)" 
                     }}
@@ -81,43 +83,26 @@ export default function UserHome() {
                 <hr className="border-t border-gray-300 mb-12" />
 
                 {/* Borrowed Items Section */}
-                <div >
-                    <div className="flex justify-between items-center mb-4">
-                        <h2 className="text-h1 text-black">Borrowed Items</h2>
+                {hasBorrows ? (
+                  <div className="flex flex-col gap-12">
+                    <div className="flex justify-between items-center">
+                        <h2 className="text-h1 text-black">Return Today</h2>
+                    </div>
+                    <ReturnsBox />
+                    <div className="flex justify-between items-center">
+                        <h2 className="text-h1 text-black">Recently Borrowed</h2>
                         <a href="#" className="text-primary" style={{ fontFamily: "var(--font-display)", fontSize: "var(--fs-help)", fontWeight: "var(--weight-regular)"}}>View Borrow History</a>
                     </div>
-
-                    {/* Item List */}
-                    <div className="space-y-4">
-                        <div className="flex justify-between items-center py-2 px-8 border-2 border-gray-300 rounded-full">
-                            <div>
-                            <p className="text-primary"style={{fontFamily: "var(--font-display)", fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)"}}>
-                                    IKEA Ceramic Plates x 10
-                                </p>
-                                <p className="text-primary"style={{fontFamily: "var(--font-display)", fontSize: "18px",fontWeight: "var(--weight-regular)"}}>
-                                    Due January 1, 2025
-                                </p>
-                            </div>
-                            <button className="py-2 px-8 rounded-full text-btn" style={{backgroundColor: "var(--secondary-1)",boxShadow: "5px 5px 0 var(--neutral-dark)" , fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)", color: "var(--neutral-light)" }}>
-                                Return Now
-                            </button>
-                        </div>
-
-                        <div className="flex justify-between items-center py-2 px-8 border-2 border-gray-300 rounded-full">
-                            <div>
-                            <p className="text-primary"style={{fontFamily: "var(--font-display)", fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)"}}>
-                                    IKEA Ceramic Plates x 10
-                                </p>
-                                <p className="text-primary"style={{fontFamily: "var(--font-display)", fontSize: "18px",fontWeight: "var(--weight-regular)"}}>
-                                    Due January 1, 2025
-                                </p>
-                            </div>
-                            <button className="py-2 px-8 rounded-full text-btn" style={{backgroundColor: "var(--secondary-1)", boxShadow: "5px 5px 0 var(--neutral-dark)" , fontSize: "var(--fs-p)",fontWeight: "var(--weight-regular)", color: "var(--neutral-light)" }}>
-                                Return Now
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                    <BorrowsBox />
+                  </div>
+                ) : (
+                  <Image
+                    src="/burrow.png"
+                    width={1528}
+                    height={557}
+                    alt="No Recent Borrows"
+                  />
+                )}
             </div>
         </div>
     );
