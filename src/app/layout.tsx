@@ -5,6 +5,7 @@ import {
 import { Geist, Geist_Mono } from 'next/font/google'
 import './styles/globals.css'
 import Footer from '@/components/Footer'
+import PrelineScriptWrapper from '@/components/PrelineScriptWrapper';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',

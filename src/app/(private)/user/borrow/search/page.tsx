@@ -4,9 +4,6 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import InventoryItems from "./InventoryItems";
 
-
-
-
 export default function Page() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -24,6 +21,8 @@ export default function Page() {
 const fetchCategories = async () => {
     try {
       const res = await fetch('/api/dishware');
+      console.log(searchParams.get("start"));
+      console.log(searchParams.get("end"));
       
       // Check if response is ok
       if (!res.ok) {
@@ -88,10 +87,13 @@ const fetchCategories = async () => {
     if (amountAvailable) params.append("amountAvailable", amountAvailable);
     if (materials.length > 0) params.append("material", materials[0]);
 
-    const url = "/api/dishware" + (params.toString() ? `?${params}` : "");
+
+    console.log("/api/dishware/availability?startDate=" + searchParams.get("start") + "&endDate=" + searchParams.get("end"));
+    const url = "/api/dishware/availability?startDate=" + searchParams.get("start") + "&endDate=" + searchParams.get("end");
 
     const res = await fetch(url);
     const data = await res.json() as Array<Record<string, unknown>>;
+    console.log(data);
     setDishware(data);
     setTotalPages(Math.ceil(data.length / unitsPerPage));
     console.log("total pages:", Math.ceil(data.length / unitsPerPage));
@@ -118,11 +120,14 @@ const fetchCategories = async () => {
     }, []); 
   const startIndex = (currentPage - 1) * unitsPerPage;
   
-    const currentUnits = dishware
-        .slice(startIndex, startIndex + unitsPerPage)
-        .map((dish: Record<string, unknown>) => (
-          <InventoryItems key={dish.id as string} dish={dish as Record<string, unknown> & { id: string; name: string; category: string; qtyTotal: number; qtyBorrowed: number }} />
-        ));
+    const currentUnits = (Array.isArray(dishware) ? dishware : [])
+    .slice(startIndex, startIndex + unitsPerPage)
+    .map((dish: any) => (
+      <InventoryItems 
+        key={dish.id} 
+        dish={dish} 
+      />
+    ));
   
   return (
     <main className="min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]]"

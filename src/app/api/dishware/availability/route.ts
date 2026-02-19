@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 
 export async function GET(req: NextRequest) {
   try {
+    console.log("HELLO");
     const { searchParams } = new URL(req.url);
     const startStr = searchParams.get("startDate");
     const endStr = searchParams.get("endDate");
@@ -51,7 +52,8 @@ export async function GET(req: NextRequest) {
         });
 
         const bookedQty = overlappingBookings._sum.qtyRequested || 0;
-
+        
+        console.log(bookedQty);
         return {
           id: item.id,
           name: item.name,
