@@ -12,6 +12,14 @@ interface BorrowsBoxProps {
   returnDueAt: string;
 }
 
+function formatDate(timestamp: string | Date): string {
+  return new Date(timestamp).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
 export default function BorrowsBox({ items, pickupAt, returnDueAt }: BorrowsBoxProps) {
   
   return (
@@ -21,13 +29,13 @@ export default function BorrowsBox({ items, pickupAt, returnDueAt }: BorrowsBoxP
         {/* Dates + Button */}
         <div className="flex justify-between items-center text-black">
           <div>
-            <p>Pick up after</p>
-            <p>{pickupAt}</p>
+            <p>Pick up after 12pm</p>
+            <p>{formatDate(pickupAt)}</p>
           </div>
 
           <div>
-            <p>Return before</p>
-            <p>{returnDueAt}</p>
+            <p>Return before 12pm</p>
+            <p>{formatDate(returnDueAt)}</p>
           </div>
 
           <button

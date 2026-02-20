@@ -15,10 +15,20 @@ type ItemType = {
 }
 
 type Borrow = {
+  id: string;
   items: ItemType[];
   pickupAt: string;
   returnDueAt: string;
 }
+
+function formatDate(timestamp: string | Date): string {
+  return new Date(timestamp).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
 
 export default function UserHome() {
     const { user, isLoaded } = useUser();
@@ -35,8 +45,6 @@ export default function UserHome() {
 
         fetchData();
     }, []);
-
-    console.log(data)
 
     useEffect(() => {
     const syncIfNeeded = async () => {
@@ -117,18 +125,26 @@ export default function UserHome() {
                     <div className="flex justify-between items-center">
                         <h2 className="text-h1 text-black">Return Today</h2>
                     </div>
-                    <ReturnsBox />
+                
+                    {data?.map((borrow) => (new Date(borrow.returnDueAt) <= new Date() ? (<ReturnsBox 
+                      key={borrow.id}
+                      items={borrow.items}
+                      pickupAt={borrow.pickupAt}
+                      returnDueAt={borrow.returnDueAt}
+                    />) : null))}
                     <div className="flex justify-between items-center">
                         <h2 className="text-h1 text-black">Recently Borrowed</h2>
                         <a href="#" className="text-primary" style={{ fontFamily: "var(--font-display)", fontSize: "var(--fs-help)", fontWeight: "var(--weight-regular)"}}>View Borrow History</a>
                     </div>
-                    {data?.map((borrow) => (<BorrowsBox 
-                      items={borrow.items}
-                      pickupAt={borrow.pickupAt}
-                      returnDueAt={borrow.returnDueAt}
-                    />))}
+                    {data?.[0] && (
+                      <BorrowsBox 
+                        items={data[0].items}
+                        pickupAt={data[0].pickupAt}
+                        returnDueAt={data[0].returnDueAt}
+                      />
+                    )}
                     
-                    </div>
+                  </div>
                 ) : (
                   <Image
                     src="/burrow.png"
