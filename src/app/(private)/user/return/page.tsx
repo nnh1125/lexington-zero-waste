@@ -31,7 +31,7 @@ export default function Page() {
 
     const handleContinue = () => {
         if (!hasSelectedBox) return; 
-        router.push('/return/confirm');
+        router.push('/user/return/confirm');
     };
  
     return (
@@ -62,7 +62,7 @@ export default function Page() {
                                 <div>
                                     <p className="text-sm text-gray font-sans mb-1">Pick up after 12pm</p>
                                     <p className="text-2xl font-Rokkit">
-                                        {new Date(borrow.pickupDate).toLocaleDateString('en-US', { 
+                                        {new Date(borrow.pickupAt).toLocaleDateString('en-US', { 
                                             month: 'long', 
                                             day: 'numeric', 
                                             year: 'numeric' 
@@ -71,8 +71,8 @@ export default function Page() {
                                 </div>   
                                 <div>
                                     <p className="text-sm text-gray font-sans mb-1">Return before 12pm</p>
-                                    <p className="text-2xl font-Rokkit">
-                                        {new Date(borrow.returnDate).toLocaleDateString('en-US', { 
+                                    <p className="text-2xl font-sans">
+                                        {new Date(borrow.returnDueAt).toLocaleDateString('en-US', { 
                                             month: 'long', 
                                             day: 'numeric', 
                                             year: 'numeric' 
@@ -93,7 +93,7 @@ export default function Page() {
                                         />
                                         <div>
                                             <h3 className="font-sans underline text-[23px] pb-2 w-fit">
-                                                {item.dishware?.name || 'Item'} x{item.qtyRequested}
+                                                {item.dishware?.name || 'Item'} x {item.qtyRequested}
                                             </h3>
                                         </div>
                                     </div>
