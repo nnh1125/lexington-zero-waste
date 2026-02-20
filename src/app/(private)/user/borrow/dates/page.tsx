@@ -7,7 +7,7 @@ import bg from '../../../../(public)/home_bg.png';
 export default function UserHome() {
     const { user, isLoaded } = useUser();
     const [syncComplete, setSyncComplete] = useState(false);
-    let [duration, setDuration] = useState(2);
+    let [duration, setDuration] = useState(1);
     const [show, setShow] = useState(false);
     const [isClicked, setIsClicked] = useState(false);
 
@@ -22,16 +22,16 @@ export default function UserHome() {
         function incrementDuration() {
         duration = duration + 1;
         setDuration(duration);
-            if (duration > 2) {
+            if (duration > 1) {
                 setShow(true);
             }
         }
         function decrementDuration() {
-            if (duration > 2) {
+            if (duration > 1) {
                 duration = duration - 1;
                 setDuration(duration);
             }
-            else {
+            if (duration <= 1) {
                 setShow(false);
             }
         }
@@ -126,17 +126,17 @@ export default function UserHome() {
                                     
                                     <div className = "grid w-[50%]">
                                         <p className="text-help mb-2">Pick Up</p>
-                                        <div className ="flex flex-row justify-between w-[100%]">
-                                            <input type="date" min={getTodayString()} onChange={(e) => setPickupDate(e.target.value)} className = "text-sub border-2 border-gray-300 h-[49px] w-[50%] rounded-[10px]"></input>
-                                            <p className="text-sub w-[45%]">after 12pm</p>
+                                        <div className ="flex flex-row justify-between w-[100%] items-end">
+                                            <input type="date" min={getTodayString()} onChange={(e) => setPickupDate(e.target.value)} className = "text-sub border-2 border-gray-300 h-[100%] w-[50%] rounded-[10px]"></input>
+                                            <p className="text-sub w-[45%] pb-2.5">after 12pm</p>
                                         </div>    
                                     </div>
                                     
                                     <div className = "grid w-[50%]">
                                         <p className="text-help mb-2">Return</p>
-                                        <div className ="flex flex-row justify-between w-[100%]">
-                                            <div id="returnDate" className = "text-sub h-[49px] w-[50%] rounded-[10px]">{getReturnDate()}</div>
-                                            <p className="text-sub w-[100%]">before 12pm</p>
+                                        <div className ="flex flex-row justify-between w-[100%] items-end">
+                                            <div id="returnDate" className = "text-sub h-[100%] w-[50%] rounded-[10px]">{getReturnDate()}</div>
+                                            <p className="text-sub w-[100%] pb-2.5">before 12pm</p>
                                         </div>    
                                     </div>
                                 </div>
@@ -146,7 +146,7 @@ export default function UserHome() {
                                 {/* TODO: Colour for disabled button from Figma needs to be added to globals.css, we are currently using a stand-in grey colour.*/}
                                 {(pickupDate != '') ? (<button
                                 onClick={handleClick}
-                                className={isClicked ? "flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-surface bg-secondary" : "flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-accent"}
+                                className={isClicked ? "flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-surface bg-[var(--secondary-1)]" : "flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-accent"}
                                 style={{
                                     boxShadow: "5px 5px 0 var(--neutral-dark)" 
                                 }}
