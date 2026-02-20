@@ -34,6 +34,12 @@ export default function RootLayout({
       }}>
       <html lang="en">
         <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+          <div className="flex flex-col min-h-screen">
+            <main className="flex-grow">
+              {children}
+            </main>
+            <Footer />
+          </div>
           {/* <header className="flex justify-end items-center p-4 gap-4 h-16">
             <SignedOut>
               <SignInButton />
@@ -50,13 +56,7 @@ export default function RootLayout({
 
           {/* This is how you use the Header componenet */}
           {/* You pass in props and for the content you pass in whatever client componenet is needed */}
-          {children}
-          <Footer/>
-          <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
-          <script src="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@2.9.6/build/vanilla-calendar.min.js"></script>
-          <script src="https://cdn.jsdelivr.net/npm/@preline/datepicker@latest"></script>
-          <script src="https://cdn.jsdelivr.net/npm/preline@2.6.0/dist/preline.min.js"></script>
-          <PrelineScriptWrapper/>
+          
         </body>
       </html>
     </ClerkProvider>

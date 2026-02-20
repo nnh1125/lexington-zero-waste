@@ -1,0 +1,72 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+
+export async function POST(
+  req: NextRequest,
+  { params }: { params: Promise<{ borrowId: string }> } 
+) {
+  try {
+    const { borrowId } = await params;
+
+    // 1. Fetch the borrow with its items
+    const currentBorrow = await prisma.borrow.findUnique({
+      where: { id: borrowId },
+      include: { items: true } // Need items to know which dishware to restore
+    });
+
+    if (!currentBorrow) {
+      return NextResponse.json({ error: "Borrow record not found" }, { status: 404 });
+    }
+
+    // 2. Logic Check: Cannot cancel if status is already 'completed'
+    // Note: If you want to allow cancelling an 'active' borrow, remove it from this list
+    const illegalStatuses = ["completed", "cancelled"];
+    
+    if (illegalStatuses.includes(currentBorrow.status)) {
+      return NextResponse.json(
+        { 
+          error: `Cannot cancel a borrow that is already ${currentBorrow.status.toUpperCase()}.`,
+          currentStatus: currentBorrow.status 
+        }, 
+        { status: 400 }
+      );
+    }
+
+    // 3. Transaction: Update Status AND Restore Inventory
+    const result = await prisma.$transaction(async (tx) => {
+      // A. Decrement qtyBorrowed for each item in the borrow
+      // We only do this if the items were actually "borrowed" (e.g., status was approved or active)
+      if (currentBorrow.status === "approved" || currentBorrow.status === "active") {
+        for (const item of currentBorrow.items) {
+          await tx.dishware.update({
+            where: { id: item.dishwareId },
+            data: {
+              qtyBorrowed: {
+                decrement: item.qtyRequested
+              }
+            }
+          });
+        }
+      }
+
+      // B. Update the borrow status to cancelled
+      return await tx.borrow.update({
+        where: { id: borrowId },
+        data: { status: "cancelled" },
+      });
+    });
+
+    return NextResponse.json({ 
+      success: true, 
+      message: "Borrow cancelled and inventory restored.",
+      borrow: result 
+    });
+
+  } catch (error: any) {
+    console.error("CANCEL_ERROR:", error.message);
+    return NextResponse.json(
+      { error: "Internal Server Error", details: error.message },
+      { status: 500 }
+    );
+  }
+}
