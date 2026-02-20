@@ -2,7 +2,7 @@ import { type Metadata } from 'next'
 import {
   ClerkProvider,
 } from '@clerk/nextjs'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist, Geist_Mono, Lexend } from 'next/font/google'
 import './styles/globals.css'
 import Footer from '@/components/Footer'
 import PrelineScriptWrapper from '@/components/PrelineScriptWrapper';
@@ -11,6 +11,12 @@ const geistSans = Geist({
   variable: '--font-geist-sans',
   subsets: ['latin'],
 })
+
+const lexend = Lexend({
+  subsets: ["latin"],
+  variable: "--font-lexend",
+  display: "swap",
+});
 
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
@@ -33,7 +39,7 @@ export default function RootLayout({
         cssLayerName: 'clerk',
       }}>
       <html lang="en">
-        <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <body className={`${geistSans.variable} ${geistMono.variable} ${lexend.variable} antialiased`}>
           <div className="flex flex-col min-h-screen">
             <main className="flex-grow">
               {children}
