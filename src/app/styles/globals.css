@@ -46,7 +46,7 @@ html { scroll-behavior: smooth; }
 
   /* — Typography — */
   --font-display: "Rokkitt", "Rockwell", "Roboto Slab", serif;
-  --font-sans: "Lexend", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-sans: "lexend", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 
   --weight-light: 300;
   --weight-regular: 400;
