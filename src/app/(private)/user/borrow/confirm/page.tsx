@@ -83,7 +83,7 @@ function ItemRow({
           src={imgSrc}
           alt={name}
         />
-        <p className="flex font-sans text-ink-600 justify-self-center"> {name} </p>
+        <p className="flex font-sans text-lg text-ink-600 justify-self-center"> {name} </p>
       </div>
       {/* Right part (quantity and delete button) */}
       <div className="flex flex-row justify-center items-center gap-[12px]">
