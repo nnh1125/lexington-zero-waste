@@ -31,7 +31,8 @@ export default function Page() {
 
     const handleContinue = () => {
         if (!hasSelectedBox) return; 
-        router.push('/user/return/confirm');
+        router.push(`/user/return/confirm/${selectedBorrowId}`);
+;
     };
  
     return (

@@ -1,22 +1,3 @@
-/* TODO: Write POST endpoint to update:
-{
-  "borrowId"
-  "status"
-  "returnedAt"
-  "hasIssues"
-  "isClean"
-}
-
-Also, update the QtyAvailible in the dishware items associated with the borrow
-
-Endpoint parameters (request body): 
-{
-  "hasIssues": ____
-  "isClean": ____
-}
-Both of these are bools
-*/
-
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { BorrowStatus } from "@/generated/prisma";
@@ -42,12 +23,9 @@ export async function POST(
       );
     }
 
-    // const userId = "GET_FROM_AUTH"; // TODO
-
     const borrow = await prisma.borrow.findFirst({
       where: {
         id: borrowId,
-        // userId: userId
       },
       include: { items: true }
     });
