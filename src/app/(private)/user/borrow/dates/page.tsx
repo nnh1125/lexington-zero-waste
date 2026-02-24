@@ -3,21 +3,14 @@
 import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import bg from '../../../../(public)/home_bg.png';
+import { useRouter } from "next/navigation";
 
 export default function UserHome() {
     const { user, isLoaded } = useUser();
     const [syncComplete, setSyncComplete] = useState(false);
     let [duration, setDuration] = useState(1);
     const [show, setShow] = useState(false);
-    const [isClicked, setIsClicked] = useState(false);
-
-    const handleClick = () => {
-        setIsClicked(true);
-        // Change back to original color after 1 second
-        setTimeout(() => {
-        setIsClicked(false);
-        }, 500);
-    };
+    const router = useRouter();
 
         function incrementDuration() {
         duration = duration + 1;
@@ -49,6 +42,10 @@ export default function UserHome() {
         const [year, month, day] = pickup.toISOString().split('T')[0].split('-');
         return `${month}/${day}/${year}`
     }
+
+    const handleSearchDetails = () => {
+        router.push(`/user/borrow/search/${pickupDate}`);
+    };
 
     useEffect(() => {
     const syncIfNeeded = async () => {
@@ -143,25 +140,24 @@ export default function UserHome() {
                             </div>
                             
                             <div className="flex flex-col w-[100%] items-end">
-                                {/* TODO: Colour for disabled button from Figma needs to be added to globals.css, we are currently using a stand-in grey colour.*/}
-                                {(pickupDate != '') ? (<button
-                                onClick={handleClick}
-                                className={isClicked ? "flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-surface bg-[var(--secondary-1)]" : "flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-accent"}
-                                style={{
-                                    boxShadow: "5px 5px 0 var(--neutral-dark)" 
-                                }}
-                                >
+                                {(pickupDate != '') ? (
+                                    <button
+                                    onClick={handleSearchDetails}
+                                    className="flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-[var(--accent-1)] hover:bg-[var(--secondary-1)] hover:text-white"
+                                    style={{
+                                        boxShadow: "5px 5px 0 var(--neutral-dark)" 
+                                    }}
+                                    >
+                                
                                 Continue
                                 </button>) : (<button
-                                onClick={handleClick}
-                                className="flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-ink-200"
+                                className="flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-[#E5E6E7]"
                                 style={{
                                     boxShadow: "5px 5px 0 var(--neutral-dark)" 
                                 }}
                                 >
                                 Continue
                                 </button>)}
-                                
                             </div>
                         </div>
                     </div>
