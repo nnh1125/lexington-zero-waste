@@ -43,8 +43,15 @@ export default function UserHome() {
         return `${month}/${day}/${year}`
     }
 
+    function getEndDateParam() {
+        if (!pickupDate) return '';
+        const pickup = new Date(pickupDate);
+        pickup.setDate(pickup.getDate() + duration * 7);
+        return pickup.toISOString().split('T')[0];
+    }
+
     const handleSearchDetails = () => {
-        router.push(`/user/borrow/search/${pickupDate}`);
+        router.push(`/user/borrow/search?start=${pickupDate}&end=${getEndDateParam()}`);
     };
 
     useEffect(() => {

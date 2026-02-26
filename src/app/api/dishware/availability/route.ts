@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { BorrowStatus } from "@/generated/prisma";
 
 export async function GET(req: NextRequest) {
   try {
@@ -43,7 +44,7 @@ export async function GET(req: NextRequest) {
           where: {
             dishwareId: item.id,
             borrow: {
-              status: { in: ['approved', 'active'] },
+              status: { in: [BorrowStatus.approved, BorrowStatus.active] },
               // Overlap: (BookingStart <= SearchEnd) AND (BookingEnd >= SearchStart)
               pickupAt: { lte: endDate },
               returnDueAt: { gte: startDate },
@@ -53,7 +54,6 @@ export async function GET(req: NextRequest) {
 
         const bookedQty = overlappingBookings._sum.qtyRequested || 0;
         
-        console.log(bookedQty);
         return {
           id: item.id,
           name: item.name,
