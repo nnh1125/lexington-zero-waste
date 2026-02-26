@@ -3,35 +3,28 @@
 import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import bg from '../../../../(public)/home_bg.png';
+import { useRouter } from "next/navigation";
 
 export default function UserHome() {
     const { user, isLoaded } = useUser();
     const [syncComplete, setSyncComplete] = useState(false);
-    let [duration, setDuration] = useState(2);
+    let [duration, setDuration] = useState(1);
     const [show, setShow] = useState(false);
-    const [isClicked, setIsClicked] = useState(false);
-
-    const handleClick = () => {
-        setIsClicked(true);
-        // Change back to original color after 1 second
-        setTimeout(() => {
-        setIsClicked(false);
-        }, 500);
-    };
+    const router = useRouter();
 
         function incrementDuration() {
         duration = duration + 1;
         setDuration(duration);
-            if (duration > 2) {
+            if (duration > 1) {
                 setShow(true);
             }
         }
         function decrementDuration() {
-            if (duration > 2) {
+            if (duration > 1) {
                 duration = duration - 1;
                 setDuration(duration);
             }
-            else {
+            if (duration <= 1) {
                 setShow(false);
             }
         }
@@ -49,6 +42,10 @@ export default function UserHome() {
         const [year, month, day] = pickup.toISOString().split('T')[0].split('-');
         return `${month}/${day}/${year}`
     }
+
+    const handleSearchDetails = () => {
+        router.push(`/user/borrow/search/${pickupDate}`);
+    };
 
     useEffect(() => {
     const syncIfNeeded = async () => {
@@ -126,42 +123,41 @@ export default function UserHome() {
                                     
                                     <div className = "grid w-[50%]">
                                         <p className="text-help mb-2">Pick Up</p>
-                                        <div className ="flex flex-row justify-between w-[100%]">
-                                            <input type="date" min={getTodayString()} onChange={(e) => setPickupDate(e.target.value)} className = "text-sub border-2 border-gray-300 h-[49px] w-[50%] rounded-[10px]"></input>
-                                            <p className="text-sub w-[45%]">after 12pm</p>
+                                        <div className ="flex flex-row justify-between w-[100%] items-end">
+                                            <input type="date" min={getTodayString()} onChange={(e) => setPickupDate(e.target.value)} className = "text-sub border-2 border-gray-300 h-[100%] w-[50%] rounded-[10px]"></input>
+                                            <p className="text-sub w-[45%] pb-2.5">after 12pm</p>
                                         </div>    
                                     </div>
                                     
                                     <div className = "grid w-[50%]">
                                         <p className="text-help mb-2">Return</p>
-                                        <div className ="flex flex-row justify-between w-[100%]">
-                                            <div id="returnDate" className = "text-sub h-[49px] w-[50%] rounded-[10px]">{getReturnDate()}</div>
-                                            <p className="text-sub w-[100%]">before 12pm</p>
+                                        <div className ="flex flex-row justify-between w-[100%] items-end">
+                                            <div id="returnDate" className = "text-sub h-[100%] w-[50%] rounded-[10px]">{getReturnDate()}</div>
+                                            <p className="text-sub w-[100%] pb-2.5">before 12pm</p>
                                         </div>    
                                     </div>
                                 </div>
                             </div>
                             
                             <div className="flex flex-col w-[100%] items-end">
-                                {/* TODO: Colour for disabled button from Figma needs to be added to globals.css, we are currently using a stand-in grey colour.*/}
-                                {(pickupDate != '') ? (<button
-                                onClick={handleClick}
-                                className={isClicked ? "flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-surface bg-secondary" : "flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-accent"}
-                                style={{
-                                    boxShadow: "5px 5px 0 var(--neutral-dark)" 
-                                }}
-                                >
+                                {(pickupDate != '') ? (
+                                    <button
+                                    onClick={handleSearchDetails}
+                                    className="flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-[var(--accent-1)] hover:bg-[var(--secondary-1)] hover:text-white"
+                                    style={{
+                                        boxShadow: "5px 5px 0 var(--neutral-dark)" 
+                                    }}
+                                    >
+                                
                                 Continue
                                 </button>) : (<button
-                                onClick={handleClick}
-                                className="flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-ink-200"
+                                className="flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-[#E5E6E7]"
                                 style={{
                                     boxShadow: "5px 5px 0 var(--neutral-dark)" 
                                 }}
                                 >
                                 Continue
                                 </button>)}
-                                
                             </div>
                         </div>
                     </div>
