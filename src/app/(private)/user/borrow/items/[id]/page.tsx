@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import ceramicplates from "./ceramic_plates.png"
+import ceramicplates from "./ceramic_plates.png";
+import { useBorrowCart } from "@/lib/store/useBorrowCart";
+
 type Dishware = {
     id: string;
     name: string;
@@ -22,6 +24,8 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
     const { id } = React.use(params);
     const [item, setItem] = useState<Dishware | null>(null);
     const [loading, setLoading] = useState(true);
+
+    const addItem = useBorrowCart((state) => state.addItem)
 
     useEffect(() => {
         console.log("Fetching item with id:", id);
@@ -182,7 +186,8 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                             <path d="M19 9L12 16L5 9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                                         </svg>
                                     </div>
-                                    <button 
+                                    <button
+                                        onClick={() => addItem(item.id)}
                                         className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
                                     >
                                         Add to Borrow
