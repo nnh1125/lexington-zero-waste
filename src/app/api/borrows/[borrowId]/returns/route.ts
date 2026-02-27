@@ -48,7 +48,7 @@ export async function POST(
       const updatedBorrow = await tx.borrow.update({
         where: { id: borrowId },
         data: {
-          status: "completed",
+          status: "returned",
           returnedAt: new Date(),
           returnHasIssues: hasIssues,
           returnIsClean: isClean
