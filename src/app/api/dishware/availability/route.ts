@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
           where: {
             dishwareId: item.id,
             borrow: {
-              status: { in: [BorrowStatus.approved, BorrowStatus.active] },
+              status: { in: [BorrowStatus.approved, BorrowStatus.active, BorrowStatus.returned] },
               // Overlap: (BookingStart <= SearchEnd) AND (BookingEnd >= SearchStart)
               pickupAt: { lte: endDate },
               returnDueAt: { gte: startDate },
