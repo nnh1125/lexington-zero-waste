@@ -1,25 +1,84 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import ceramicplates from "./ceramic_plates.png"
+type Dishware = {
+    id: string;
+    name: string;
+    description: string | null;
+    material: string | null;
+    size: string | null;
+    location: string | null;
+    qtyTotal: number;
+    qtyBorrowed: number;
+    category: string | null;
+    primaryImageUrl: string | null;
+    imageUrls: string[];
+};
 
-export default function BorrowedItemPage() {
+export default function BorrowedItemPage({ params }: { params: Promise<{ id : string}>}) {
+    const router = useRouter();
+    const { id } = React.use(params);
+    const [item, setItem] = useState<Dishware | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        console.log("Fetching item with id:", id);
+        const fetchItem = async () => {
+            try {
+                const response = await fetch(`/api/dishware/${id}`, {
+                    method: "GET",
+                });
+                if (!response.ok) {
+                    throw new Error("Failed to fetch item");
+                }
+                const data = await response.json();
+                setItem(data);
+            } catch (error) {
+                console.error("Error fetching item:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (id) {
+            fetchItem();
+        }
+    }, [id]);
+
+    if (loading) {
+        return <div className="bg-white min-h-screen min-w-screen text-black flex flex-col items-center justify-center">Loading...</div>;
+    }
+
+    if (!item) {
+        return <div className="bg-white min-h-screen min-w-screen text-black flex flex-col items-center justify-center">Item not found</div>;
+    }
+
     return (
         <div className="bg-white min-h-screen min-w-screen text-black flex flex-col">
             {/* header */}
             <div className ="flex flex-row bg-secondary">
                 {/* first level */}
-                <div className = "flex flex-col">
-                        <p className="text-white font-lexend">Borrowing</p>
+                <div className = "flex flex-col  mx-10">
+                        <p className="text-white font-lexend text-[14px] px-0.5 pt-3">Borrowing</p>
                         <div className="flex flex-row">
-                            <p>October 4-11, 2025</p>
-                            <p>change dates</p>
+                            <p className="text-white font-display text-[30px] mt-0.5 mb-1">October 4-11, 2025</p>
+                            <p className="text-white font-lexend text-[14px] underline pl-3 pr-1 py-2 mt-3">Change Dates</p>
+                            <svg className="mt-5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 19 19" fill="none">
+                                                <path d="M2.375 13.6562V16.625H5.34375L14.0996 7.86915L11.1308 4.9004L2.375 13.6562ZM16.3954 5.57332C16.4688 5.50008 16.527 5.41308 16.5668 5.31731C16.6065 5.22154 16.6269 5.11887 16.6269 5.01519C16.6269 4.91151 16.6065 4.80884 16.5668 4.71307C16.527 4.6173 16.4688 4.53031 16.3954 4.45707L14.5429 2.60457C14.4697 2.53117 14.3827 2.47295 14.2869 2.43322C14.1911 2.3935 14.0885 2.37305 13.9848 2.37305C13.8811 2.37305 13.7784 2.3935 13.6827 2.43322C13.5869 2.47295 13.4999 2.53117 13.4267 2.60457L11.9779 4.05331L14.9467 7.02207L16.3954 5.57332Z" fill="white"/>
+                            </svg>
                         </div>
                 </div>
-                <div className="flex flex-row">
+                <div className="flex-1" />
 
+                <div className="flex items-center gap-4 mx-10">
+                    <div className="text-white font-bold text-[18px]">0 Items</div>
+                    <button className="bg-gray-200 text-black px-4 py-2 font-display rounded border border-black">
+                    Confirm Borrow
+                    </button>
                 </div>
+                
 
             </div>
             {/* body */}
@@ -44,11 +103,11 @@ export default function BorrowedItemPage() {
                         <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                     {/* Level 3 */}
-                    <button className="font-lexend text-[15px]">Items Name</button>
+                    <button className="font-lexend text-[15px]">{item.name}</button>
                 </div>
 
                 <div className="flex flex-col justify-between max-w-[90vw] opacity-100 mt-[1vh] mb-[3vh]">
-                    <h1 className="font-display w-[55vw] h-[5vh] opacity-100 text-h1 text-blacks mr-4 min-w-100 mt-[1vh]">Ceramic Plates</h1>
+                    <h1 className="font-display w-[55vw] h-[5vh] opacity-100 text-h1 text-blacks mr-4 min-w-100 mt-[1vh]">{item.name}</h1>
                     <div className="flex flex-row justify-between max-w-[90vw] opacity-100 mt-[1vh] mb-[3vh]">
                         {/* left panel */}
                         <div className="flex flex-col w-[55vw] gap-[5vh] opacity-100">
@@ -58,32 +117,32 @@ export default function BorrowedItemPage() {
                                     src={ceramicplates.src}
                                 />
                                 <p className="text-[18px] font-normal leading-normal">
-                                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                                    {item.description || "No description available"}
                                 </p>
                                 <div className="flex flex-row py-[1vh] justify-between gap-[1vw] self-stretch">
                                     <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                         <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Item Type</p>
-                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">items category</p>
+                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.category || "[No Category]"}</p>
                                     </div>
                                     <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                         <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Available</p>
-                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">items quantity</p>
+                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.qtyTotal + (item.qtyBorrowed || 0) || 0}</p>
                                     </div>
                                     <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                         <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Total Quantity</p>
-                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">items quantity</p>
+                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.qtyTotal || 0}</p>
                                     </div>
                                     <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                         <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Material</p>
-                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">items material</p>
+                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.material || "[No Material]"}</p>
                                     </div>
                                     <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                         <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Size</p>
-                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">item size</p>
+                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.size || "[No Size]"}</p>
                                     </div>
                                     <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                         <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Location</p>
-                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">item location</p>
+                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.location || "[No Location]"}</p>
                                     </div>
                                 </div>
                             </div>
@@ -102,7 +161,7 @@ export default function BorrowedItemPage() {
                                     <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" fill="none">
                                         <path fillRule="evenodd" clipRule="evenodd" d="M15 2.5C8.09625 2.5 2.5 8.09625 2.5 15C2.5 21.9037 8.09625 27.5 15 27.5C21.9037 27.5 27.5 21.9037 27.5 15C27.5 8.09625 21.9037 2.5 15 2.5ZM15 8.75C15.3315 8.75 15.6495 8.8817 15.8839 9.11612C16.1183 9.35054 16.25 9.66848 16.25 10V16.25C16.25 16.5815 16.1183 16.8995 15.8839 17.1339C15.6495 17.3683 15.3315 17.5 15 17.5C14.6685 17.5 14.3505 17.3683 14.1161 17.1339C13.8817 16.8995 13.75 16.5815 13.75 16.25V10C13.75 9.66848 13.8817 9.35054 14.1161 9.11612C14.3505 8.8817 14.6685 8.75 15 8.75ZM16.25 20C16.25 19.6685 16.1183 19.3505 15.8839 19.1161C15.6495 18.8817 15.3315 18.75 15 18.75C14.6685 18.75 14.3505 18.8817 14.1161 19.1161C13.8817 19.3505 13.75 19.6685 13.75 20C13.75 20.3315 13.8817 20.6495 14.1161 20.8839C14.3505 21.1183 14.6685 21.25 15 21.25C15.3315 21.25 15.6495 21.1183 15.8839 20.8839C16.1183 20.6495 16.25 20.3315 16.25 20Z" fill="#666A6C"/>
                                     </svg>
-                                    Available in units of 10 
+                                    Available in units of {item.qtyTotal + (item.qtyBorrowed || 0) || 0}
                                 </div>
                                 <div className="flex flex-col font-sans w-[100%] gap-1 text-base">
                                     <p>Item Type</p>
@@ -124,14 +183,14 @@ export default function BorrowedItemPage() {
                                         </svg>
                                     </div>
                                     <button 
-                                        className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
+                                        className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
                                     >
                                         Add to Borrow
                                     </button>
                                 </div>
                             </div>
                             {/* lower section */}
-                            <div className="flex flex-col w-[35vw] gap-0 font-display">
+                            {/* <div className="flex flex-col w-[35vw] gap-0 font-display">
                                 <div className="flex flex-row justify-between items-center ">
                                     <h1 className="font-sans text-sub w-[10vw]">Plates</h1>
                                     <p className="font-sans text-[1rem] underline">View All</p>
@@ -155,8 +214,8 @@ export default function BorrowedItemPage() {
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                         <path d="M9 19L16 12L9 5" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                                     </svg>
-                                </div>
-                            </div>
+                                </div> */}
+                            {/* </div> */}
                         </div>
                     </div>
                 </div>

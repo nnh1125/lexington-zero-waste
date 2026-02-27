@@ -23,6 +23,7 @@ enum BorrowStatus {
   approved
   active
   cancelled
+  returned    
   completed
 }
 
