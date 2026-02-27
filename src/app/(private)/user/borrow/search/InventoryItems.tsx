@@ -11,6 +11,8 @@ type DishProps = {
     size?: string | null;
     location?: string | null;
     primaryImageUrl?: string | null;
+    qtyAvailableForDates?: string | null;
+    qtyAvailable?: string | null;
     description?: string | null;
     qtyTotal: number;
     qtyBorrowed: number;
@@ -58,8 +60,8 @@ export default function InventoryItems({ dish }: DishProps) {
             <p className="font-bold">{dish.category}</p> {/* Hard-coded */}
           </div>
           <div>
-            <p>Currently Available</p>
-            <p className="font-bold">{available}</p>
+            <p>Quantity Available</p>
+            <p className="font-bold">{dish.qtyAvailableForDates}</p>
           </div>
           <div>
             <p>Total Quantity</p>
