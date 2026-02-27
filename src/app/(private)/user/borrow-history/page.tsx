@@ -24,9 +24,9 @@ export default async function Page() {
     orderBy: { createdAt: "desc" },
   });
 
-  // Split borrows by status
+  // ✅ FIXED FILTER
   const currentBorrows = borrows.filter(
-    (borrow) => borrow.status === "active"
+    (borrow) => borrow.status === "active" || borrow.status === "approved"
   );
 
   const pastBorrows = borrows.filter(
@@ -37,7 +37,7 @@ export default async function Page() {
     <main className="min-h-screen min-w-screen p-8 bg-white flex flex-col pt-[50px] px-[100px] pb-[50px] gap-[30px]">
 
       {/* ================= CURRENT BORROWS ================= */}
-      <h1 className="mb-3  text-[40px] font-display text-primary font-Rokkit font-medium">
+      <h1 className="mb-3 text-[40px] font-display text-primary font-Rokkit font-medium">
         Currently Borrowed
       </h1>
 
@@ -49,7 +49,6 @@ export default async function Page() {
         ))
       )}
 
-      {/* Divider */}
       <div className="w-full border-t border-gray-300 my-1" />
 
       {/* ================= PAST BORROWS ================= */}
@@ -64,7 +63,6 @@ export default async function Page() {
           <BorrowCard key={borrow.id} borrow={borrow} isCurrent={false} />
         ))
       )}
-
     </main>
   );
 }
@@ -75,9 +73,12 @@ function BorrowCard({ borrow, isCurrent }: { borrow: any; isCurrent: boolean }) 
   const now = new Date();
   const pickupDate = new Date(borrow.pickupAt);
   const returnDueDate = new Date(borrow.returnDueAt);
+
+  // ✅ Overdue ONLY based on date
   const isOverdue = returnDueDate < now && isCurrent;
-  const isFuturePickup = pickupDate > now && isCurrent;
-  const isPickupComplete = pickupDate <= now && isCurrent;
+
+  // ✅ Checkmark ONLY based on status
+  const showCheckmark = borrow.status === "active";
 
   return (
     <div
@@ -86,11 +87,11 @@ function BorrowCard({ borrow, isCurrent }: { borrow: any; isCurrent: boolean }) 
       }`}
       style={{ boxShadow: "0 0 4px 0 #CCCECF" }}
     >
-      {/* ================= DATE + BUTTON ROW ================= */}
+      {/* ================= CURRENT BORROW LAYOUT ================= */}
       {isCurrent ? (
         <div className="flex justify-between items-start mb-6">
           
-          {/* LEFT SIDE (Grid stays the same) */}
+          {/* LEFT SIDE */}
           <div className="grid grid-cols-2 gap-4 w-full">
             <div>
               <p className="text-sm text-gray-600 font-sans mb-1">
@@ -102,8 +103,11 @@ function BorrowCard({ borrow, isCurrent }: { borrow: any; isCurrent: boolean }) 
                   day: "numeric",
                   year: "numeric",
                 })}
-                {isPickupComplete && (
-                  <span className="ml-3 text-green-600 text-sm font-display">✓</span>
+
+                {showCheckmark && (
+                  <span className="ml-3 text-green-600 text-sm font-display">
+                    ✓
+                  </span>
                 )}
               </p>
             </div>
@@ -118,8 +122,9 @@ function BorrowCard({ borrow, isCurrent }: { borrow: any; isCurrent: boolean }) 
                   day: "numeric",
                   year: "numeric",
                 })}
+
                 {isOverdue && (
-                  <span className="ml-3 text-red-600 text-sm font-sans font-bol">
+                  <span className="ml-3 text-red-600 text-sm font-sans font-bold">
                     Overdue
                   </span>
                 )}
@@ -127,59 +132,45 @@ function BorrowCard({ borrow, isCurrent }: { borrow: any; isCurrent: boolean }) 
             </div>
           </div>
 
-          {/* RIGHT SIDE BUTTON */}
-          {(isOverdue || isFuturePickup) && (
-            <div className="ml-6">
-              {isOverdue ? (
-                <button
-                  type="button"
-                  className="justify-center items-center text-white font-display h-[59px] w-[263px] border rounded-[50px] bg-[#037C57] text-2xl hover:bg-[#1E4A21] transition-colors"
-                  style={{
-                    border: "2px solid #08455A",
-                    boxShadow: "4px 4px 0 0 #08455A",
-                    padding: "20px 30px 20px 30px",
-                    gap: "10px",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontWeight: "500",
-                  }}
-                >
-                  Mark Returned
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="justify-center items-center text-[#08455A] font-display h-[59px] border w-[263px] rounded-[50px] bg-[#037C57] text-2xl bg-white transition-colors"
-                  style={{
-                    border: "2px solid #08455A",
-                    boxShadow: "4px 4px 0 0 #08455A",
-                    padding: "20px 30px 20px 30px",
-                    gap: "10px",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontWeight: "500",
-                  }}
-                >
-                  Cancel Borrow
-                </button>
-              )}
-            </div>
-          )}
+          {/* RIGHT SIDE BUTTON — STATUS ONLY */}
+          <div className="ml-6">
+            {borrow.status === "active" && (
+              <button
+                type="button"
+                className="text-white font-display h-[59px] w-[263px] rounded-[50px] bg-[#037C57] text-2xl hover:bg-[#1E4A21] transition-colors"
+                style={{
+                  border: "2px solid #08455A",
+                  boxShadow: "4px 4px 0 0 #08455A",
+                }}
+              >
+                Mark Returned
+              </button>
+            )}
+
+            {borrow.status === "approved" && (
+              <button
+                type="button"
+                className="text-[#08455A] font-display h-[59px] w-[263px] rounded-[50px] bg-white text-2xl transition-colors"
+                style={{
+                  border: "2px solid #08455A",
+                  boxShadow: "4px 4px 0 0 #08455A",
+                }}
+              >
+                Cancel Borrow
+              </button>
+            )}
+          </div>
         </div>
       ) : (
-        /* PAST BORROW LAYOUT (UNCHANGED) */
+        /* ================= PAST BORROW ================= */
         <div className="mb-6">
-          <div>
-            <p className="text-2xl font-sans font-semibold">
-              {pickupDate.toLocaleDateString("en-US", {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </p>
-          </div>
+          <p className="text-2xl font-sans font-semibold">
+            {pickupDate.toLocaleDateString("en-US", {
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </p>
 
           {borrow.returnedAt && (
             <div className="mt-3">
@@ -196,7 +187,7 @@ function BorrowCard({ borrow, isCurrent }: { borrow: any; isCurrent: boolean }) 
         </div>
       )}
 
-      {/* ================= ITEMS (UNCHANGED) ================= */}
+      {/* ================= ITEMS ================= */}
       <div className="flex flex-col space-y-4 pb-5 pt-5 border-t">
         {borrow.items?.map((item: any) => (
           <div key={item.id} className="flex items-center gap-4">
