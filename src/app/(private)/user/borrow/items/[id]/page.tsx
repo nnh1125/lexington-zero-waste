@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import ceramicplates from "./ceramic_plates.png";
 import { useBorrowCart } from "@/lib/store/useBorrowCart";
 
+
 type Dishware = {
     id: string;
     name: string;
@@ -26,6 +27,9 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
     const [loading, setLoading] = useState(true);
 
     const addItem = useBorrowCart((state) => state.addItem)
+    const items = useBorrowCart((state) => state.items)
+    const totalItems = Object.values(items).reduce((sum, qty) => sum + qty, 0);
+    // const itemQuantity = items[item?.id ?? ""] ?? 0;
 
     useEffect(() => {
         console.log("Fetching item with id:", id);
@@ -77,7 +81,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                 <div className="flex-1" />
 
                 <div className="flex items-center gap-4 mx-10">
-                    <div className="text-white font-bold text-[18px]">0 Items</div>
+                    <div className="text-white font-bold text-[18px]">{totalItems} Items</div>
                     <button className="bg-gray-200 text-black px-4 py-2 font-display rounded border border-black">
                     Confirm Borrow
                     </button>
