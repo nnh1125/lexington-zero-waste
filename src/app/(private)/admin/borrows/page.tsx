@@ -51,6 +51,9 @@ const mockBorrows: BorrowRecord[] = [
 
 export default function TrackBorrowsCardsSection() {
   const [editing, setEditing] = useState<BorrowRecord | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = 5; // Example total pages
+  const numberOfPages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
     <div className="min-h-screen w-screen flex bg-cover bg-center items-center justify-center flex-col"
@@ -96,10 +99,50 @@ export default function TrackBorrowsCardsSection() {
           </div>
         </div>
       </div>
+
       <div className="flex flex-col mx-[8vw] mb-[4vh] gap-[2.2vh] w-full">
         {mockBorrows.map((b) => (
           <BorrowCard key={b.id} borrow={b} onEdit={(x) => setEditing(x)} />
         ))}
+      </div>
+
+      {/* pagination */}
+      <div className="font-sans mb-[2vh]">
+        <div className="flex items-start justify-center gap-4 text-lg select-none">
+          <button 
+            className="flex flex-col items-center gap-1 text-gray-400 hover:text-black disabled:text-gray-300 py-[0.6vh]" 
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage(currentPage - 1)}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span className="font-medium">Previous</span>
+          </button>
+
+          <div className="flex items-center gap-3">
+            {numberOfPages.map((page) => (
+              <button 
+                key={page}
+                className={`px-3 py-1 rounded-md ${currentPage === page ? 'bg-black text-white' : 'text-black hover:underline'}`}
+                onClick={() => setCurrentPage(page)}
+              >
+                {page}
+              </button>
+            ))}
+          </div>
+
+          <button 
+            className="flex flex-col items-center gap-1 text-black hover:underline disabled:text-gray-300 py-[0.6vh]"
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage(currentPage + 1)}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+            <span className="font-medium">Next</span>
+          </button>
+        </div>
       </div>
 
     </div>
