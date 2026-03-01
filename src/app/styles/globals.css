@@ -1,6 +1,9 @@
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 
+@plugin "@tailwindcss/forms";
+
+/* @import "./themes/theme.css"; */
 html { scroll-behavior: smooth; }
 
 /* ====== LexShareWare – Design Tokens ====== */
@@ -39,7 +42,7 @@ html { scroll-behavior: smooth; }
 
   /* — Typography — */
   --font-display: "Rokkitt", "Rockwell", "Roboto Slab", serif;
-  --font-sans: "Lexend", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-sans: "lexend", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 
   --weight-light: 300;
   --weight-regular: 400;
@@ -71,7 +74,7 @@ html { scroll-behavior: smooth; }
   --color-primary: var(--primary);
   --color-secondary: var(--secondary-1);
   --color-secondary-light: var(--secondary-2);
-  --color-accent: var(--accent-1);
+  --color-accent-1: var(--accent-1);
   --color-accent-2: var(--accent-2);
   --color-danger: var(--alarm);
   --color-surface: var(--neutral-light);

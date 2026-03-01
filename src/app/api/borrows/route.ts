@@ -17,9 +17,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Find the user by their Clerk ID or Prisma ID
+    // Find the user by their Clerk ID
     let user = await prisma.user.findUnique({
-      where: { clerkId: effectiveClerkId },
+      where: { clerkId },
     });
 
     // If not found by clerkId, try by Prisma ID
@@ -36,6 +36,7 @@ export async function GET(req: NextRequest) {
     // Check if user is admin
     const isAdmin = user.role === "admin";
 
+    // Get limit from query params (default to 100 if not provided)
     const limitParam = searchParams.get("limit");
     const limit = limitParam ? parseInt(limitParam, 10) : 100;
     
@@ -122,8 +123,10 @@ export async function GET(req: NextRequest) {
       take: limit,
     });
 
+
     return NextResponse.json(borrows);
   } catch (error: any) {
+    console.error("GET_BORROWS_ERROR:", error.message);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
