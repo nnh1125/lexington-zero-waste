@@ -30,7 +30,7 @@ export default function InventoryItems({ dish }: DishProps) {
   };
 
   return (
-    <div className="overflow-x-auto font-display text-black min-h-[40vh] bg-white border border-gray-300 rounded-lg p-6 mb-8 shadow-[0_0_4px_0_#CCCECF]">
+    <div className="overflow-x-auto font-display text-black min-h-[40vh] bg-white border border-s-black rounded-lg p-6 mb-8 shadow-[0_0_4px_0_#CCCECF]">
       <div className="flex justify-between content-center items-center">
         <h1 className="font-display text-btn">{dish.name}</h1>
         <div className="flex justify-center gap-4">
@@ -57,7 +57,7 @@ export default function InventoryItems({ dish }: DishProps) {
         <div className="w-[25%] flex flex-col justify-between p-[1vh] items-start">
           <div>
             <p>Item Type</p>
-            <p className="font-bold">{dish.category}</p> {/* Hard-coded */}
+            <p className="font-bold">{dish.category}</p> 
           </div>
           <div>
             <p>Quantity Available</p>

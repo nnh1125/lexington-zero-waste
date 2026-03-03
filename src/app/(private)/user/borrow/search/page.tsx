@@ -155,10 +155,10 @@ const fetchCategories = async () => {
   }
   
   return (
-    <main className="min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]]"
+    <main className="min-h-screen min-w-screen text-black flex flex-col"
     style={{ backgroundImage: `url(${"/blueutensils.svg"})` }}>
       {/* Green Banner */}
-      <div className="bg-secondary px-8 py-4 flex items-center justify-between">
+      <div className="bg-secondary px-8 py-4 flex items-center justify-between width-[100vw]">
         <div className=" flex flex-row items-end gap-6 ">
           <div className="flex flex-col justify-end">
             <p className="text-white text-xs pb-1">Borrowing</p>
@@ -222,12 +222,12 @@ const fetchCategories = async () => {
         </div>
 
       {/* Inventory items table */}
-      <div>
+      <div className="flex flex-col mx-[8vw] mb-[4vh] gap-[0.5vh]">
         {currentUnits}
       </div>
 
       {/* pagination */}
-      <div className="font-sans">
+      <div className="font-sans mb-[2vh] mt-[-3vh]">
         <div className="flex items-start justify-center gap-4 text-lg select-none">
           <button 
             className="flex flex-col items-center gap-1 text-gray-400 hover:text-black disabled:text-gray-300 py-[0.6vh]" 
