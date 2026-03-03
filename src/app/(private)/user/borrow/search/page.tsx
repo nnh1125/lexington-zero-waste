@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import InventoryItems from "./InventoryItems";
+import { parse } from "path";
 
 export default function Page() {
   const router = useRouter();
@@ -17,6 +18,8 @@ export default function Page() {
   const [materialsList, setMaterialsList] = useState<string[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
+  const [startDate, setStartDate] = useState(searchParams.get("start") || "");
+  const [endDate, setEndDate] = useState(searchParams.get("end") || "");
 
 const fetchCategories = async () => {
     try {
@@ -129,17 +132,41 @@ const fetchCategories = async () => {
       />
     ));
   
+  const parseDates = (start: string, end: string) => {
+    if (!start || !end) return "Select Dates";
+    
+    const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      return "Invalid Dates";
+    }
+    
+    const startText = startDate.toLocaleDateString('en-US', options);
+    const endText = endDate.toLocaleDateString('en-US', options);
+    const sameYear = startDate.getFullYear() === endDate.getFullYear();
+    
+    if (sameYear) {
+      return `${startText} - ${endText}, ${startDate.getFullYear()}`;
+    } else {
+      return `${startText}, ${startDate.getFullYear()} - ${endText}, ${endDate.getFullYear()}`;
+    }
+  }
+  
   return (
     <main className="min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]]"
     style={{ backgroundImage: `url(${"/blueutensils.svg"})` }}>
       {/* Green Banner */}
       <div className="bg-secondary px-8 py-4 flex items-center justify-between">
-        <div className=" flex items-center gap-6">
-          <div>
-            <p className="text-white text-xs">Borrowing</p>
-            <span className="text-white text-lg font-medium"> October 15 - October 22, 2025</span>
+        <div className=" flex flex-row items-end gap-6 ">
+          <div className="flex flex-col justify-end">
+            <p className="text-white text-xs pb-1">Borrowing</p>
+            <span className="text-white text-lg font-display text-btn ">{parseDates(startDate, endDate)}</span>
           </div>
-          <button className="text-white text-sm underline flex items-center gap-1 self-end">Change Dates 
+          <button className="text-white text-sm underline flex items-center gap-1 self-end pb-2"
+                  onClick={() => router.push('/user/borrow/dates')}>
+                    Change Dates 
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
               <path d="m15 5 4 4"/>
