@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import ceramicplates from "./ceramic_plates.png";
 import { useBorrowCart } from "@/lib/store/useBorrowCart";
-
 
 type Dishware = {
     id: string;
@@ -20,16 +20,63 @@ type Dishware = {
     imageUrls: string[];
 };
 
+function formatDateRange(start: string, end: string): string {
+    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    try {
+        const [sy, sm, sd] = start.split("-").map(Number);
+        const [ey, em, ed] = end.split("-").map(Number);
+        const startStr = `${months[sm - 1] || ""} ${sd}, ${sy}`;
+        const endStr = `${months[em - 1] || ""} ${ed}, ${ey}`;
+        return `${startStr} - ${endStr}`;
+    } catch {
+        return "Select dates";
+    }
+}
+
 export default function BorrowedItemPage({ params }: { params: Promise<{ id : string}>}) {
-    const router = useRouter();
+    const searchParams = useSearchParams();
     const { id } = React.use(params);
+
+    const continueToBorrowHref = (() => {
+        const start = searchParams.get("start");
+        const end = searchParams.get("end");
+        if (start && end) return `/user/borrow/search?start=${start}&end=${end}`;
+        return "/user/borrow/search";
+    })();
     const [item, setItem] = useState<Dishware | null>(null);
     const [loading, setLoading] = useState(true);
 
-    const addItem = useBorrowCart((state) => state.addItem)
-    const items = useBorrowCart((state) => state.items)
+    const addItem = useBorrowCart((state) => state.addItem);
+    const items = useBorrowCart((state) => state.items);
+    const setDates = useBorrowCart((state) => state.setDates);
     const totalItems = Object.values(items).reduce((sum, qty) => sum + qty, 0);
-    // const itemQuantity = items[item?.id ?? ""] ?? 0;
+    const cartItemIds = Object.entries(items)
+        .filter(([, qty]) => qty > 0)
+        .map(([id]) => id);
+    const isInCart = (item?.id && items[item.id] > 0) ?? false;
+
+    const [cartThumbnails, setCartThumbnails] = useState<Dishware[]>([]);
+    const [relatedItems, setRelatedItems] = useState<Dishware[]>([]);
+    const [relatedScrollIndex, setRelatedScrollIndex] = useState(0);
+
+    // Sync dates from URL to cart
+    useEffect(() => {
+        const start = searchParams.get("start");
+        const end = searchParams.get("end");
+        if (start && end) setDates(start, end);
+    }, [searchParams, setDates]);
+
+    // Fetch cart items for thumbnails
+    useEffect(() => {
+        if (cartItemIds.length === 0) {
+            setCartThumbnails([]);
+            return;
+        }
+        fetch(`/api/dishware?ids=${cartItemIds.join(",")}`)
+            .then((r) => r.json())
+            .then((data) => setCartThumbnails(Array.isArray(data) ? data : []))
+            .catch(() => setCartThumbnails([]));
+    }, [cartItemIds.join(",")]);
 
     useEffect(() => {
         console.log("Fetching item with id:", id);
@@ -55,6 +102,21 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
         }
     }, [id]);
 
+    // Fetch related items (same category, exclude current)
+    useEffect(() => {
+        if (!item?.category) {
+            setRelatedItems([]);
+            return;
+        }
+        fetch(`/api/dishware?category=${encodeURIComponent(item.category)}`)
+            .then((r) => r.json())
+            .then((data) => {
+                const arr = Array.isArray(data) ? data : [];
+                setRelatedItems(arr.filter((d: Dishware) => d.id !== item.id).slice(0, 6));
+            })
+            .catch(() => setRelatedItems([]));
+    }, [item?.id, item?.category]);
+
     if (loading) {
         return <div className="bg-white min-h-screen min-w-screen text-black flex flex-col items-center justify-center">Loading...</div>;
     }
@@ -66,32 +128,63 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
     return (
         <div className="bg-white min-h-screen min-w-screen text-black flex flex-col">
             {/* header */}
-            <div className ="flex flex-row bg-secondary">
-                {/* first level */}
-                <div className = "flex flex-col  mx-10">
-                        <p className="text-white font-lexend text-[14px] px-0.5 pt-3">Borrowing</p>
-                        <div className="flex flex-row">
-                            <p className="text-white font-display text-[30px] mt-0.5 mb-1">October 4-11, 2025</p>
-                            <p className="text-white font-lexend text-[14px] underline pl-3 pr-1 py-2 mt-3">Change Dates</p>
-                            <svg className="mt-5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 19 19" fill="none">
-                                                <path d="M2.375 13.6562V16.625H5.34375L14.0996 7.86915L11.1308 4.9004L2.375 13.6562ZM16.3954 5.57332C16.4688 5.50008 16.527 5.41308 16.5668 5.31731C16.6065 5.22154 16.6269 5.11887 16.6269 5.01519C16.6269 4.91151 16.6065 4.80884 16.5668 4.71307C16.527 4.6173 16.4688 4.53031 16.3954 4.45707L14.5429 2.60457C14.4697 2.53117 14.3827 2.47295 14.2869 2.43322C14.1911 2.3935 14.0885 2.37305 13.9848 2.37305C13.8811 2.37305 13.7784 2.3935 13.6827 2.43322C13.5869 2.47295 13.4999 2.53117 13.4267 2.60457L11.9779 4.05331L14.9467 7.02207L16.3954 5.57332Z" fill="white"/>
-                            </svg>
-                        </div>
+            <div className ="flex flex-row bg-secondary items-center">
+                <div className = "flex flex-col mx-10">
+                    <p className="text-white font-lexend text-[14px] px-0.5 pt-3">Borrowing</p>
+                    <div className="flex flex-row items-center gap-2">
+                        <p className="text-white font-display text-[30px] mt-0.5 mb-1">
+                            {searchParams.get("start") && searchParams.get("end")
+                                ? formatDateRange(searchParams.get("start")!, searchParams.get("end")!)
+                                : "Select dates"}
+                        </p>
+                        <Link href="/user/borrow/dates" className="text-white font-lexend text-[14px] underline pl-3 pr-1 py-2 mt-3 hover:no-underline">Change Dates</Link>
+                        <svg className="mt-5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 19 19" fill="none">
+                            <path d="M2.375 13.6562V16.625H5.34375L14.0996 7.86915L11.1308 4.9004L2.375 13.6562ZM16.3954 5.57332C16.4688 5.50008 16.527 5.41308 16.5668 5.31731C16.6065 5.22154 16.6269 5.11887 16.6269 5.01519C16.6269 4.91151 16.6065 4.80884 16.5668 4.71307C16.527 4.6173 16.4688 4.53031 16.3954 4.45707L14.5429 2.60457C14.4697 2.53117 14.3827 2.47295 14.2869 2.43322C14.1911 2.3935 14.0885 2.37305 13.9848 2.37305C13.8811 2.37305 13.7784 2.3935 13.6827 2.43322C13.5869 2.47295 13.4999 2.53117 13.4267 2.60457L11.9779 4.05331L14.9467 7.02207L16.3954 5.57332Z" fill="white"/>
+                        </svg>
+                    </div>
                 </div>
                 <div className="flex-1" />
-
+                {/* Cart thumbnails - show item pictures when they have one; otherwise just the count */}
+                {totalItems > 0 && (() => {
+                    const itemsWithPics = cartThumbnails.filter((d) => d.primaryImageUrl);
+                    if (itemsWithPics.length === 0) return null;
+                    return (
+                        <div className="flex items-center gap-2">
+                            {itemsWithPics.length > 3 ? (
+                                <span className="text-white font-bold text-[18px] bg-white/20 rounded-full w-10 h-10 flex items-center justify-center">+{totalItems}</span>
+                            ) : (
+                                itemsWithPics.slice(0, 3).map((d) => (
+                                    <img
+                                        key={d.id}
+                                        src={d.primaryImageUrl!}
+                                        alt={d.name}
+                                        className="w-10 h-10 object-cover rounded border border-white/50"
+                                    />
+                                ))
+                            )}
+                        </div>
+                    );
+                })()}
                 <div className="flex items-center gap-4 mx-10">
                     <div className="text-white font-bold text-[18px]">{totalItems} Items</div>
                     <button className="bg-gray-200 text-black px-4 py-2 font-display rounded border border-black">
-                    Confirm Borrow
+                        Confirm Borrow
                     </button>
                 </div>
-                
-
             </div>
             {/* body */}
             <div className="font-sans flex flex-col px-[5vw] py-[4vh] p-8">
                 <div className="flex flex-row items-center gap-4 justify-items-start mb-2">
+                    <Link
+                        href={continueToBorrowHref}
+                        className="font-lexend text-[15px] hover:underline cursor-pointer flex items-center gap-1"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none" className="rotate-180">
+                            <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                        Continue to Borrow
+                    </Link>
+                    <span className="text-gray-400">|</span>
                     {/* Level 1 */}
                     <button 
                         className="font-lexend text-[15px] hover:underline cursor-pointer"
@@ -194,37 +287,62 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                         onClick={() => addItem(item.id)}
                                         className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
                                     >
-                                        Add to Borrow
+                                        {isInCart ? "Add Again" : "Add to Borrow"}
                                     </button>
                                 </div>
                             </div>
-                            {/* lower section */}
-                            {/* <div className="flex flex-col w-[35vw] gap-0 font-display">
-                                <div className="flex flex-row justify-between items-center ">
-                                    <h1 className="font-sans text-sub w-[10vw]">Plates</h1>
-                                    <p className="font-sans text-[1rem] underline">View All</p>
+                            {/* Related items carousel */}
+                            {item.category && (
+                                <div className="flex flex-col w-full gap-2 font-display">
+                                    <div className="flex flex-row justify-between items-center">
+                                        <h2 className="font-sans text-sub">{item.category}</h2>
+                                        <Link
+                                            href={`${continueToBorrowHref}${continueToBorrowHref.includes("?") ? "&" : "?"}category=${encodeURIComponent(item.category)}`}
+                                            className="font-sans text-[1rem] underline hover:no-underline"
+                                        >
+                                            View All
+                                        </Link>
+                                    </div>
+                                    <div className="flex flex-row items-center justify-between gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setRelatedScrollIndex((i) => Math.max(0, i - 1))}
+                                            disabled={relatedScrollIndex === 0}
+                                            className="p-1 rounded hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                                <path d="M15 19L8 12L15 5" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            </svg>
+                                        </button>
+                                        <div className="flex flex-row overflow-hidden gap-4 flex-1 justify-center">
+                                            {relatedItems.slice(relatedScrollIndex * 3, relatedScrollIndex * 3 + 3).map((related) => (
+                                                <Link
+                                                    key={related.id}
+                                                    href={`/user/borrow/items/${related.id}${searchParams.get("start") && searchParams.get("end") ? `?start=${searchParams.get("start")}&end=${searchParams.get("end")}` : ""}`}
+                                                    className="flex flex-col items-center w-[30%] min-w-[80px] gap-2 p-2 rounded-lg hover:bg-gray-50 transition"
+                                                >
+                                                    <img
+                                                        className="h-20 w-full object-cover border border-gray-300 rounded-md shadow-[0_0_4px_0_#CCCECF]"
+                                                        src={related.primaryImageUrl || ceramicplates.src}
+                                                        alt={related.name}
+                                                    />
+                                                    <p className="font-sans text-sm text-center line-clamp-2">{related.name}</p>
+                                                </Link>
+                                            ))}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setRelatedScrollIndex((i) => Math.min(Math.ceil(relatedItems.length / 3) - 1, i + 1))}
+                                            disabled={relatedScrollIndex >= Math.ceil(relatedItems.length / 3) - 1 || relatedItems.length <= 3}
+                                            className="p-1 rounded hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                                <path d="M9 19L16 12L9 5" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            </svg>
+                                        </button>
+                                    </div>
                                 </div>
-                                <div className="flex flex-row items-center justify-between">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                        <path d="M15 19L8 12L15 5" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                    </svg>
-                                    <div className="flex flex-col items-center w-[30%] gap-2 p-2">
-                                        <img className="h-auto border border-gray-300 rounded-md shadow-[0_0_4px_0_#CCCECF] font-sans text-sub" src={ceramicplates.src}/>
-                                        <p>10" Plastic Plates</p>
-                                    </div>
-                                    <div className="flex flex-col items-center w-[30%] gap-2 p-2">
-                                        <img className="h-auto border border-gray-300 rounded-md shadow-[0_0_4px_0_#CCCECF] font-sans text-sub" src={ceramicplates.src}/>
-                                        <p>10" Plastic Plates</p>
-                                    </div>
-                                    <div className="flex flex-col items-center w-[30%] gap-2 p-2">
-                                        <img className="h-auto border border-gray-300 rounded-md shadow-[0_0_4px_0_#CCCECF] font-sans text-sub" src={ceramicplates.src}/>
-                                        <p>10" Plastic Plates</p>
-                                    </div>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                        <path d="M9 19L16 12L9 5" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                    </svg>
-                                </div> */}
-                            {/* </div> */}
+                            )}
                         </div>
                     </div>
                 </div>

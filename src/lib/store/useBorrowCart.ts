@@ -12,7 +12,7 @@ type BorrowCartState = {
   items: Record<string, number>
 
   setDates: (start: string, end: string) => void
-  addItem: (itemId: string) => void
+  addItem: (itemId: string, quantity?: number) => void
   removeItem: (itemId: string) => void
   setQuantity: (itemId: string, qty: number) => void
   clearCart: () => void
@@ -26,17 +26,20 @@ export const useBorrowCart = create<BorrowCartState>()(
       items: {},
 
       setDates: (start, end) =>
-        set(() => ({
-          startDate: start,
-          endDate: end,
-          items: {}, // reset items if dates change
-        })),
+        set((state) => {
+          const datesChanged = state.startDate !== start || state.endDate !== end;
+          return {
+            startDate: start,
+            endDate: end,
+            ...(datesChanged ? { items: {} } : {}),
+          };
+        }),
 
-      addItem: (itemId) =>
+      addItem: (itemId, quantity = 1) =>
         set((state) => ({
           items: {
             ...state.items,
-            [itemId]: (state.items[itemId] || 0) + 1,
+            [itemId]: (state.items[itemId] || 0) + quantity,
           },
         })),
 

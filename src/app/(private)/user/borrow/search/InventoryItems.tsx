@@ -17,16 +17,20 @@ type DishProps = {
     qtyTotal: number;
     qtyBorrowed: number;
   };
+  startDate?: string | null;
+  endDate?: string | null;
 };
 
-export default function InventoryItems({ dish }: DishProps) {
+export default function InventoryItems({ dish, startDate, endDate }: DishProps) {
   const router = useRouter();
   const available = dish.qtyTotal - dish.qtyBorrowed;
 
-
-
   const handleViewDetails = () => {
-    router.push(`/user/borrow/items/${dish.id}`);
+    const params = new URLSearchParams();
+    if (startDate) params.set("start", startDate);
+    if (endDate) params.set("end", endDate);
+    const query = params.toString();
+    router.push(`/user/borrow/items/${dish.id}${query ? `?${query}` : ""}`);
   };
 
   return (
