@@ -1,66 +1,134 @@
 "use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import bg from "./page_background.png";
 import ceramicplates from "./ceramic_plates.png";
+import { useBorrowCart } from "@/lib/store/useBorrowCart";
+
+type CartItemDetails = {
+  id: string;
+  name: string;
+  primaryImageUrl: string | null;
+  quantity: number;
+};
+
+function formatDate(dateStr: string): string {
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  try {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    return `${months[m - 1] || ""} ${d}, ${y}`;
+  } catch {
+    return dateStr;
+  }
+}
 
 export default function ConfirmBorrowDetailsCard() {
+  const router = useRouter();
+  const items = useBorrowCart((s) => s.items);
+  const startDate = useBorrowCart((s) => s.startDate);
+  const endDate = useBorrowCart((s) => s.endDate);
+
+  const [cartItems, setCartItems] = useState<CartItemDetails[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const cartItemIds = Object.entries(items)
+    .filter(([, qty]) => qty > 0)
+    .map(([id]) => id);
+  const cartKey = `${cartItemIds.join(",")}|${JSON.stringify(items)}`;
+
+  useEffect(() => {
+    if (cartItemIds.length === 0) {
+      setCartItems([]);
+      setLoading(false);
+      return;
+    }
+    fetch(`/api/dishware?ids=${cartItemIds.join(",")}`)
+      .then((r) => r.json())
+      .then((data: Array<{ id: string; name: string; primaryImageUrl: string | null }>) => {
+        const arr = Array.isArray(data) ? data : [];
+        setCartItems(
+          arr.map((d) => ({
+            id: d.id,
+            name: d.name,
+            primaryImageUrl: d.primaryImageUrl,
+            quantity: items[d.id] ?? 0,
+          }))
+        );
+      })
+      .catch(() => setCartItems([]))
+      .finally(() => setLoading(false));
+  }, [cartKey]);
+
+  const startHref = startDate && endDate
+    ? `/user/borrow/search?start=${startDate}&end=${endDate}`
+    : "/user/borrow/search";
+
   return (
     <div className="min-h-screen w-screen flex bg-cover bg-center items-center justify-center"
-    style={{ backgroundImage: `url(${bg.src})` }}
+      style={{ backgroundImage: `url(${bg.src})` }}
     >
-      {/* Card */}
-      <div className="font-sans text-ink-600 flex flex-col self-center w-[70vw] h-[60%] bg-white border-[2px] border-[#CCCECF] rounded-lg
+      <div className="font-sans text-ink-600 flex flex-col self-center w-[70vw] min-h-[60%] bg-white border-[2px] border-[#CCCECF] rounded-lg
         shadow-[0_0_4px_0_rgba(17,21,22,0.25)] py-[3%] px-[7%] box-border gap-[15px]">
         <h1 className="font-display text-btn text-[32px] leading-normal text-primary">
-        Confirm Borrow Details
+          Confirm Borrow Details
         </h1>
 
         <div className="w-full h-[1px] bg-[#CCCECF]" />
 
-        <div className="flex flex-col gap-[20px] w-full">
-          <ItemRow name="Ceramic Plates" qty={10} imgSrc={ceramicplates.src} />
-          <ItemRow name="5 Gallon Beverage Dispenser" qty={1} imgSrc={ceramicplates.src} />
-          <ItemRow name="Stainless Steel Forks" qty={10} imgSrc={ceramicplates.src} />
-        </div>
+        {loading ? (
+          <p className="text-[#666A6C]">Loading...</p>
+        ) : cartItems.length === 0 ? (
+          <p className="text-[#666A6C]">Your cart is empty. Add items to borrow.</p>
+        ) : (
+          <div className="flex flex-col gap-[20px] w-full">
+            {cartItems.map((item) => (
+              <ItemRow
+                key={item.id}
+                name={item.name}
+                qty={item.quantity}
+                imgSrc={item.primaryImageUrl || ceramicplates.src}
+              />
+            ))}
+          </div>
+        )}
 
         <div className="w-full h-[1px] bg-[#CCCECF]" />
 
-        {/* date */}
-        <div className="flex flex-row justify-between w-full">
-          <div className="flex flex-col gap-[6px]">
-            <p className="font-lexend text-[12px] text-[#666A6C] leading-none">
-              Pick up
-            </p>
-            <p className="font-lexend font-normal text-[18px] text-blacks leading-none">
-              October 4, 2025 after 12:00 pm
-            </p>
-          </div>
+        {startDate && endDate && (
+          <>
+            <div className="flex flex-row justify-between w-full">
+              <div className="flex flex-col gap-[6px]">
+                <p className="font-lexend text-[12px] text-[#666A6C] leading-none">Pick up</p>
+                <p className="font-lexend font-normal text-[18px] text-blacks leading-none">
+                  {formatDate(startDate)} after 12:00 pm
+                </p>
+              </div>
+              <div className="flex flex-col gap-[6px]">
+                <p className="font-lexend text-[12px] text-[#666A6C] leading-none">Return</p>
+                <p className="font-lexend font-normal text-[18px] text-blacks leading-none">
+                  {formatDate(endDate)} before 12:00 pm
+                </p>
+              </div>
+            </div>
+            <div className="w-full h-[1px] bg-[#CCCECF]" />
+          </>
+        )}
 
-          <div className="flex flex-col gap-[6px]">
-            <p className="font-lexend text-[12px] text-[#666A6C] leading-none">
-              Return
-            </p>
-            <p className="font-lexend font-normal text-[18px] text-blacks leading-none">
-              October 11, 2025 before 12:00 pm
-            </p>
-          </div>
+        <div className="flex flex-row gap-[1vw] self-end">
+          <button
+            onClick={() => router.push(startHref)}
+            className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-primary rounded-[50px] bg-white border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[3vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
+          >
+            Back
+          </button>
+          <button
+            className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-primary rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[3vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
+          >
+            Confirm
+          </button>
         </div>
-                <div className="w-full h-[1px] bg-[#CCCECF]" />
-{/*button*/}
-<div className="flex flex-row gap-[1vw] self-end">
-      <button 
-        className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-primary rounded-[50px] bg-white border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[3vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
-      >
-        Back
-      </button>
-      <button 
-        className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-primary rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[3vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
-      >
-        Confirm
-      </button>
-</div>
-      
       </div>
-  
     </div>
   );
 }

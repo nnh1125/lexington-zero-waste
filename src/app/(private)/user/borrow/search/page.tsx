@@ -219,7 +219,7 @@ const fetchCategories = async () => {
           <span className="text-white text-lg font-medium">{totalItems} Items</span>
           <button
             className="bg-white text-secondary font-semibold px-4 py-2 rounded-full hover:bg-gray-100"
-            onClick={() => router.push('/user/borrow/checkout')}
+            onClick={() => router.push('/user/borrow/confirm')}
           >
             Confirm Borrow
           </button>

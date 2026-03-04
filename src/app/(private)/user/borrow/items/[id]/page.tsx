@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import ceramicplates from "./ceramic_plates.png";
 import { useBorrowCart } from "@/lib/store/useBorrowCart";
@@ -34,6 +34,7 @@ function formatDateRange(start: string, end: string): string {
 }
 
 export default function BorrowedItemPage({ params }: { params: Promise<{ id : string}>}) {
+    const router = useRouter();
     const searchParams = useSearchParams();
     const { id } = React.use(params);
 
@@ -167,7 +168,10 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                 })()}
                 <div className="flex items-center gap-4 mx-10">
                     <div className="text-white font-bold text-[18px]">{totalItems} Items</div>
-                    <button className="bg-gray-200 text-black px-4 py-2 font-display rounded border border-black">
+                    <button
+                        onClick={() => router.push('/user/borrow/confirm')}
+                        className="bg-gray-200 text-black px-4 py-2 font-display rounded border border-black"
+                    >
                         Confirm Borrow
                     </button>
                 </div>
