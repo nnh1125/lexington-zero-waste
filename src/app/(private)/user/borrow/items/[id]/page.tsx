@@ -136,7 +136,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
 
     // unitSize = the "available in units of X" number (step size for borrowing)
     // availableQty = total available to borrow (qtyTotal)
-    const unitSize = item.qtyTotal + (item.qtyBorrowed || 0);
+    const unitSize = 10;
     const availableQty = item.qtyTotal;
     const quantityOptions: number[] = [];
     if (unitSize > 0) {
@@ -237,7 +237,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                         <div className="flex flex-col w-[55vw] gap-[5vh] opacity-100">
                             <div className="flex flex-col p-[1vh] items-start gap-[5vh] self-stretch w-[48vw]">
                                 <img 
-                                    className="w-[45vw] h-auto object-cover border border-gray-300 rounded-lg shadow-[0_0_4px_0_#CCCECF] font-sans text-sub" 
+                                    className="w-[45vw] h-auto object-cover border border-gray-300 rounded-lg font-sans text-sub" 
                                     src={ceramicplates.src}
                                 />
                                 <p className="text-[18px] font-normal leading-normal">
