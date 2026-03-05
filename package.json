@@ -18,8 +18,11 @@
     "db:reset": "prisma migrate reset --force --skip-generate --skip-seed && tsx prisma/seed/seed.ts",
     "db:studio": "prisma studio"
   },
+  "overrides": {
+    "@clerk/clerk-react": "^5.61.3",
+    "@clerk/shared": "^3.47.2"
+  },
   "dependencies": {
-    "@clerk/clerk-react": "^5.53.2",
     "@clerk/elements": "^0.23.73",
     "@clerk/nextjs": "^6.32.2",
     "@prisma/client": "^6.16.2",
@@ -34,8 +37,8 @@
     "multer": "^2.0.2",
     "next": "^15.5.12",
     "prisma": "^6.16.2",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "react": "19.1.4",
+    "react-dom": "19.1.4",
     "react-hook-form": "^7.63.0",
     "vanilla-calendar-pro": "^3.1.0",
     "zod": "^4.1.11",
