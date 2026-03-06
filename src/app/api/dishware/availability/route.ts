@@ -60,6 +60,7 @@ export async function GET(req: NextRequest) {
           material: item.material,
           size: item.size, // From your provided schema
           category: item.category,
+          unit: item.unit ?? 1,
           qtyTotal: item.qtyTotal,
           qtyBorrowed: item.qtyBorrowed,
           // Static Requirement: Total - Current Borrowed

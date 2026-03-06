@@ -78,7 +78,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, description, primaryImageUrl, imageUrls, category, material, size, location, qtyTotal } = body;
+    const { name, description, primaryImageUrl, imageUrls, category, material, size, location, qtyTotal, unit } = body;
 
     // --- Validation ---
 
@@ -150,6 +150,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "qtyTotal must be a non-negative integer." }, { status: 400 });
     }
 
+    // 10. Validate 'unit' (optional, positive integer, defaults to 1)
+    if (unit !== undefined && (!Number.isInteger(unit) || unit < 1)) {
+      return NextResponse.json({ error: "unit must be a positive integer (min 1)." }, { status: 400 });
+    }
+
     // --- Database Operation ---
 
     const newDishware = await prisma.dishware.create({
@@ -163,6 +168,7 @@ export async function POST(req: NextRequest) {
         size: size?.trim() || null,
         location: location?.trim() || null,
         qtyTotal: qtyTotal ?? 0,
+        unit: unit ?? 1,
         qtyBorrowed: 0, // Explicit default for new items
       },
     });

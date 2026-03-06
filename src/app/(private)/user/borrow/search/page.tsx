@@ -22,7 +22,7 @@ export default function Page() {
   const searchParams = useSearchParams();
   const items = useBorrowCart((s) => s.items);
   const setDates = useBorrowCart((s) => s.setDates);
-  const totalItems = Object.values(items).reduce((sum, qty) => sum + qty, 0);
+  const totalItems = Object.entries(items).filter(([, qty]) => qty > 0).length;
   const cartItemIds = Object.entries(items)
     .filter(([, qty]) => qty > 0)
     .map(([id]) => id);
@@ -216,7 +216,7 @@ const fetchCategories = async () => {
               <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
               <path d="m15 5 4 4"/>
             </svg>
-          </Link>
+          </button>
         </div>
         <div className="flex items-center gap-4">
           {/* Cart thumbnails - show item pictures when they have one; otherwise just the count */}

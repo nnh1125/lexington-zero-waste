@@ -86,6 +86,7 @@ export default function AddItemPage() {
       const name = fd.get("item-name-input") as string;
       const description = fd.get("description-input") as string;
       const qtyTotal = Number(fd.get("quantity-input"));
+      const unit = Number(fd.get("unit-input")) || 1;
       const category = fd.get("type-input") as string;
       const material = fd.get("material-input") as string;
       const location = fd.get("location-input") as string;
@@ -115,6 +116,7 @@ export default function AddItemPage() {
             name: name.trim(),
             description: description?.trim() || null,
             qtyTotal,
+            unit: Math.max(1, unit),
             category: category?.trim() || null,
             material: material?.trim() || null,
             location: location?.trim() || null,
@@ -256,6 +258,10 @@ export default function AddItemPage() {
                                 <div>
                                     <p>Total Quantity</p>
                                     <input className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[7vw]" type="number" placeholder="0" id="quantity-input" name="quantity-input"/>
+                                </div>
+                                <div>
+                                    <p>Unit Size</p>
+                                    <input className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[7vw]" type="number" placeholder="1" min={1} defaultValue={1} id="unit-input" name="unit-input"/>
                                 </div>
                                 <div>
                                     <p>Size</p>
