@@ -1,4 +1,6 @@
 import checkIcon from "@/icons/check.svg";
+import { useRouter } from "next/navigation";
+
 
 type ItemType = {
   dishwareId: string;
@@ -10,6 +12,7 @@ type ItemType = {
 }
 
 interface BorrowsBoxProps {
+  borrowId: string;
   items?: ItemType[];
   pickupAt: string;
   returnDueAt: string;
@@ -33,12 +36,12 @@ function isDateOverdue(date: string) {
   return due < today;
 }
 
-export default function ReturnsBox({ items, pickupAt, returnDueAt }: BorrowsBoxProps) {
+export default function ReturnsBox({ borrowId, items, pickupAt, returnDueAt }: BorrowsBoxProps) {
   const returnDueDate = new Date(returnDueAt);
   const now = new Date();
-  // const isOverdue = new Date(returnDueAt) < now
-
+  const router = useRouter();
   const isOverdue = isDateOverdue(returnDueAt);
+
   console.log("Return due date:", returnDueDate);
   console.log("Current date:", now);
   console.log("Is overdue:", isOverdue);
@@ -66,6 +69,7 @@ export default function ReturnsBox({ items, pickupAt, returnDueAt }: BorrowsBoxP
           <button
             className="px-8 pt-2 rounded-full border-2 border-primary text-btn text-white bg-[var(--secondary-1)] inline-flex items-center justify-center"
             style={{ boxShadow: "5px 5px 0 var(--neutral-dark)" }}
+            onClick={() => router.push(`/user/return/confirm/${borrowId}`)}
           >
             Mark Returned
           </button>

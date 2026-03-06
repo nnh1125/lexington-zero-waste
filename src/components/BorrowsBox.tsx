@@ -1,3 +1,5 @@
+import { useRouter } from "next/navigation";
+
 type ItemType = {
   dishwareId: string;
   dishware: {
@@ -22,7 +24,8 @@ function formatDate(timestamp: string | Date): string {
 }
 
 export default function BorrowsBox({ items, pickupAt, returnDueAt }: BorrowsBoxProps) {
-  
+  const router = useRouter();
+
   return (
     <div className="w-full">
       <div className="flex flex-col gap-4 py-4 px-8 border-2 border-gray-300 rounded-lg">

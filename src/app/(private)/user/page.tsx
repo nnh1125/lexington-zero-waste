@@ -141,6 +141,7 @@ export default function UserHome() {
                     <div className="flex justify-between items-center">
                         {data?.map((borrow) => (new Date(borrow.returnDueAt) <= new Date() ? (<ReturnsBox 
                           key={borrow.id}
+                          borrowId={borrow.id}
                           items={borrow.items}
                           pickupAt={borrow.pickupAt}
                           returnDueAt={borrow.returnDueAt}
