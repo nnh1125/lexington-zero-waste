@@ -138,9 +138,11 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
     // availableQty = total available to borrow (qtyTotal)
     const unitSize = 10;
     const availableQty = item.qtyTotal;
+    const alreadyInCart = (items[item.id] || 0) * unitSize;
+    const remainingQty = availableQty - alreadyInCart;
     const quantityOptions: number[] = [];
     if (unitSize > 0) {
-        for (let qty = unitSize; qty <= availableQty; qty += unitSize) {
+        for (let qty = unitSize; qty <= remainingQty; qty += unitSize) {
             quantityOptions.push(qty);
         }
     }
@@ -165,8 +167,15 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                 </div>
                 <div className="flex-1" />
                 {/* Cart thumbnails - show item pictures when they have one; otherwise just the count */}
+                {isInCart && (
+                    <img
+                        src={item.primaryImageUrl || ceramicplates.src}
+                        alt={item.name}
+                        className="w-10 h-10 object-cover rounded border border-white/50"
+                    />
+                )}
                 {totalItems > 0 && (() => {
-                    const itemsWithPics = cartThumbnails.filter((d) => d.primaryImageUrl);
+                    const itemsWithPics = cartThumbnails.filter((d) => d.primaryImageUrl && d.id !== item.id);
                     if (itemsWithPics.length === 0) return null;
                     return (
                         <div className="flex items-center gap-2">
@@ -189,7 +198,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                     <div className="text-white font-bold text-[18px]">{totalItems} Items</div>
                     <button
                         onClick={() => router.push('/user/borrow/confirm')}
-                        className="bg-gray-200 text-black px-4 py-2 font-display rounded border border-black"
+                        className={`px-4 py-2 font-display rounded border border-black transition-colors ${isInCart ? "bg-accent-1 border-primary shadow-[4px_4px_0_0_#08455A] text-black" : "bg-gray-200 text-black"}`}
                     >
                         Confirm Borrow
                     </button>
@@ -238,7 +247,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                             <div className="flex flex-col p-[1vh] items-start gap-[5vh] self-stretch w-[48vw]">
                                 <img 
                                     className="w-[45vw] h-auto object-cover border border-gray-300 rounded-lg font-sans text-sub" 
-                                    src={ceramicplates.src}
+                                    src={item.primaryImageUrl || ceramicplates.src}
                                 />
                                 <p className="text-[18px] font-normal leading-normal">
                                     {item.description || "No description available"}
