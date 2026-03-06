@@ -2,12 +2,32 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import InventoryItems from "./InventoryItems";
-import { parse } from "path";
+import { useBorrowCart } from "@/lib/store/useBorrowCart";
+
+function formatDateRange(start: string, end: string): string {
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  try {
+    const [sy, sm, sd] = start.split("-").map(Number);
+    const [ey, em, ed] = end.split("-").map(Number);
+    return `${months[sm - 1] || ""} ${sd}, ${sy} - ${months[em - 1] || ""} ${ed}, ${ey}`;
+  } catch {
+    return "Select dates";
+  }
+}
 
 export default function Page() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const items = useBorrowCart((s) => s.items);
+  const setDates = useBorrowCart((s) => s.setDates);
+  const totalItems = Object.values(items).reduce((sum, qty) => sum + qty, 0);
+  const cartItemIds = Object.entries(items)
+    .filter(([, qty]) => qty > 0)
+    .map(([id]) => id);
+
+  const [cartThumbnails, setCartThumbnails] = useState<{ id: string; name: string; primaryImageUrl: string | null }[]>([]);
   const unitsPerPage = 5;
   const [nameFilter, setNameFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -79,6 +99,25 @@ const fetchCategories = async () => {
       console.error('Error in fetchMaterials:', error);
     }
   };
+  // Sync dates from URL to cart
+  useEffect(() => {
+    const start = searchParams.get("start");
+    const end = searchParams.get("end");
+    if (start && end) setDates(start, end);
+  }, [searchParams, setDates]);
+
+  // Fetch cart items for thumbnails (only when cart has items with qty > 0)
+  useEffect(() => {
+    if (cartItemIds.length === 0) {
+      setCartThumbnails([]);
+      return;
+    }
+    fetch(`/api/dishware?ids=${cartItemIds.join(",")}`)
+      .then((r) => r.json())
+      .then((data) => setCartThumbnails(Array.isArray(data) ? data.map((d: Record<string, unknown>) => ({ id: d.id as string, name: d.name as string, primaryImageUrl: (d.primaryImageUrl as string | null) ?? null })) : []))
+      .catch(() => setCartThumbnails([]));
+  }, [cartItemIds.join(",")]);
+
   // an array of buttons for page selection
   const numberOfPages = Array.from({ length: totalPages || 1 }, (_, index) => index + 1);
 
@@ -128,7 +167,9 @@ const fetchCategories = async () => {
     .map((dish: any) => (
       <InventoryItems 
         key={dish.id} 
-        dish={dish} 
+        dish={dish}
+        startDate={searchParams.get("start")}
+        endDate={searchParams.get("end")}
       />
     ));
   
@@ -158,11 +199,15 @@ const fetchCategories = async () => {
     <main className="min-h-screen min-w-screen text-black flex flex-col"
     style={{ backgroundImage: `url(${"/blueutensils.svg"})` }}>
       {/* Green Banner */}
-      <div className="bg-secondary px-8 py-4 flex items-center justify-between width-[100vw]">
-        <div className=" flex flex-row items-end gap-6 ">
-          <div className="flex flex-col justify-end">
-            <p className="text-white text-xs pb-1">Borrowing</p>
-            <span className="text-white text-lg font-display text-btn ">{parseDates(startDate, endDate)}</span>
+      <div className="bg-secondary px-8 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-6">
+          <div>
+            <p className="text-white text-xs">Borrowing</p>
+            <span className="text-white text-lg font-medium">
+              {searchParams.get("start") && searchParams.get("end")
+                ? formatDateRange(searchParams.get("start")!, searchParams.get("end")!)
+                : "Select dates"}
+            </span>
           </div>
           <button className="text-white text-sm underline flex items-center gap-1 self-end pb-2"
                   onClick={() => router.push('/user/borrow/dates')}>
@@ -171,13 +216,36 @@ const fetchCategories = async () => {
               <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
               <path d="m15 5 4 4"/>
             </svg>
-          </button>
+          </Link>
         </div>
         <div className="flex items-center gap-4">
-          <span className="text-white text-lg font-medium">0 Items</span>
+          {/* Cart thumbnails - show item pictures when they have one; otherwise just the count */}
+          {totalItems > 0 && (() => {
+            const itemsWithPics = cartThumbnails.filter((d) => d.primaryImageUrl);
+            if (itemsWithPics.length === 0) {
+              return null; // No pictures: "N Items" text is the only indicator
+            }
+            return (
+              <div className="flex items-center gap-2">
+                {itemsWithPics.length > 3 ? (
+                  <span className="text-white font-bold text-sm bg-white/20 rounded-full w-8 h-8 flex items-center justify-center">+{totalItems}</span>
+                ) : (
+                  itemsWithPics.slice(0, 3).map((d) => (
+                    <img
+                      key={d.id}
+                      src={d.primaryImageUrl!}
+                      alt={d.name}
+                      className="w-8 h-8 object-cover rounded border border-white/50"
+                    />
+                  ))
+                )}
+              </div>
+            );
+          })()}
+          <span className="text-white text-lg font-medium">{totalItems} Items</span>
           <button
             className="bg-white text-secondary font-semibold px-4 py-2 rounded-full hover:bg-gray-100"
-            onClick={() => router.push('/user/borrow/checkout')}
+            onClick={() => router.push('/user/borrow/confirm')}
           >
             Confirm Borrow
           </button>

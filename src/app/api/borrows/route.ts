@@ -101,7 +101,7 @@ export async function GET(req: NextRequest) {
     // Filter by status
     const statusFilters = [];
     if (currentBorrows) {
-      statusFilters.push("active");
+      statusFilters.push("active", "approved");
     }
     if (pastBorrows) {
       statusFilters.push("completed");

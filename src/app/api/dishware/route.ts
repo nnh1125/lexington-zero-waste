@@ -13,8 +13,14 @@ export async function GET(req: NextRequest) {
     const amountAvailable = searchParams.get("amountAvailable");
     const category = searchParams.get("category");
     const name = searchParams.get("name");
+    const idsParam = searchParams.get("ids"); // comma-separated ids
 
     const where: Record<string, unknown> = {};
+
+    if (idsParam) {
+      const ids = idsParam.split(",").map((s) => s.trim()).filter(Boolean);
+      if (ids.length > 0) where.id = { in: ids };
+    }
 
     if (materials.length > 0) {
       where.material = { in: materials };
@@ -47,9 +53,13 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(filtered, { status: 200 });
   } catch (error) {
-    console.error("Error fetching dishware:", error);
+    const err = error instanceof Error ? error : new Error(String(error));
+    console.error("Error fetching dishware:", err);
     return NextResponse.json(
-      { error: "Failed to fetch dishware." },
+      {
+        error: "Failed to fetch dishware.",
+        ...(process.env.NODE_ENV !== "production" && { details: err.message }),
+      },
       { status: 500 }
     );
   }
