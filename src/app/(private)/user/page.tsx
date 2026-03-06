@@ -32,14 +32,15 @@ export default function UserHome() {
 
      useEffect(() => {
         async function fetchData() {
-          const res = await fetch("../../api/borrows?limit=5");
+          const res = await fetch("/api/borrows?limit=5");
           const json = await res.json();
-          setData(json);
-          if (json.length === 0) {
+          const borrows = Array.isArray(json) ? json : [];
+          setData(borrows);
+          if (borrows.length === 0) {
             sethasBorrows(false);
           }
           const today = new Date();
-          const hasReturnToday = json.some((borrow: Borrow) => {
+          const hasReturnToday = borrows.some((borrow: Borrow) => {
             const returnDueDate = new Date(borrow.returnDueAt);
             console.log("Checking borrow:", borrow);
             console.log("Return due date:", returnDueDate);
@@ -64,7 +65,7 @@ export default function UserHome() {
             
             console.log('Syncing user data:', signupData);
             
-            await fetch('http://localhost:3000/api/users', {
+            await fetch('/api/users', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

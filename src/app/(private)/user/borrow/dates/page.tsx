@@ -69,7 +69,7 @@ export default function UserHome() {
             
             console.log('Syncing user data:', signupData);
             
-            await fetch('http://localhost:3000/api/users', {
+            await fetch('/api/users', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
