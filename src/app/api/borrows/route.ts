@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
+import { BorrowStatus } from "@/generated/prisma";
+import type { Prisma } from "@/generated/prisma";
 
 export async function GET(req: NextRequest) {
   try {
@@ -18,9 +20,9 @@ export async function GET(req: NextRequest) {
     }
 
     // Find the user by their Clerk ID
-    let user = await prisma.user.findUnique({
-      where: { clerkId },
-    });
+    let user = clerkId
+      ? await prisma.user.findUnique({ where: { clerkId } })
+      : null;
 
     // If not found by clerkId, try by Prisma ID
     if (!user) {
@@ -49,7 +51,7 @@ export async function GET(req: NextRequest) {
     const sortOrder = searchParams.get("sortOrder") === "asc" ? "asc" : "desc";
 
     // Build where clause
-    const where: any = {};
+    const where: Prisma.BorrowWhereInput = {};
 
     // If not admin, only show user's own borrows
     if (!isAdmin) {
@@ -89,22 +91,18 @@ export async function GET(req: NextRequest) {
 
     // Filter by borrow end date
     if (borrowEndDate) {
-      if (where.returnDueAt) {
-        where.returnDueAt.lte = new Date(borrowEndDate);
-      } else {
-        where.returnDueAt = {
-          lte: new Date(borrowEndDate),
-        };
-      }
+      where.returnDueAt = {
+        lte: new Date(borrowEndDate),
+      };
     }
 
     // Filter by status
-    const statusFilters = [];
+    const statusFilters: (typeof BorrowStatus)[keyof typeof BorrowStatus][] = [];
     if (currentBorrows) {
-      statusFilters.push("active", "approved");
+      statusFilters.push(BorrowStatus.active, BorrowStatus.approved);
     }
     if (pastBorrows) {
-      statusFilters.push("completed");
+      statusFilters.push(BorrowStatus.completed);
     }
 
     if (statusFilters.length > 0) {
@@ -125,9 +123,9 @@ export async function GET(req: NextRequest) {
 
 
     return NextResponse.json(borrows);
-  } catch (error: any) {
-    console.error("GET_BORROWS_ERROR:", error.message);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    console.error("GET_BORROWS_ERROR:", error instanceof Error ? error.message : String(error));
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 500 });
   }
 }
 
@@ -189,7 +187,7 @@ export async function POST(req: NextRequest) {
           returnDueAt: new Date(returnDueAt),
           status: "approved",
           items: {
-            create: items?.map((i: any) => ({
+            create: items?.map((i: { dishwareId: string; qtyRequested: number }) => ({
               dishwareId: i.dishwareId,
               qtyRequested: i.qtyRequested,
             })) || [],
@@ -200,8 +198,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result, { status: 201 });
 
-  } catch (error: any) {
-    console.error("POST_BORROW_ERROR:", error.message);
-    return NextResponse.json({ error: error.message }, { status: 400 });
+  } catch (error: unknown) {
+    console.error("POST_BORROW_ERROR:", error instanceof Error ? error.message : String(error));
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 400 });
   }
 }

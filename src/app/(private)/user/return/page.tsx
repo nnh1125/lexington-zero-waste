@@ -1,12 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
+type DishwareImage = {
+    name: string;
+    primaryImageUrl?: string | null;
+    imageUrls?: string[];
+};
+
+type BorrowItemWithDishware = {
+    id: string;
+    qtyRequested: number;
+    dishware?: DishwareImage;
+};
+
+type BorrowWithItems = {
+    id: string;
+    items?: BorrowItemWithDishware[];
+    pickupAt: string;
+    returnDueAt: string;
+};
 import { useRouter } from "next/navigation";
 import plates from "./plates.png"
 
 export default function Page() {
     const [selectedBorrowId, setSelectedBorrowId] = useState<string | null>(null);
-    const [borrows, setBorrows] = useState<any[]>([]);
+    const [borrows, setBorrows] = useState<BorrowWithItems[]>([]);
     const router = useRouter();
 
     //const TEST_USER_ID = "your-test-user-id-here"; 
@@ -84,10 +103,10 @@ export default function Page() {
 
                             {/* Items List */}
                             <div className="flex flex-col-reverse space-y-reverse space-y-4 pb-5 pt-5 border-t">
-                                {borrow.items?.map((item: any) => (
+                                {borrow.items?.map((item: BorrowItemWithDishware) => (
                                     <div key={item.id} className="flex items-center gap-4">
                                         <img 
-                                            src={plates.src} 
+                                            src={item.dishware?.primaryImageUrl || item.dishware?.imageUrls?.[0] || plates.src} 
                                             alt={item.dishware?.name || 'Item'} 
                                             className="w-[50px] h-[50px] object-cover rounded-[10px] border border-[#CCCECF] p-0.5" 
                                             style={{ boxShadow: '0px 0px 4px 0px rgba(17, 21, 22, 0.25)' }} 

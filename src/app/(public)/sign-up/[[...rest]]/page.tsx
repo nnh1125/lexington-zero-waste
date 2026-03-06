@@ -5,7 +5,6 @@ import * as Clerk from '@clerk/elements/common'
 import * as SignUp from '@clerk/elements/sign-up'
 import { useSignUp } from "@clerk/nextjs";
 import bg from '../../bg_food.png'
-import { useRouter } from 'next/navigation'
 import { useState } from "react";
 import {
   SignedIn,

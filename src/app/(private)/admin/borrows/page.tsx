@@ -2,6 +2,17 @@
 
 import { useState, useEffect } from "react";
 import BorrowCard, { BorrowRecord } from "@/components/BorrowsCard";
+
+type ApiBorrowItem = { id: string; qtyRequested: number; dishware?: { name?: string } | null };
+type ApiBorrow = {
+  id: string;
+  pickupAt: string;
+  returnDueAt: string;
+  status: string;
+  notes?: string;
+  user?: { name?: string; email?: string; phone?: string };
+  items: ApiBorrowItem[];
+};
 import bg from "./Green_Utensils.svg";
 
 export default function TrackBorrowsCardsSection() {
@@ -36,7 +47,7 @@ export default function TrackBorrowsCardsSection() {
       const res = await fetch(`/api/borrows?${params.toString()}`);
       const data = await res.json();
 
-      const formatted: BorrowRecord[] = data.map((b: any) => ({
+      const formatted: BorrowRecord[] = data.map((b: ApiBorrow) => ({
         id: b.id,
         borrowerName: b.user?.name ?? "Unknown",
 
@@ -54,7 +65,7 @@ export default function TrackBorrowsCardsSection() {
         email: b.user?.email ?? "",
         phone: b.user?.phone ?? "",
 
-        items: b.items.map((i: any) => ({
+        items: b.items.map((i: ApiBorrowItem) => ({
           id: i.id,
           name: i.dishware?.name ?? "",
           qty: i.qtyRequested,

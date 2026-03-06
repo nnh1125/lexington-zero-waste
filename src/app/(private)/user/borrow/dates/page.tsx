@@ -8,25 +8,27 @@ import { useRouter } from "next/navigation";
 export default function UserHome() {
     const { user, isLoaded } = useUser();
     const [syncComplete, setSyncComplete] = useState(false);
-    let [duration, setDuration] = useState(1);
+    const [duration, setDuration] = useState(1);
     const [show, setShow] = useState(false);
     const router = useRouter();
 
         function incrementDuration() {
-        duration = duration + 1;
-        setDuration(duration);
-            if (duration > 1) {
-                setShow(true);
-            }
+        setDuration((prev) => {
+            const next = prev + 1;
+            setShow(next > 1);
+            return next;
+        });
         }
         function decrementDuration() {
-            if (duration > 1) {
-                duration = duration - 1;
-                setDuration(duration);
+        setDuration((prev) => {
+            if (prev > 1) {
+                const next = prev - 1;
+                setShow(next > 1);
+                return next;
             }
-            if (duration <= 1) {
-                setShow(false);
-            }
+            setShow(false);
+            return prev;
+        });
         }
     
     const [pickupDate, setPickupDate] = useState('');

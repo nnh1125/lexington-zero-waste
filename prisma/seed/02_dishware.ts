@@ -4,14 +4,15 @@
  * pnpm db:seed:dishware
  */
 
-import { PrismaClient } from "../../src/generated/prisma"; 
+import { PrismaClient } from "../../src/generated/prisma";
+import type { Prisma } from "../../src/generated/prisma";
 
 const db = new PrismaClient();
 const log = (msg: string) => console.log("seeds", msg);
 
 async function findOrCreateDishByName(
   name: string,
-  data: any
+  data: Omit<Prisma.DishwareCreateInput, "name">
 ) {
   const existing = await db.dishware.findFirst({ where: { name } });
   if (existing) return existing;

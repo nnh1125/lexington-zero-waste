@@ -6,13 +6,13 @@ type DishProps = {
   dish: {
     id: string;
     name: string;
-    category: string;
+    category?: string | null;
     material?: string | null;
     size?: string | null;
     location?: string | null;
     primaryImageUrl?: string | null;
-    qtyAvailableForDates?: string | null;
-    qtyAvailable?: string | null;
+    qtyAvailableForDates?: number | string | null;
+    qtyAvailable?: number | string | null;
     description?: string | null;
     qtyTotal: number;
     qtyBorrowed: number;
@@ -23,7 +23,6 @@ type DishProps = {
 
 export default function InventoryItems({ dish, startDate, endDate }: DishProps) {
   const router = useRouter();
-  const available = dish.qtyTotal - dish.qtyBorrowed;
 
   const handleViewDetails = () => {
     const params = new URLSearchParams();

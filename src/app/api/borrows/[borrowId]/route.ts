@@ -4,9 +4,11 @@ import { auth } from "@clerk/nextjs/server";
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { borrowId: string } }
+  { params }: { params: Promise<{ borrowId: string }> }
 ) {
   try {
+    const { borrowId } = await params;
+
     // 1. Auth check
     const { userId: clerkIdFromAuth } = await auth();
     const body = await req.json();
@@ -18,8 +20,6 @@ export async function PATCH(
     if (!clerkId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-
-    const { borrowId } = params;
     const { status, notes, pickupAt, returnDueAt } = body;
 
     // 2. Update the record
@@ -38,12 +38,12 @@ export async function PATCH(
     });
 
     return NextResponse.json(updatedBorrow);
-  } catch (error: any) {
-    console.error("PATCH_BORROW_ERROR:", error.message);
+  } catch (error: unknown) {
+    console.error("PATCH_BORROW_ERROR:", error instanceof Error ? error.message : String(error));
     // If the ID is invalid or not found, Prisma throws a specific error
-    if (error.code === 'P2025') {
+    if (error && typeof error === "object" && "code" in error && error.code === "P2025") {
         return NextResponse.json({ error: "Borrow ID not found" }, { status: 404 });
     }
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 500 });
   }
 }

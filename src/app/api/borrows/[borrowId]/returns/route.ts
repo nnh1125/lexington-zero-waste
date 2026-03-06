@@ -95,9 +95,11 @@ export async function POST(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { borrowId: string } }
+  { params }: { params: Promise<{ borrowId: string }> }
 ) {
   try {
+    const { borrowId } = await params;
+
     // 1. Authentication
     const authResult = await auth();
     let userId = authResult.userId;
@@ -113,7 +115,6 @@ export async function PATCH(
 
     const body = await req.json();
     const { hasIssues, isClean } = body;
-    const { borrowId } = params;
 
     // 2. Validate Request Body
     if (hasIssues === undefined || isClean === undefined) {
@@ -168,19 +169,20 @@ export async function PATCH(
 
     return NextResponse.json(result, { status: 200 });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("RETURN_API_ERROR:", error);
 
-    if (error.message === "BORROW_NOT_FOUND") {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg === "BORROW_NOT_FOUND") {
       return NextResponse.json({ error: "Borrow record not found" }, { status: 404 });
     }
     
-    if (error.message.startsWith("INVALID_STATUS")) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (msg.startsWith("INVALID_STATUS")) {
+      return NextResponse.json({ error: msg }, { status: 400 });
     }
 
     return NextResponse.json(
-      { error: "Internal Server Error", details: error.message },
+      { error: "Internal Server Error", details: msg },
       { status: 500 }
     );
   }

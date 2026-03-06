@@ -77,13 +77,13 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(results);
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     // Detailed error logging for incremental debugging
     console.error("DEBUG_LOG:", error);
     return NextResponse.json(
       { 
         error: "Internal Error", 
-        message: error.message,
+        message: error instanceof Error ? error.message : String(error),
         hint: "If error mentions 'Unknown argument category', check your schema.prisma and run npx prisma generate" 
       },
       { status: 500 }

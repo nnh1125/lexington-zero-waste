@@ -29,7 +29,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
         { status: 403 }
       );
     }
-  } catch (_error) {
+  } catch {
     return NextResponse.json({ error: 'Authentication required for this operation.' }, { status: 401 });
   }
 

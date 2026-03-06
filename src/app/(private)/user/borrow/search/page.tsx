@@ -6,6 +6,21 @@ import Link from "next/link";
 import InventoryItems from "./InventoryItems";
 import { useBorrowCart } from "@/lib/store/useBorrowCart";
 
+type DishItem = {
+  id: string;
+  name: string;
+  category?: string | null;
+  material?: string | null;
+  size?: string | null;
+  location?: string | null;
+  primaryImageUrl?: string | null;
+  qtyAvailableForDates?: number | null;
+  qtyAvailable?: number | null;
+  description?: string | null;
+  qtyTotal: number;
+  qtyBorrowed: number;
+};
+
 function formatDateRange(start: string, end: string): string {
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   try {
@@ -161,10 +176,10 @@ const fetchCategories = async () => {
       fetchDishware();
     }, []); 
   const startIndex = (currentPage - 1) * unitsPerPage;
-  
-    const currentUnits = (Array.isArray(dishware) ? dishware : [])
+
+  const currentUnits = ((Array.isArray(dishware) ? dishware : []) as DishItem[])
     .slice(startIndex, startIndex + unitsPerPage)
-    .map((dish: any) => (
+    .map((dish) => (
       <InventoryItems 
         key={dish.id} 
         dish={dish}

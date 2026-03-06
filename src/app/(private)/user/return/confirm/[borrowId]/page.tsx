@@ -1,16 +1,34 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
+type DishwareImage = {
+    name: string;
+    primaryImageUrl?: string | null;
+    imageUrls?: string[];
+};
+
+type BorrowItemWithDishware = {
+    id: string;
+    qtyRequested: number;
+    dishware?: DishwareImage;
+};
+
+type BorrowWithItems = {
+    id: string;
+    items: BorrowItemWithDishware[];
+};
 import { useRouter, useParams } from "next/navigation";
 
 import bg from "../../../../page_background.png";
+import plates from "../../plates.png";
 
 export default function Page() {
     const router = useRouter();
     const params = useParams();
     const borrowId = params.borrowId as string;
 
-    const [borrow, setBorrow] = useState<any>(null);
+    const [borrow, setBorrow] = useState<BorrowWithItems | null>(null);
     const [hasIssues, setHasIssues] = useState<boolean | null>(null);
     const [isClean, setIsClean] = useState<boolean | null>(null);
     const [loading, setLoading] = useState(false);
@@ -19,7 +37,7 @@ export default function Page() {
         async function fetchBorrow() {
             const res = await fetch("/api/borrows");
             const data = await res.json();
-            const found = data.find((b: any) => b.id === borrowId);
+            const found = data.find((b: BorrowWithItems) => b.id === borrowId);
             setBorrow(found);
         }
 
@@ -72,13 +90,13 @@ export default function Page() {
 
                 {/* Items List */}
                 <div className="space-y-4 mb-8 pb-5 pt-5 border-t border-b">
-                    {borrow.items.map((item: any) => (
+                    {borrow.items.map((item: BorrowItemWithDishware) => (
                         <div key={item.id} className="flex items-center gap-4">
                             <img
                                 src={
                                     item.dishware?.primaryImageUrl ||
                                     item.dishware?.imageUrls?.[0] ||
-                                    "/images/placeholder.png"
+                                    plates.src
                                 }
                                 alt={item.dishware?.name}
                                 className="w-[50px] h-[50px] object-cover rounded-[10px] border border-[#CCCECF] p-0.5"

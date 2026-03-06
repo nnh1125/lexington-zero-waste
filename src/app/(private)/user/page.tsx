@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ReturnsBox from "@/components/ReturnsBox";
-import { set } from "lodash";
 
 type ItemType = {
   dishwareId: string;
@@ -23,15 +22,6 @@ type Borrow = {
   pickupAt: string;
   returnDueAt: string;
 }
-
-function formatDate(timestamp: string | Date): string {
-  return new Date(timestamp).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
 
 export default function UserHome() {
     const { user, isLoaded } = useUser();

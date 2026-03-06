@@ -1,11 +1,6 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
-type CartItem = {
-  itemId: string
-  quantity: number
-}
-
 type BorrowCartState = {
   startDate: string | null
   endDate: string | null

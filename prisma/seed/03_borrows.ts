@@ -8,7 +8,7 @@ async function main() {
 
   // 1. Get a borrower and dishware
   const user = await db.user.findFirst({ 
-    where: { role: Role.BORROWER } 
+    where: { role: Role.borrower } 
   });
 
   const dishwareItems = await db.dishware.findMany({ take: 2 });
@@ -23,11 +23,10 @@ async function main() {
   await db.borrow.create({
     data: {
       userId: user.id,
-      purpose: purpose,
+      notes: purpose,
       pickupAt: new Date(),
       returnDueAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      // Fix: Ensure status is explicitly set from the Enum
-      status: BorrowStatus.PENDING, 
+      status: BorrowStatus.approved, 
       items: {
         create: dishwareItems.map((item) => ({
           dishwareId: item.id,
