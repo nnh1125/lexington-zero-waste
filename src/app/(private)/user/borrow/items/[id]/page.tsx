@@ -59,6 +59,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
     const [cartThumbnails, setCartThumbnails] = useState<Dishware[]>([]);
     const [relatedItems, setRelatedItems] = useState<Dishware[]>([]);
     const [relatedScrollIndex, setRelatedScrollIndex] = useState(0);
+    const [selectedQty, setSelectedQty] = useState<number>(0);
 
     // Sync dates from URL to cart
     useEffect(() => {
@@ -103,6 +104,13 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
         }
     }, [id]);
 
+    // Initialize selectedQty to the first valid quantity option when item loads
+    useEffect(() => {
+        if (!item) return;
+        const unitSize = item.qtyTotal + (item.qtyBorrowed || 0);
+        if (unitSize > 0) setSelectedQty(unitSize);
+    }, [item?.id]);
+
     // Fetch related items (same category, exclude current)
     useEffect(() => {
         if (!item?.category) {
@@ -126,6 +134,19 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
         return <div className="bg-white min-h-screen min-w-screen text-black flex flex-col items-center justify-center">Item not found</div>;
     }
 
+    // unitSize = the "available in units of X" number (step size for borrowing)
+    // availableQty = total available to borrow (qtyTotal)
+    const unitSize = 10;
+    const availableQty = item.qtyTotal;
+    const alreadyInCart = (items[item.id] || 0) * unitSize;
+    const remainingQty = availableQty - alreadyInCart;
+    const quantityOptions: number[] = [];
+    if (unitSize > 0) {
+        for (let qty = unitSize; qty <= remainingQty; qty += unitSize) {
+            quantityOptions.push(qty);
+        }
+    }
+
     return (
         <div className="bg-white min-h-screen min-w-screen text-black flex flex-col">
             {/* header */}
@@ -146,8 +167,15 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                 </div>
                 <div className="flex-1" />
                 {/* Cart thumbnails - show item pictures when they have one; otherwise just the count */}
+                {isInCart && (
+                    <img
+                        src={item.primaryImageUrl || ceramicplates.src}
+                        alt={item.name}
+                        className="w-10 h-10 object-cover rounded border border-white/50"
+                    />
+                )}
                 {totalItems > 0 && (() => {
-                    const itemsWithPics = cartThumbnails.filter((d) => d.primaryImageUrl);
+                    const itemsWithPics = cartThumbnails.filter((d) => d.primaryImageUrl && d.id !== item.id);
                     if (itemsWithPics.length === 0) return null;
                     return (
                         <div className="flex items-center gap-2">
@@ -170,7 +198,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                     <div className="text-white font-bold text-[18px]">{totalItems} Items</div>
                     <button
                         onClick={() => router.push('/user/borrow/confirm')}
-                        className="bg-gray-200 text-black px-4 py-2 font-display rounded border border-black"
+                        className={`px-4 py-2 font-display rounded border border-black transition-colors ${isInCart ? "bg-accent-1 border-primary shadow-[4px_4px_0_0_#08455A] text-black" : "bg-gray-200 text-black"}`}
                     >
                         Confirm Borrow
                     </button>
@@ -218,17 +246,17 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                         <div className="flex flex-col w-[55vw] gap-[5vh] opacity-100">
                             <div className="flex flex-col p-[1vh] items-start gap-[5vh] self-stretch w-[48vw]">
                                 <img 
-                                    className="w-[45vw] h-auto object-cover border border-gray-300 rounded-lg shadow-[0_0_4px_0_#CCCECF] font-sans text-sub" 
-                                    src={ceramicplates.src}
+                                    className="w-[45vw] h-auto object-cover border border-gray-300 rounded-lg font-sans text-sub" 
+                                    src={item.primaryImageUrl || ceramicplates.src}
                                 />
                                 <p className="text-[18px] font-normal leading-normal">
                                     {item.description || "No description available"}
                                 </p>
                                 <div className="flex flex-row py-[1vh] justify-between gap-[1vw] self-stretch">
-                                    <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
-                                        <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Item Type</p>
+                                    {/* <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
+                                        <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Select Quantity</p>
                                         <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.category || "[No Category]"}</p>
-                                    </div>
+                                    </div> */}
                                     <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                         <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Available</p>
                                         <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.qtyTotal + (item.qtyBorrowed || 0) || 0}</p>
@@ -266,29 +294,31 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                     <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" fill="none">
                                         <path fillRule="evenodd" clipRule="evenodd" d="M15 2.5C8.09625 2.5 2.5 8.09625 2.5 15C2.5 21.9037 8.09625 27.5 15 27.5C21.9037 27.5 27.5 21.9037 27.5 15C27.5 8.09625 21.9037 2.5 15 2.5ZM15 8.75C15.3315 8.75 15.6495 8.8817 15.8839 9.11612C16.1183 9.35054 16.25 9.66848 16.25 10V16.25C16.25 16.5815 16.1183 16.8995 15.8839 17.1339C15.6495 17.3683 15.3315 17.5 15 17.5C14.6685 17.5 14.3505 17.3683 14.1161 17.1339C13.8817 16.8995 13.75 16.5815 13.75 16.25V10C13.75 9.66848 13.8817 9.35054 14.1161 9.11612C14.3505 8.8817 14.6685 8.75 15 8.75ZM16.25 20C16.25 19.6685 16.1183 19.3505 15.8839 19.1161C15.6495 18.8817 15.3315 18.75 15 18.75C14.6685 18.75 14.3505 18.8817 14.1161 19.1161C13.8817 19.3505 13.75 19.6685 13.75 20C13.75 20.3315 13.8817 20.6495 14.1161 20.8839C14.3505 21.1183 14.6685 21.25 15 21.25C15.3315 21.25 15.6495 21.1183 15.8839 20.8839C16.1183 20.6495 16.25 20.3315 16.25 20Z" fill="#666A6C"/>
                                     </svg>
-                                    Available in units of {item.qtyTotal + (item.qtyBorrowed || 0) || 0}
+                                    Available in units of {unitSize}
                                 </div>
                                 <div className="flex flex-col font-sans w-[100%] gap-1 text-base">
-                                    <p>Item Type</p>
-                                    <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[100%] justify-between">
-                                        <select 
-                                            className="appearance-none w-full"
+                                    <p>Select Quantity</p>
+                                    <div className="flex items-center h-[5vh] w-[100%] justify-between">
+                                        <select
+                                            className="border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[100%]"
+                                            value={selectedQty}
+                                            onChange={(e) => setSelectedQty(Number(e.target.value))}
                                         >
-                                            <option value="">Select type</option>
-                                            <option value="Glassware">Glassware</option>
-                                            <option value="Dishware">Dishware</option>
-                                            <option value="Silverware">Silverware</option>
-                                            <option value="Tablecloths">Tablecloths</option>
-                                            <option value="Pitchers/Dispensers">Pitchers/Dispensers</option>
-                                            <option value="Plastic Foodware">Plastic Foodware</option>
-                                            <option value="Other">Other</option>
+                                            {quantityOptions.length > 0 ? (
+                                                quantityOptions.map((qty) => (
+                                                    <option key={qty} value={qty}>{qty}</option>
+                                                ))
+                                            ) : (
+                                                <option value={0}>None available</option>
+                                            )}
                                         </select>
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        {/* <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                             <path d="M19 9L12 16L5 9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                        </svg>
+                                        </svg> */}
                                     </div>
                                     <button
                                         onClick={() => addItem(item.id)}
+                                        disabled={quantityOptions.length === 0}
                                         className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
                                     >
                                         {isInCart ? "Add Again" : "Add to Borrow"}
