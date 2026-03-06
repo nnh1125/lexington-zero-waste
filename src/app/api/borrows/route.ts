@@ -153,8 +153,11 @@ export async function POST(req: NextRequest) {
       
       if (!user) throw new Error(`User with ID ${clerkId} not found in DB.`);
 
-      // 2. Validate Items (Only if items are provided)
+      // 2. Validate Items - use same availability logic as search (date overlap + status)
       if (items && items.length > 0) {
+        const newPickup = new Date(pickupAt);
+        const newReturn = new Date(returnDueAt);
+
         for (const item of items) {
           const { dishwareId, qtyRequested } = item;
 
@@ -164,16 +167,24 @@ export async function POST(req: NextRequest) {
           });
           if (!dish) throw new Error(`Dishware ${dishwareId} not found.`);
 
-          const aggregate = await tx.borrowItem.aggregate({
+          // Only count borrows that OVERLAP our dates AND are approved/active/returned
+          const overlappingBookings = await tx.borrowItem.aggregate({
             _sum: { qtyRequested: true },
-            where: { dishwareId }
+            where: {
+              dishwareId,
+              borrow: {
+                status: { in: [BorrowStatus.approved, BorrowStatus.active, BorrowStatus.returned] },
+                pickupAt: { lte: newReturn },
+                returnDueAt: { gte: newPickup },
+              },
+            },
           });
 
-          const committed = aggregate._sum.qtyRequested || 0;
-          const realTimeAvailable = dish.qtyTotal - committed;
+          const bookedQty = overlappingBookings._sum.qtyRequested || 0;
+          const available = dish.qtyTotal - bookedQty;
 
-          if (realTimeAvailable < qtyRequested) {
-            throw new Error(`${dish.name} is fully booked. Available: ${realTimeAvailable}`);
+          if (available < qtyRequested) {
+            throw new Error(`${dish.name} is fully booked. Available: ${available}`);
           }
         }
       }
