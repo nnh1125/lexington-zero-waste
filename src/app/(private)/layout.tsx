@@ -10,3 +10,4 @@ export default async function PrivateLayout({ children }: { children: React.Reac
     </div>
   );
 }
+
