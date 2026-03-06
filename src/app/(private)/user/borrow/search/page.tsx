@@ -38,6 +38,8 @@ export default function Page() {
   const [materialsList, setMaterialsList] = useState<string[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
+  const [startDate, setStartDate] = useState(searchParams.get("start") || "");
+  const [endDate, setEndDate] = useState(searchParams.get("end") || "");
 
 const fetchCategories = async () => {
     try {
@@ -171,8 +173,30 @@ const fetchCategories = async () => {
       />
     ));
   
+  const parseDates = (start: string, end: string) => {
+    if (!start || !end) return "Select Dates";
+    
+    const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      return "Invalid Dates";
+    }
+    
+    const startText = startDate.toLocaleDateString('en-US', options);
+    const endText = endDate.toLocaleDateString('en-US', options);
+    const sameYear = startDate.getFullYear() === endDate.getFullYear();
+    
+    if (sameYear) {
+      return `${startText} - ${endText}, ${startDate.getFullYear()}`;
+    } else {
+      return `${startText}, ${startDate.getFullYear()} - ${endText}, ${endDate.getFullYear()}`;
+    }
+  }
+  
   return (
-    <main className="min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]]"
+    <main className="min-h-screen min-w-screen text-black flex flex-col"
     style={{ backgroundImage: `url(${"/blueutensils.svg"})` }}>
       {/* Green Banner */}
       <div className="bg-secondary px-8 py-4 flex items-center justify-between">
@@ -185,7 +209,9 @@ const fetchCategories = async () => {
                 : "Select dates"}
             </span>
           </div>
-          <Link href="/user/borrow/dates" className="text-white text-sm underline flex items-center gap-1 self-end hover:no-underline">Change Dates 
+          <button className="text-white text-sm underline flex items-center gap-1 self-end pb-2"
+                  onClick={() => router.push('/user/borrow/dates')}>
+                    Change Dates 
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
               <path d="m15 5 4 4"/>
@@ -264,12 +290,12 @@ const fetchCategories = async () => {
         </div>
 
       {/* Inventory items table */}
-      <div>
+      <div className="flex flex-col mx-[8vw] mb-[4vh] gap-[0.5vh]">
         {currentUnits}
       </div>
 
       {/* pagination */}
-      <div className="font-sans">
+      <div className="font-sans mb-[2vh] mt-[-3vh]">
         <div className="flex items-start justify-center gap-4 text-lg select-none">
           <button 
             className="flex flex-col items-center gap-1 text-gray-400 hover:text-black disabled:text-gray-300 py-[0.6vh]" 
