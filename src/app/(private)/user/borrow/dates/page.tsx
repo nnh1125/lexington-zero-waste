@@ -51,6 +51,8 @@ export default function UserHome() {
     }
 
     const handleSearchDetails = () => {
+        console.log(pickupDate);
+        console.log(getEndDateParam());
         router.push(`/user/borrow/search?start=${pickupDate}&end=${getEndDateParam()}`);
     };
 
