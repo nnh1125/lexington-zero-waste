@@ -3,7 +3,7 @@
 import BorrowsBox from "@/components/BorrowsBox";import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-
+import Link from "next/link";
 import ReturnsBox from "@/components/ReturnsBox";
 
 type ItemType = {
@@ -98,23 +98,21 @@ export default function UserHome() {
 
                 {/* Tab Navigation */}
                 <div className="flex gap-4 mb-8">
-                    <button
-                    className="flex-1 py-4 px-4 pt-6 rounded-full border-2 border-primary text-btn text-primary bg-accent"
-                    style={{
-                        boxShadow: "5px 5px 0 var(--neutral-dark)" 
-                    }}
+                    <Link
+                      href="/user/borrow/dates"
+                      className="flex-1 py-4 px-4 pt-6 rounded-full border-2 bg-accent-1 border-primary text-btn text-primary bg-accent text-center"
+                      style={{ boxShadow: "5px 5px 0 var(--neutral-dark)" }}
                     >
-                    Borrow Items
-                    </button>
+                      Borrow Items
+                    </Link>
 
-                    <button 
-                    className="flex-1 py-4 px-4 pt-6 rounded-full border-2 border-primary text-btn text-primary bg-accent-2"
-                    style={{
-                        boxShadow: "5px 5px 0 var(--neutral-dark)" 
-                    }}
+                    <Link
+                      href="/user/return"
+                      className="flex-1 py-4 px-4 pt-6 rounded-full border-2 border-primary text-btn text-primary bg-accent-2 text-center"
+                      style={{ boxShadow: "5px 5px 0 var(--neutral-dark)" }}
                     >
-                        Return Items
-                    </button>
+                      Return Items
+                    </Link>
                 </div>
 
                 <hr className="border-t border-gray-300 mb-12" />
@@ -134,7 +132,17 @@ export default function UserHome() {
                     />) : null))}
                     <div className="flex justify-between items-center">
                         <h2 className="text-h1 text-black">Recently Borrowed</h2>
-                        <a href="#" className="text-primary" style={{ fontFamily: "var(--font-display)", fontSize: "var(--fs-help)", fontWeight: "var(--weight-regular)"}}>View Borrow History</a>
+                        <Link
+  href="/user/borrow-history"
+  className="text-primary"
+  style={{
+    fontFamily: "var(--font-display)",
+    fontSize: "var(--fs-help)",
+    fontWeight: "var(--weight-regular)",
+  }}
+>
+  View Borrow History
+</Link>
                     </div>
                     {data?.[0] && (
                       <BorrowsBox 
