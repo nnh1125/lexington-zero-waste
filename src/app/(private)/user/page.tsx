@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ReturnsBox from "@/components/ReturnsBox";
+import { set } from "lodash";
 
 type ItemType = {
   dishwareId: string;
@@ -41,6 +42,9 @@ export default function UserHome() {
           const res = await fetch("../../api/borrows?limit=5");
           const json = await res.json();
           setData(json);
+          if (json.length === 0) {
+            sethasBorrows(false);
+          }
         }
 
         fetchData();
@@ -130,20 +134,6 @@ export default function UserHome() {
                       pickupAt={borrow.pickupAt}
                       returnDueAt={borrow.returnDueAt}
                     />) : null))}
-                    <div className="flex justify-between items-center">
-                        <h2 className="text-h1 text-black">Recently Borrowed</h2>
-                        <Link
-  href="/user/borrow-history"
-  className="text-primary"
-  style={{
-    fontFamily: "var(--font-display)",
-    fontSize: "var(--fs-help)",
-    fontWeight: "var(--weight-regular)",
-  }}
->
-  View Borrow History
-</Link>
-                    </div>
                     {data?.[0] && (
                       <BorrowsBox 
                         items={data[0].items}
@@ -154,12 +144,28 @@ export default function UserHome() {
                     
                   </div>
                 ) : (
-                  <Image
-                    src="/burrow.png"
-                    width={1528}
-                    height={557}
-                    alt="No Recent Borrows"
-                  />
+                  <div className="flex flex-col">
+                    <div className="flex flex-row justify-between items-center">
+                      <h2 className="text-h1 text-black">Recently Borrowed</h2>
+                        <Link
+                          href="/user/borrow-history"
+                          className="text-primary underline hover:text-secondary transition-colors"
+                          style={{
+                            fontFamily: "var(--font-display)",
+                            fontSize: "var(--fs-help)",
+                            fontWeight: "var(--weight-regular)",
+                          }}
+                        >
+                          View Borrow History
+                        </Link>
+                    </div>
+                      <Image
+                        src="/burrow.png"
+                        width={1528}
+                        height={557}
+                        alt="No Recent Borrows"
+                      />
+                    </div>
                 )}
             </div>
         </div>
