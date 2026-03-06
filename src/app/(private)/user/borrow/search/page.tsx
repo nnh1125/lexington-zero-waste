@@ -138,23 +138,25 @@ const fetchCategories = async () => {
 
   const fetchDishware = useCallback(async () => {
     const params = new URLSearchParams();
+    const start = searchParams.get("start");
+    const end = searchParams.get("end");
+    if (!start || !end) return;
 
-    if (nameFilter) params.append("name", nameFilter);
-    if (categoryFilter && categoryFilter !== "All") params.append("category", categoryFilter);
-    if (amountAvailable) params.append("amountAvailable", amountAvailable);
-    if (materials.length > 0) params.append("material", materials[0]);
+    params.set("startDate", start);
+    params.set("endDate", end);
+    if (nameFilter.trim()) params.set("q", nameFilter.trim());
+    if (categoryFilter && categoryFilter !== "All") params.set("category", categoryFilter);
+    if (amountAvailable) params.set("amountAvailable", amountAvailable);
+    if (materials.length > 0) params.set("material", materials[0]);
 
-
-    console.log("/api/dishware/availability?startDate=" + searchParams.get("start") + "&endDate=" + searchParams.get("end"));
-    const url = "/api/dishware/availability?startDate=" + searchParams.get("start") + "&endDate=" + searchParams.get("end");
-
+    const url = `/api/dishware/availability?${params.toString()}`;
     const res = await fetch(url);
     const data = await res.json() as Array<Record<string, unknown>>;
     console.log(data);
     setDishware(data);
     setTotalPages(Math.ceil(data.length / unitsPerPage));
     console.log("total pages:", Math.ceil(data.length / unitsPerPage));
-  }, [nameFilter, categoryFilter, amountAvailable, materials, unitsPerPage]);
+  }, [nameFilter, categoryFilter, amountAvailable, materials, searchParams]);
 
     useEffect(() => {
     const initializeFilters = async () => {
@@ -172,9 +174,10 @@ const fetchCategories = async () => {
     }, [searchParams]);
 
     useEffect(() => {
-      // Only fetch on initial load
-      fetchDishware();
-    }, []); 
+      const start = searchParams.get("start");
+      const end = searchParams.get("end");
+      if (start && end) fetchDishware();
+    }, [searchParams, fetchDishware]); 
   const startIndex = (currentPage - 1) * unitsPerPage;
 
   const currentUnits = ((Array.isArray(dishware) ? dishware : []) as DishItem[])

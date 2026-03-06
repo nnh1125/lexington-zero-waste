@@ -10,6 +10,8 @@ export async function GET(req: NextRequest) {
     const endStr = searchParams.get("endDate");
     const category = searchParams.get("category");
     const q = searchParams.get("q");
+    const material = searchParams.get("material");
+    const amountAvailableStr = searchParams.get("amountAvailable");
 
     if (!startStr || !endStr) {
       return NextResponse.json({ error: "Dates required" }, { status: 400 });
@@ -18,17 +20,16 @@ export async function GET(req: NextRequest) {
     const startDate = new Date(startStr);
     const endDate = new Date(endStr);
 
-    // DEBUG STAGE 1: Pulling correct dishware first
-    // We use a flexible filter to avoid "Unknown Argument" crashes
     const dishware = await prisma.dishware.findMany({
         where: {
             ...(category && { category }),
+            ...(material && { material }),
             ...(q && {
             OR: [
                 { name: { contains: q, mode: "insensitive" } },
                 { material: { contains: q, mode: "insensitive" } },
                 { description: { contains: q, mode: "insensitive" } },
-                { size: { contains: q, mode: "insensitive" } }, // Use 'size' instead of 'ounces'
+                { size: { contains: q, mode: "insensitive" } },
             ],
             }),
         },
@@ -75,7 +76,15 @@ export async function GET(req: NextRequest) {
       })
     );
 
-    return NextResponse.json(results);
+    let filtered = results;
+    if (amountAvailableStr) {
+      const minAmount = parseInt(amountAvailableStr, 10);
+      if (!isNaN(minAmount)) {
+        filtered = results.filter((r) => (r.qtyAvailableForDates ?? 0) >= minAmount);
+      }
+    }
+
+    return NextResponse.json(filtered);
 
   } catch (error: unknown) {
     // Detailed error logging for incremental debugging
