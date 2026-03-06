@@ -1,6 +1,7 @@
 'use client'
 
-import BorrowsBox from "@/components/BorrowsBox";import { useUser } from "@clerk/nextjs";
+import BorrowsBox from "@/components/BorrowsBox";
+import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +12,7 @@ type ItemType = {
   dishwareId: string;
   dishware: {
     name: string;
+    primaryImageUrl?: string | null;
   };
   qtyRequested: number;
 }
@@ -36,6 +38,7 @@ export default function UserHome() {
     const [syncComplete, setSyncComplete] = useState(false);
     const [hasBorrows, sethasBorrows] = useState(true);
     const [data, setData] = useState<Borrow[]>([]);
+    const [hasReturnToday, setHasReturnToday] = useState(false);
 
      useEffect(() => {
         async function fetchData() {
@@ -45,6 +48,16 @@ export default function UserHome() {
           if (json.length === 0) {
             sethasBorrows(false);
           }
+          const today = new Date();
+          const hasReturnToday = json.some((borrow: Borrow) => {
+            const returnDueDate = new Date(borrow.returnDueAt);
+            console.log("Checking borrow:", borrow);
+            console.log("Return due date:", returnDueDate);
+            console.log("Current date:", today);
+            return returnDueDate <= today;
+          });
+          console.log("Has return today:", hasReturnToday);
+          setHasReturnToday(hasReturnToday);
         }
 
         fetchData();
@@ -96,15 +109,15 @@ export default function UserHome() {
         <div className="w-screen min-h-screen flex flex-col bg-white pb-40">
             <div className="px-[10%]">
                 {/* Welcome Message */}
-                <div className="my-8 flex justify-center">
+                <div className="mt-8 flex justify-center">
                     <h1 className="text-title text-primary">Welcome, {user?.firstName || "User"}</h1>
                 </div>
 
                 {/* Tab Navigation */}
-                <div className="flex gap-4 mb-8">
+                <div className="flex gap-8 mb-8 mt-2">
                     <Link
                       href="/user/borrow/dates"
-                      className="flex-1 py-4 px-4 pt-6 rounded-full border-2 bg-accent-1 border-primary text-btn text-primary bg-accent text-center"
+                      className="flex-1 py-4 px-4 rounded-full border-2 bg-accent-1 border-primary text-btn text-primary bg-accent text-center max-h-[8vh]"
                       style={{ boxShadow: "5px 5px 0 var(--neutral-dark)" }}
                     >
                       Borrow Items
@@ -112,7 +125,7 @@ export default function UserHome() {
 
                     <Link
                       href="/user/return"
-                      className="flex-1 py-4 px-4 pt-6 rounded-full border-2 border-primary text-btn text-primary bg-accent-2 text-center"
+                      className="flex-1 py-4 px-4 rounded-full border-2 border-primary text-btn text-primary bg-accent-2 text-center max-h-[8vh]"
                       style={{ boxShadow: "5px 5px 0 var(--neutral-dark)" }}
                     >
                       Return Items
@@ -121,32 +134,26 @@ export default function UserHome() {
 
                 <hr className="border-t border-gray-300 mb-12" />
 
-                {/* Borrowed Items Section */}
-                {hasBorrows ? (
-                  <div className="flex flex-col gap-12">
+                {/* Return Today Section */}
+                {hasReturnToday && (
+                  <div className="flex flex-col mb-[4vh]">
+                    <h2 className="text-h1 text-primary">Return Today</h2>
                     <div className="flex justify-between items-center">
-                        <h2 className="text-h1 text-black">Return Today</h2>
+                        {data?.map((borrow) => (new Date(borrow.returnDueAt) <= new Date() ? (<ReturnsBox 
+                          key={borrow.id}
+                          items={borrow.items}
+                          pickupAt={borrow.pickupAt}
+                          returnDueAt={borrow.returnDueAt}
+                        />) : null))}
                     </div>
-                
-                    {data?.map((borrow) => (new Date(borrow.returnDueAt) <= new Date() ? (<ReturnsBox 
-                      key={borrow.id}
-                      items={borrow.items}
-                      pickupAt={borrow.pickupAt}
-                      returnDueAt={borrow.returnDueAt}
-                    />) : null))}
-                    {data?.[0] && (
-                      <BorrowsBox 
-                        items={data[0].items}
-                        pickupAt={data[0].pickupAt}
-                        returnDueAt={data[0].returnDueAt}
-                      />
-                    )}
                     
                   </div>
-                ) : (
-                  <div className="flex flex-col">
+                )}
+
+                {/* Borrowed Items Section */}
+                <div className="flex flex-col">
                     <div className="flex flex-row justify-between items-center">
-                      <h2 className="text-h1 text-black">Recently Borrowed</h2>
+                      <h2 className="text-h1 text-primary">Recently Borrowed</h2>
                         <Link
                           href="/user/borrow-history"
                           className="text-primary underline hover:text-secondary transition-colors"
@@ -159,13 +166,24 @@ export default function UserHome() {
                           View Borrow History
                         </Link>
                     </div>
+                  </div>
+                {hasBorrows ? (
+                  <div className="flex flex-col gap-12">
+                    {data?.[0] && (
+                      <BorrowsBox 
+                        items={data[0].items}
+                        pickupAt={data[0].pickupAt}
+                        returnDueAt={data[0].returnDueAt}
+                      />
+                    )}
+                  </div>
+                ) : (
                       <Image
                         src="/burrow.png"
                         width={1528}
                         height={557}
                         alt="No Recent Borrows"
                       />
-                    </div>
                 )}
             </div>
         </div>

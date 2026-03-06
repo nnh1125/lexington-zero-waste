@@ -1,9 +1,10 @@
-import Image from "next/image";
+import checkIcon from "@/icons/check.svg";
 
 type ItemType = {
   dishwareId: string;
   dishware: {
     name: string;
+    primaryImageUrl?: string | null;
   };
   qtyRequested: number;
 }
@@ -43,17 +44,23 @@ export default function ReturnsBox({ items, pickupAt, returnDueAt }: BorrowsBoxP
   console.log("Is overdue:", isOverdue);
   return (
     <div className="w-full">
-      <div className={`flex flex-col gap-4 py-4 px-8 border-2 ${isOverdue ? "border-red-500" : "border-gray-300"} rounded-md`}>
+      <div className={`flex flex-col gap-4 py-4 px-8 border-2 ${isOverdue ? "border-red-500" : "border-gray-300"} rounded-lg`}>
         {/* Dates + Button */}
         <div className="flex justify-between items-center text-black">
           <div>
             <p>Pick up after 12pm</p>
-            <p>{formatDate(pickupAt)}</p>
+            <div className="flex flex-row gap-2">
+              <p className="font-sans text-3xl text-gray-400">{formatDate(pickupAt)}</p>
+              <img src={checkIcon.src} alt="Check" />
+            </div>
           </div>
 
           <div>
             <p>Return before 12pm</p>
-            <p className={`${isOverdue ? "text-red-500" : "text-black"} text-32px font-[var(--font-weight-regular)]`}>{formatDate(returnDueAt)} {isOverdue ? "Overdue" : ""}</p>
+            <div className="flex flex-row gap-4">
+              <p className="font-display text-btn">{formatDate(returnDueAt)} </p>
+              <p className={`${isOverdue ? "text-red-500" : "text-black"} text-sub font-bold`}>{isOverdue ? "Overdue" : ""}</p>
+            </div>
           </div>
 
           <button
@@ -69,8 +76,16 @@ export default function ReturnsBox({ items, pickupAt, returnDueAt }: BorrowsBoxP
         {/* Items */}
         {items?.map((item) => (
           <div className="flex flex-col gap-3 text-black" key={item.dishwareId}>
-            <h2>{item.dishware.name}</h2>
-            <p>{item.qtyRequested} x</p>
+            <div className="flex flex-row gap-3 text-black underline items-center" key={item.dishwareId}>
+              {item.dishware.primaryImageUrl && (
+                <img
+                  className="w-auto max-h-[5vh] object-cover rounded-md"
+                  src={item.dishware.primaryImageUrl}
+                  alt={item.dishware.name}
+                />
+              )}
+              <h2>{item.dishware.name} x {item.qtyRequested}</h2>
+            </div>
           </div>
         ))}
 
