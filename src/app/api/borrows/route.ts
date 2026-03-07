@@ -70,7 +70,14 @@ export async function GET(req: NextRequest) {
     }
 
     if (statusFilters.length > 0) {
-      where.status = { in: statusFilters };
+      where.status = {
+        in: statusFilters,
+      };
+    } else {
+      // Default: exclude cancelled borrows
+      where.status = {
+        not: "cancelled",
+      };
     }
 
     // --- EXECUTE QUERIES ---
