@@ -1,6 +1,8 @@
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 
+import CancelBorrowButton from "@/components/CancelBorrowButton";
+
 export default async function Page() {
   const { userId: clerkId } = await auth();
 
@@ -147,18 +149,9 @@ function BorrowCard({ borrow, isCurrent }: { borrow: any; isCurrent: boolean }) 
               </button>
             )}
 
-            {borrow.status === "approved" && (
-              <button
-                type="button"
-                className="text-[#08455A] font-display h-[59px] w-[263px] rounded-[50px] bg-white text-2xl transition-colors"
-                style={{
-                  border: "2px solid #08455A",
-                  boxShadow: "4px 4px 0 0 #08455A",
-                }}
-              >
-                Cancel Borrow
-              </button>
-            )}
+          {borrow.status === "approved" && (
+            <CancelBorrowButton borrow={borrow} />
+          )}
           </div>
         </div>
       ) : (

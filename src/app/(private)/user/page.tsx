@@ -138,6 +138,7 @@ export default function UserHome() {
                     </div>
                     {data?.[0] && (
                       <BorrowsBox 
+                        borrowId={data[0].id}
                         items={data[0].items}
                         pickupAt={data[0].pickupAt}
                         returnDueAt={data[0].returnDueAt}

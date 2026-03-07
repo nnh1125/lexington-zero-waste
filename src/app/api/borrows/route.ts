@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
     // Get limit from query params (default to 100 if not provided)
     const limitParam = searchParams.get("limit");
     const limit = limitParam ? parseInt(limitParam, 10) : 100;
-    
+
     const borrowerName = searchParams.get("borrowerName");
     const itemName = searchParams.get("itemName");
     const borrowStartDate = searchParams.get("borrowStartDate");
@@ -99,7 +99,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Filter by status
-    const statusFilters = [];
+    const statusFilters: string[] = [];
     if (currentBorrows) {
       statusFilters.push("active", "approved");
     }
@@ -110,6 +110,11 @@ export async function GET(req: NextRequest) {
     if (statusFilters.length > 0) {
       where.status = {
         in: statusFilters,
+      };
+    } else {
+      // Default: exclude cancelled borrows
+      where.status = {
+        not: "cancelled",
       };
     }
 
@@ -122,7 +127,6 @@ export async function GET(req: NextRequest) {
       orderBy: { createdAt: sortOrder },
       take: limit,
     });
-
 
     return NextResponse.json(borrows);
   } catch (error: any) {
