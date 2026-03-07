@@ -172,16 +172,10 @@ select:focus {
   outline: none;
 }
 
-/* Remove forms plugin shadow/artifact from inputs */
+/* Remove forms plugin shadow/artifact and dashed outline from inputs */
 input, input:focus, input:focus-visible {
   box-shadow: none !important;
-  --tw-ring-shadow: 0 0 #0000 !important;
-  --tw-shadow: 0 0 #0000 !important;
-}
-
-/* Remove forms plugin shadow/artifact from inputs */
-input, input:focus, input:focus-visible {
-  box-shadow: none !important;
+  outline: none !important;
   --tw-ring-shadow: 0 0 #0000 !important;
   --tw-shadow: 0 0 #0000 !important;
 }

@@ -15,8 +15,12 @@ import {
 // Import routing component for log in link
 import Link from 'next/link';
 
+// Import Header component
+import Header from '@/components/Header';
+
 // Import stated variables and eye icon for password visibility and others
-import { Eye, EyeOff } from 'lucide-react';
+import viewOffIcon from '@/assets/viewOff.svg';
+import viewOnIcon from '@/assets/viewOn.svg';
 
 export default function Page() {
 
@@ -31,14 +35,23 @@ export default function Page() {
     
     // Password visibility and confirmation
     const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [confirmPassword, setConfirmPassword] = useState("");
     const [passwordError, setPasswordError] = useState("");
 
     const { } = useSignUp();
     
 
-    const togglePasswordVisibility = () => {
+    const togglePasswordVisibility = (e?: React.MouseEvent) => {
+        e?.stopPropagation();
+        e?.preventDefault();
         setShowPassword(!showPassword);
+    };
+
+    const toggleConfirmPasswordVisibility = (e?: React.MouseEvent) => {
+        e?.stopPropagation();
+        e?.preventDefault();
+        setShowConfirmPassword(!showConfirmPassword);
     };
 
     const handleConfirmPasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -57,14 +70,17 @@ export default function Page() {
         style={{ backgroundImage: `url(${bg.src})` }}
         >
             
-            {/* Styled header with sign out button */}
-            <header className="bg-primary text-white p-4 font-semibold text-xl flex justify-between items-center">
-                <span>LexWareShare</span>
-                {/* Add sign out button when signed in */}
-                <SignedIn>
-                    <UserButton />
-                </SignedIn>
-            </header>
+            {/* Header matching sign-in and other pages */}
+            <Header
+                title="LexWareShare"
+                titleColor="white"
+                headerColor="#08455A"
+                rightContent={
+                    <SignedIn>
+                        <UserButton />
+                    </SignedIn>
+                }
+            />
 
             {/* Show message when already signed in */}
             <SignedIn>
@@ -254,31 +270,22 @@ export default function Page() {
                                         <Clerk.Label>
                                             Create Password<span className="text-danger">*</span>
                                         </Clerk.Label>
-                                        <div className="relative w-full h-[50px]">
+                                        <div className="flex border-[2px] border-primary rounded-md overflow-hidden">
                                             <Clerk.Input
                                                 type={showPassword ? "text" : "password"}
-                                                className="text-[18px] h-[50px] p-2 border-[2px] border-primary rounded-md w-full pt-[15px]"
+                                                className="text-[18px] h-[50px] p-2 flex-1 min-w-0 border-0 rounded-none pt-[15px] focus:ring-0 focus:outline-none"
                                                 required
                                             />
-                                            {/* Toggle visibility eye icon */}
                                             <button
                                                 type="button"
+                                                tabIndex={0}
                                                 onClick={togglePasswordVisibility}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                                                aria-label={showPassword ? "Hide password" : "Show password"}>
-                                                {showPassword ? (
-                                                <EyeOff 
-                                                    className="w-10 h-10"
-                                                    fill="var(--secondary-1)"
-                                                    stroke="white"
-                                                    strokeWidth="2"/>
-                                                ) : (
-                                                <Eye
-                                                    className="w-10 h-10"
-                                                    fill="var(--secondary-1)"
-                                                    stroke="white"
-                                                    strokeWidth="2"/>
-                                                )}
+                                                onPointerDown={(e) => e.stopPropagation()}
+                                                className="flex-shrink-0 relative z-[9999] w-14 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100/50 cursor-pointer outline-none focus:outline-none"
+                                                aria-label={showPassword ? "Hide password" : "Show password"}
+                                                style={{ pointerEvents: 'auto' }}
+                                            >
+                                                <img src={showPassword ? viewOnIcon.src : viewOffIcon.src} alt="" className="w-10 h-10 pointer-events-none" />
                                             </button>
                                         </div>
                                         <Clerk.FieldError />
@@ -289,33 +296,24 @@ export default function Page() {
                                         <label className="font-display text-black text-[20px]">
                                             Confirm Password<span className="text-danger">*</span>
                                         </label>
-                                        <div className="relative w-full h-[50px]">
+                                        <div className="flex border-[2px] border-primary rounded-md overflow-hidden">
                                             <input
-                                                type={showPassword ? "text" : "password"}
+                                                type={showConfirmPassword ? "text" : "password"}
                                                 value={confirmPassword}
                                                 onChange={handleConfirmPasswordChange}
-                                                className="text-[18px] w-full h-[50px] p-2 border-[2px] border-primary rounded-md pt-[15px]"
+                                                className="text-[18px] flex-1 min-w-0 h-[50px] p-2 border-0 rounded-none pt-[15px] focus:ring-0 focus:outline-none"
                                                 required
                                             />
-                                            {/* Toggle visibility eye icon */}
                                             <button
                                                 type="button"
-                                                onClick={togglePasswordVisibility}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                                                aria-label={showPassword ? "Hide password" : "Show password"}>
-                                                {showPassword ? (
-                                                <EyeOff
-                                                    className="w-10 h-10"
-                                                    fill="var(--secondary-1)"
-                                                    stroke="white"
-                                                    strokeWidth="2"/>
-                                                ) : (
-                                                <Eye
-                                                    className="w-10 h-10"
-                                                    fill="var(--secondary-1)"
-                                                    stroke="white"
-                                                    strokeWidth="2"/>
-                                                )}
+                                                tabIndex={0}
+                                                onClick={toggleConfirmPasswordVisibility}
+                                                onPointerDown={(e) => e.stopPropagation()}
+                                                className="flex-shrink-0 relative z-[9999] w-14 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100/50 cursor-pointer outline-none focus:outline-none"
+                                                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                                style={{ pointerEvents: 'auto' }}
+                                            >
+                                                <img src={showConfirmPassword ? viewOnIcon.src : viewOffIcon.src} alt="" className="w-10 h-10 pointer-events-none" />
                                             </button>
                                         </div>
                                         {passwordError && (

@@ -12,7 +12,8 @@ import Link from 'next/link';
 
 // Import stated variables and eye icons for password visibility
 import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import viewOffIcon from '@/assets/viewOff.svg';
+import viewOnIcon from '@/assets/viewOn.svg';
 
 // Import Header component
 import Header from '@/components/Header';
@@ -21,7 +22,9 @@ export default function Page() {
   
 // Stated variable and function to toggle password visibility
 const [showPassword, setShowPassword] = useState(false);
-const togglePasswordVisibility = () => {
+const togglePasswordVisibility = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    e?.preventDefault();
     setShowPassword(!showPassword);
   };
 
@@ -94,33 +97,21 @@ const togglePasswordVisibility = () => {
                     {/* Red * next to field name */}
                     Password<span className="text-danger">*</span>
                   </Clerk.Label>
-                  <div className="relative w-[650px] h-[50px]">
+                    <div className="flex w-[650px] border-[2px] border-primary rounded-md overflow-hidden">
                     <Clerk.Input
-                      type={showPassword ? "text" : "password"} // Changes visibility of text
-                      className="text-[18px] text-black w-[650px] h-[50px] p-2 border-[2px] border-primary rounded-md pt-[15px]"
+                      type={showPassword ? "text" : "password"}
+                      className="text-[18px] text-black flex-1 min-w-0 h-[50px] p-2 border-0 rounded-none pt-[15px] focus:ring-0 focus:outline-none"
                       required/>
-                    {/* Shows future password errors */}
-                    <Clerk.FieldError className = "text-red"/>
-                    {/* Toggle visibility eye button */}
                     <button
                       type="button"
+                      tabIndex={0}
                       onClick={togglePasswordVisibility}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      className="flex-shrink-0 relative z-[9999] w-14 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100/50 cursor-pointer outline-none focus:outline-none"
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      >
-                      {showPassword ? (
-                      <EyeOff
-                        className="w-10 h-10"
-                        fill="var(--secondary-1)"
-                        stroke="white"
-                        strokeWidth="2"/>
-                      ) : (
-                      <Eye
-                        className="w-10 h-10"
-                        fill="var(--secondary-1)"
-                        stroke="white"
-                        strokeWidth="2"/>
-                      )}
+                      style={{ pointerEvents: 'auto' }}
+                    >
+                      <img src={showPassword ? viewOnIcon.src : viewOffIcon.src} alt="" className="w-10 h-10 pointer-events-none" />
                     </button>
                   </div>
                 </Clerk.Field>
