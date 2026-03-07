@@ -207,37 +207,39 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
             </div>
             {/* body */}
             <div className="font-sans flex flex-col px-[5vw] py-[4vh] p-8">
-                <div className="flex flex-row items-center gap-4 justify-items-start mb-2">
-                    <Link
+                <div className="flex flex-col gap-4 justify-items-start">
+                    <div className="underline">
+                        <Link
                         href={continueToBorrowHref}
                         className="font-lexend text-[15px] hover:underline cursor-pointer flex items-center gap-1"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none" className="rotate-180">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none" className="rotate-180 mr-2">
                             <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
-                        Continue to Borrow
+                        Continue Borrow
                     </Link>
-                    <span className="text-gray-400">|</span>
-                    {/* Level 1 */}
-                    <button 
-                        className="font-lexend text-[15px] hover:underline cursor-pointer"
-                    >
-                        Inventory
-                    </button>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
-                        <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    {/* Level 2 */}
-                    <button 
-                        className="font-lexend text-[15px] hover:underline cursor-pointer"
-                    >
-                        Items
-                    </button>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
-                        <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    {/* Level 3 */}
-                    <button className="font-lexend text-[15px]">{item.name}</button>
+
+                    </div>
+                    {/* <div className="flex flex-row items-center gap-4 justify-items-start mb-2">
+                        <button 
+                            className="font-lexend text-[15px] hover:underline cursor-pointer"
+                        >
+                            Inventory
+                        </button>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
+                            <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                        <button 
+                            className="font-lexend text-[15px] hover:underline cursor-pointer"
+                        >
+                            Items
+                        </button>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
+                            <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                        <button className="font-lexend text-[15px]">{item.name}</button>
+                    </div> */}
+                    
                 </div>
 
                 <div className="flex flex-col justify-between max-w-[90vw] opacity-100 mt-[1vh] mb-[3vh]">
