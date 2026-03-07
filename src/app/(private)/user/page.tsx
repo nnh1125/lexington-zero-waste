@@ -115,6 +115,12 @@ export default function UserHome() {
     return (
         <div className="w-screen min-h-screen flex flex-col bg-white pb-40">
             <div className="px-[10%]">
+                {confirmed === "true" && (
+                    <div className="bg-secondary px-8 py-4 flex items-center justify-between">
+                        <span>Borrow request confirmed!</span>
+                        <button onClick={closeBanner}>✕</button>
+                    </div>
+                )}
                 {/* Welcome Message */}
                 <div className="mt-8 flex justify-center">
                     <h1 className="text-title text-primary">Welcome, {user?.firstName || "User"}</h1>
@@ -140,13 +146,6 @@ export default function UserHome() {
                 </div>
 
                 <hr className="border-t border-gray-300 mb-12" />
-
-                {confirmed === "true" && (
-                    <div className="text-p bg-(--secondary-1) h-[50px]">
-                        <span>Borrow request confirmed!</span>
-                        <button onClick={closeBanner}>✕</button>
-                    </div>
-                )}
 
                 {/* Return Today Section */}
                 {hasReturnToday && (
