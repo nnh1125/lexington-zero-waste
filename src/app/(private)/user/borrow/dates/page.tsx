@@ -1,35 +1,30 @@
 'use client'
 
 import { useUser } from "@clerk/nextjs";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { ChevronDown } from "lucide-react";
 import bg from '../../../../(public)/home_bg.png';
 import { useRouter } from "next/navigation";
+
+const DURATION_OPTIONS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 
 export default function UserHome() {
     const { user, isLoaded } = useUser();
     const [syncComplete, setSyncComplete] = useState(false);
-    const [duration, setDuration] = useState(1);
-    const [show, setShow] = useState(false);
+    const [duration, setDuration] = useState(5);
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
     const router = useRouter();
 
-        function incrementDuration() {
-        setDuration((prev) => {
-            const next = prev + 1;
-            setShow(next > 1);
-            return next;
-        });
-        }
-        function decrementDuration() {
-        setDuration((prev) => {
-            if (prev > 1) {
-                const next = prev - 1;
-                setShow(next > 1);
-                return next;
+    useEffect(() => {
+        function handleClickOutside(e: MouseEvent) {
+            if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+                setDropdownOpen(false);
             }
-            setShow(false);
-            return prev;
-        });
         }
+        if (dropdownOpen) document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [dropdownOpen]);
     
     const [pickupDate, setPickupDate] = useState('');
 
@@ -40,7 +35,7 @@ export default function UserHome() {
     function getReturnDate() {
         if (!pickupDate) return '';
         const pickup = new Date(pickupDate);
-        pickup.setDate(pickup.getDate() + duration * 7);
+        pickup.setDate(pickup.getDate() + duration);
         const [year, month, day] = pickup.toISOString().split('T')[0].split('-');
         return `${month}/${day}/${year}`
     }
@@ -48,7 +43,7 @@ export default function UserHome() {
     function getEndDateParam() {
         if (!pickupDate) return '';
         const pickup = new Date(pickupDate);
-        pickup.setDate(pickup.getDate() + duration * 7);
+        pickup.setDate(pickup.getDate() + duration);
         return pickup.toISOString().split('T')[0];
     }
 
@@ -117,16 +112,37 @@ export default function UserHome() {
                             <div className = "flex flex-col justify-between w-[100%]">
                                 <div className = "text-help w-[50%] mb-4">
                                     <div className = "grid w-[257px] max-w-[100%]">
-                                        <p className="text-help w-[50%] mb-2">Duration (weeks)</p>
-                                        <div className="justify-center text-sub flex flex-row gap-[10px] justify-center items-center border-2 border-gray-300 h-[50px] w-[101px] rounded-[10px]">
-                                            {show ? (<button id="decrement-duration" className="flex justify-center items-center text-sub h-[24px] w-[24px]" onClick={decrementDuration}>-</button>)
-                                            : (<button id="decrement-duration" className="flex justify-center items-center text-gray-400 text-sub h-[24px] w-[24px]" onClick={decrementDuration}>-</button>)}
-                                            
-                                            {duration}
-                                            <button className="flex justify-center items-center text-sub h-[24px] w-[24px]" onClick={incrementDuration}>+</button>
-                                            
+                                        <p className="text-help w-[50%] mb-2">Duration</p>
+                                        <div className="flex flex-row gap-2 items-center">
+                                            <div className="relative" ref={dropdownRef}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setDropdownOpen((o) => !o)}
+                                                    className="text-sub text-primary border-2 border-gray-300 h-[50px] min-w-[80px] pl-3 pr-10 rounded-[10px] bg-white cursor-pointer flex items-center justify-between w-full text-left"
+                                                >
+                                                    {duration}
+                                                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800 pointer-events-none stroke-[2.5]" />
+                                                </button>
+                                                {dropdownOpen && (
+                                                    <div className="absolute top-full left-0 mt-1 min-w-[80px] max-h-[300px] overflow-y-auto bg-white border-2 border-gray-300 rounded-[10px] shadow-lg z-50">
+                                                        {DURATION_OPTIONS.map((opt) => (
+                                                            <button
+                                                                key={opt}
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setDuration(opt);
+                                                                    setDropdownOpen(false);
+                                                                }}
+                                                                className="text-sub text-primary w-full py-2.5 px-3 text-left hover:bg-gray-50 transition-colors border-0 border-b-0"
+                                                            >
+                                                                {opt}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <span className="text-sub">days</span>
                                         </div>
-                                        
                                     </div>
                                 </div>
 
@@ -177,4 +193,3 @@ export default function UserHome() {
         </>
     );
 }
-
