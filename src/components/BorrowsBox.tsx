@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 type ItemType = {
   dishwareId: string;
@@ -97,9 +98,13 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, onI
                   alt={item.dishware.name}
                 />
               )}
-              <h3 className="hover:cursor-pointer hover:underline"onClick={() => router.push(`/user/borrow/items/${item.dishwareId}`)}>
-                  {item.dishware.name} x {item.qtyRequested}
-              </h3>
+              <Link
+                key={item.dishwareId}
+                href={`/user/borrow/items/${item.dishwareId}`}
+              >
+                {item.dishware.name} x {item.qtyRequested}
+              </Link>
+             
             </div>
           ))}
         </div>
