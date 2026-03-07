@@ -50,7 +50,7 @@ export default function UserHome() {
         async function fetchData() {
           const res = await fetch("/api/borrows?limit=5");
           const json = await res.json();
-          const borrows = Array.isArray(json) ? json : [];
+          const borrows = Array.isArray(json.borrows) ? json.borrows : [];
           setData(borrows);
           if (borrows.length === 0) {
             sethasBorrows(false);
