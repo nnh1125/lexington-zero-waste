@@ -7,7 +7,7 @@ import InventoryItems from "./inventory/InventoryItems";
 
 export default function Page() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams(); 
   const unitsPerPage = 5;
   const [nameFilter, setNameFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
