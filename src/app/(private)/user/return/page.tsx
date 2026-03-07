@@ -43,7 +43,7 @@ export default function Page() {
         async function fetchBorrows() {
             const res = await fetch("/api/borrows");
             const data = await res.json();
-            setBorrows(data);
+            setBorrows(Array.isArray(data.borrows) ? data.borrows : []);
         } 
         fetchBorrows();
     }, []);

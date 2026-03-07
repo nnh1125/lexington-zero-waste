@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import ceramicplates from "./ceramic_plates.png";
 import { useBorrowCart } from "@/lib/store/useBorrowCart";
+import Select from "@/components/Select";
 
 type Dishware = {
     id: string;
@@ -61,6 +62,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
     const [relatedItems, setRelatedItems] = useState<Dishware[]>([]);
     const [relatedScrollIndex, setRelatedScrollIndex] = useState(0);
     const [selectedQty, setSelectedQty] = useState<number>(0);
+    const [qtyAvailableForDates, setQtyAvailableForDates] = useState<number | null>(null);
 
     // Sync dates from URL to cart
     useEffect(() => {
@@ -112,6 +114,37 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
         if (u > 0) setSelectedQty(u);
     }, [item?.id]);
 
+    // Clamp selectedQty when availability decreases (e.g. after date-aware fetch completes)
+    useEffect(() => {
+        if (!item) return;
+        const u = item.unit ?? 1;
+        const avail = qtyAvailableForDates !== null ? qtyAvailableForDates : item.qtyTotal;
+        const inCart = (items[item.id] || 0) * u;
+        const remaining = Math.max(0, avail - inCart);
+        const maxQty = u > 0 ? Math.floor(remaining / u) * u : 0;
+        setSelectedQty((prev) => (maxQty > 0 && prev > maxQty ? maxQty : prev));
+    }, [item, qtyAvailableForDates, items]);
+
+    // Fetch date-aware availability when dates are selected
+    useEffect(() => {
+        const start = searchParams.get("start");
+        const end = searchParams.get("end");
+        if (!id || !start || !end) {
+            setQtyAvailableForDates(null);
+            return;
+        }
+        fetch(`/api/dishware/availability/${id}?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}`)
+            .then((r) => r.json())
+            .then((data) => {
+                if (data?.qtyAvailableForDates != null) {
+                    setQtyAvailableForDates(Number(data.qtyAvailableForDates));
+                } else {
+                    setQtyAvailableForDates(null);
+                }
+            })
+            .catch(() => setQtyAvailableForDates(null));
+    }, [id, searchParams.get("start"), searchParams.get("end")]);
+
     // Fetch related items (same category, exclude current)
     useEffect(() => {
         if (!item?.category) {
@@ -136,9 +169,9 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
     }
 
     // unitSize = the "available in units of X" number (step size for borrowing), from DB
-    // availableQty = total available to borrow (qtyTotal)
+    // availableQty = date-aware availability when dates selected, else qtyTotal
     const unitSize = item.unit ?? 1;
-    const availableQty = item.qtyTotal;
+    const availableQty = qtyAvailableForDates !== null ? qtyAvailableForDates : item.qtyTotal;
     const alreadyInCart = (items[item.id] || 0) * unitSize;
     const remainingQty = availableQty - alreadyInCart;
     const quantityOptions: number[] = [];
@@ -154,16 +187,18 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
             <div className ="flex flex-row bg-secondary items-center">
                 <div className = "flex flex-col mx-10">
                     <p className="text-white font-lexend text-[14px] px-0.5 pt-3">Borrowing</p>
-                    <div className="flex flex-row items-center gap-2">
-                        <p className="text-white font-display text-[30px] mt-0.5 mb-1">
+                    <div className="flex flex-row items-center gap-2 mt-[-1vh]">
+                        <p className="text-white text-lg font-medium mt-[-2px]">
                             {searchParams.get("start") && searchParams.get("end")
                                 ? formatDateRange(searchParams.get("start")!, searchParams.get("end")!)
                                 : "Select dates"}
                         </p>
-                        <Link href="/user/borrow/dates" className="text-white font-lexend text-[14px] underline pl-3 pr-1 py-2 mt-3 hover:no-underline">Change Dates</Link>
-                        <svg className="mt-5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 19 19" fill="none">
-                            <path d="M2.375 13.6562V16.625H5.34375L14.0996 7.86915L11.1308 4.9004L2.375 13.6562ZM16.3954 5.57332C16.4688 5.50008 16.527 5.41308 16.5668 5.31731C16.6065 5.22154 16.6269 5.11887 16.6269 5.01519C16.6269 4.91151 16.6065 4.80884 16.5668 4.71307C16.527 4.6173 16.4688 4.53031 16.3954 4.45707L14.5429 2.60457C14.4697 2.53117 14.3827 2.47295 14.2869 2.43322C14.1911 2.3935 14.0885 2.37305 13.9848 2.37305C13.8811 2.37305 13.7784 2.3935 13.6827 2.43322C13.5869 2.47295 13.4999 2.53117 13.4267 2.60457L11.9779 4.05331L14.9467 7.02207L16.3954 5.57332Z" fill="white"/>
-                        </svg>
+                        <div className="flex flex-row justify-items-center gap-1 mb-3">
+                            <Link href="/user/borrow/dates" className="text-white font-lexend text-[14px] underline pl-3 pr-1 py-2 mt-3 hover:no-underline">Change Dates</Link>
+                            <svg className="mt-5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 19 19" fill="none">
+                                <path d="M2.375 13.6562V16.625H5.34375L14.0996 7.86915L11.1308 4.9004L2.375 13.6562ZM16.3954 5.57332C16.4688 5.50008 16.527 5.41308 16.5668 5.31731C16.6065 5.22154 16.6269 5.11887 16.6269 5.01519C16.6269 4.91151 16.6065 4.80884 16.5668 4.71307C16.527 4.6173 16.4688 4.53031 16.3954 4.45707L14.5429 2.60457C14.4697 2.53117 14.3827 2.47295 14.2869 2.43322C14.1911 2.3935 14.0885 2.37305 13.9848 2.37305C13.8811 2.37305 13.7784 2.3935 13.6827 2.43322C13.5869 2.47295 13.4999 2.53117 13.4267 2.60457L11.9779 4.05331L14.9467 7.02207L16.3954 5.57332Z" fill="white"/>
+                            </svg>
+                        </div>
                     </div>
                 </div>
                 <div className="flex-1" />
@@ -207,37 +242,39 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
             </div>
             {/* body */}
             <div className="font-sans flex flex-col px-[5vw] py-[4vh] p-8">
-                <div className="flex flex-row items-center gap-4 justify-items-start mb-2">
-                    <Link
+                <div className="flex flex-col gap-4 justify-items-start">
+                    <div className="underline">
+                        <Link
                         href={continueToBorrowHref}
                         className="font-lexend text-[15px] hover:underline cursor-pointer flex items-center gap-1"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none" className="rotate-180">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none" className="rotate-180 mr-2">
                             <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
-                        Continue to Borrow
+                        Continue Borrow
                     </Link>
-                    <span className="text-gray-400">|</span>
-                    {/* Level 1 */}
-                    <button 
-                        className="font-lexend text-[15px] hover:underline cursor-pointer"
-                    >
-                        Inventory
-                    </button>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
-                        <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    {/* Level 2 */}
-                    <button 
-                        className="font-lexend text-[15px] hover:underline cursor-pointer"
-                    >
-                        Items
-                    </button>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
-                        <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    {/* Level 3 */}
-                    <button className="font-lexend text-[15px]">{item.name}</button>
+
+                    </div>
+                    {/* <div className="flex flex-row items-center gap-4 justify-items-start mb-2">
+                        <button 
+                            className="font-lexend text-[15px] hover:underline cursor-pointer"
+                        >
+                            Inventory
+                        </button>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
+                            <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                        <button 
+                            className="font-lexend text-[15px] hover:underline cursor-pointer"
+                        >
+                            Items
+                        </button>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
+                            <path d="M1 12.0833L6.54167 6.54167L1 1" stroke="#2C3538" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                        <button className="font-lexend text-[15px]">{item.name}</button>
+                    </div> */}
+                    
                 </div>
 
                 <div className="flex flex-col justify-between max-w-[90vw] opacity-100 mt-[1vh] mb-[3vh]">
@@ -299,31 +336,37 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                 </div>
                                 <div className="flex flex-col font-sans w-[100%] gap-1 text-base">
                                     <p>Select Quantity</p>
-                                    <div className="relative flex items-center h-[5vh] w-[100%] justify-between">
-                                        <select
-                                            className="border-2 border-[#CCCECF] rounded-md px-2 py-2 pr-10 h-[5vh] w-[100%] bg-white cursor-pointer"
+                                    <div className="h-[5vh] w-[100%]">
+                                        <Select
                                             value={selectedQty}
-                                            onChange={(e) => setSelectedQty(Number(e.target.value))}
-                                        >
-                                            {quantityOptions.length > 0 ? (
-                                                quantityOptions.map((qty) => (
-                                                    <option key={qty} value={qty}>{qty}</option>
-                                                ))
-                                            ) : (
-                                                <option value={0}>None available</option>
-                                            )}
-                                        </select>
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
-                                            <path d="M19 9L12 16L5 9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                        </svg>
+                                            onChange={(v) => setSelectedQty(Number(v))}
+                                            options={quantityOptions.length > 0
+                                                ? quantityOptions.map((qty) => ({ value: qty, label: String(qty) }))
+                                                : [{ value: 0, label: "None available" }]}
+                                            placeholder="None available"
+                                            disabled={quantityOptions.length === 0}
+                                            className="h-full"
+                                        />
                                     </div>
                                     <button
-                                        onClick={() => addItem(item.id, Math.floor(selectedQty / unitSize))}
-                                        disabled={quantityOptions.length === 0}
-                                        className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
-                                    >
-                                        {isInCart ? "Add Again" : "Add to Borrow"}
-                                    </button>
+    onClick={() => addItem(item.id, Math.floor(selectedQty / unitSize))}
+    disabled={quantityOptions.length === 0}
+    className="
+        flex items-center justify-center text-center
+        w-full max-w-[450px] 
+        text-btn text-black 
+        rounded-[50px] border-[3px] border-primary 
+        bg-accent-1 
+        shadow-[4px_4px_0_0_#08455A] 
+        py-[25px] 
+        transition-all duration-200
+        hover:bg-secondary hover:text-white
+        active:translate-x-[2px] active:translate-y-[2px] active:shadow-none
+        disabled:opacity-50 mt-[2vh]
+    "
+>
+    {isInCart ? "Add Again" : "Add to Borrow"}
+</button>
                                 </div>
                             </div>
                             {/* Related items carousel */}

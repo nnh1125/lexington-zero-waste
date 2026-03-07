@@ -35,10 +35,13 @@ export default function Page() {
 
     useEffect(() => {
         async function fetchBorrow() {
-            const res = await fetch("/api/borrows");
+            const res = await fetch(`/api/borrows/${borrowId}`);
+            if (!res.ok) {
+                setBorrow(null);
+                return;
+            }
             const data = await res.json();
-            const found = data.find((b: BorrowWithItems) => b.id === borrowId);
-            setBorrow(found);
+            setBorrow(data);
         }
 
         if (borrowId) fetchBorrow();
@@ -52,19 +55,34 @@ export default function Page() {
 
         setLoading(true);
 
-        const res = await fetch(`/api/borrows/${borrowId}/returns`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ hasIssues, isClean })
-        });
+        try {
+            const res = await fetch(`/api/borrows/${borrowId}/returns`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ hasIssues, isClean })
+            });
 
-        if (res.ok) {
-            router.push("/user/return");
-        } else {
-            alert("Something went wrong.");
+            if (res.ok) {
+            router.push("/user"); 
+            } else {
+                // 1. Try to get the error message from the server response
+                const errorData = await res.json().catch(() => ({}));
+                const errorMessage = errorData.error || errorData.message || "Something went wrong.";
+                
+                // 2. Alert the user
+                alert(`Error: ${errorMessage}`);
+                
+                // 3. Optional: Only log in development to satisfy the linter
+                if (process.env.NODE_ENV === 'development') {
+                    console.error("API Error:", errorData);
+                }
+            }
+        } catch (err) {
+            console.error("Network/Fetch Error:", err);
+            alert("Failed to connect to the server.");
+        } finally {
+            setLoading(false);
         }
-
-        setLoading(false);
     };
 
     if (!borrow) return null;

@@ -5,6 +5,8 @@ import type { Borrow, BorrowItem, Dishware } from "@/generated/prisma";
 type BorrowItemWithDishware = BorrowItem & { dishware: Dishware | null };
 type BorrowWithItems = Borrow & { items: BorrowItemWithDishware[] };
 
+import CancelBorrowButton from "@/components/CancelBorrowButton";
+
 export default async function Page() {
   const { userId: clerkId } = await auth();
 
@@ -151,18 +153,9 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
               </button>
             )}
 
-            {borrow.status === "approved" && (
-              <button
-                type="button"
-                className="text-[#08455A] font-display h-[59px] w-[263px] rounded-[50px] bg-white text-2xl transition-colors"
-                style={{
-                  border: "2px solid #08455A",
-                  boxShadow: "4px 4px 0 0 #08455A",
-                }}
-              >
-                Cancel Borrow
-              </button>
-            )}
+          {borrow.status === "approved" && (
+            <CancelBorrowButton borrow={borrow} />
+          )}
           </div>
         </div>
       ) : (

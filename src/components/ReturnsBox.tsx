@@ -1,4 +1,4 @@
-import checkIcon from "@/icons/check.svg";
+import checkIcon from "@/assets/check.svg";
 import { useRouter } from "next/navigation";
 
 

@@ -15,8 +15,12 @@ import {
 // Import routing component for log in link
 import Link from 'next/link';
 
+// Import Header component
+import Header from '@/components/Header';
+
 // Import stated variables and eye icon for password visibility and others
-import { Eye, EyeOff } from 'lucide-react';
+import viewOffIcon from '@/assets/viewOff.svg';
+import viewOnIcon from '@/assets/viewOn.svg';
 
 export default function Page() {
 
@@ -31,14 +35,23 @@ export default function Page() {
     
     // Password visibility and confirmation
     const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [confirmPassword, setConfirmPassword] = useState("");
     const [passwordError, setPasswordError] = useState("");
 
     const { } = useSignUp();
     
 
-    const togglePasswordVisibility = () => {
+    const togglePasswordVisibility = (e?: React.MouseEvent) => {
+        e?.stopPropagation();
+        e?.preventDefault();
         setShowPassword(!showPassword);
+    };
+
+    const toggleConfirmPasswordVisibility = (e?: React.MouseEvent) => {
+        e?.stopPropagation();
+        e?.preventDefault();
+        setShowConfirmPassword(!showConfirmPassword);
     };
 
     const handleConfirmPasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -57,14 +70,17 @@ export default function Page() {
         style={{ backgroundImage: `url(${bg.src})` }}
         >
             
-            {/* Styled header with sign out button */}
-            <header className="bg-primary text-white p-4 font-semibold text-xl flex justify-between items-center">
-                <span>LexWareShare</span>
-                {/* Add sign out button when signed in */}
-                <SignedIn>
-                    <UserButton />
-                </SignedIn>
-            </header>
+            {/* Header matching sign-in and other pages */}
+            <Header
+                title="LexWareShare"
+                titleColor="white"
+                headerColor="#08455A"
+                rightContent={
+                    <SignedIn>
+                        <UserButton />
+                    </SignedIn>
+                }
+            />
 
             {/* Show message when already signed in */}
             <SignedIn>
@@ -176,10 +192,59 @@ export default function Page() {
                                             <label className="text-[20px] flex flex-col">State</label>
                                             <select
                                                 value={state}
-                                                className="p-2 pr-10 h-[50px] border-[2px] border-primary rounded-md w-full text-[18px] pt-[15px] bg-white cursor-pointer"
+                                                className="select-styled p-2 pr-10 h-[50px] rounded-md w-full text-[18px] pt-[15px] cursor-pointer"
                                                 onChange={(e) => setState(e.target.value)}>
                                                 <option value="">Select</option>
+                                                <option value="AL">AL</option>
+                                                <option value="AK">AK</option>
+                                                <option value="AZ">AZ</option>
+                                                <option value="AR">AR</option>
+                                                <option value="CA">CA</option>
+                                                <option value="CO">CO</option>
+                                                <option value="CT">CT</option>
+                                                <option value="DE">DE</option>
+                                                <option value="FL">FL</option>
+                                                <option value="GA">GA</option>
+                                                <option value="HI">HI</option>
+                                                <option value="ID">ID</option>
+                                                <option value="IL">IL</option>
+                                                <option value="IN">IN</option>
+                                                <option value="IA">IA</option>
+                                                <option value="KS">KS</option>
+                                                <option value="KY">KY</option>
+                                                <option value="LA">LA</option>
+                                                <option value="ME">ME</option>
+                                                <option value="MD">MD</option>
                                                 <option value="MA">MA</option>
+                                                <option value="MI">MI</option>
+                                                <option value="MN">MN</option>
+                                                <option value="MS">MS</option>
+                                                <option value="MO">MO</option>
+                                                <option value="MT">MT</option>
+                                                <option value="NE">NE</option>
+                                                <option value="NV">NV</option>
+                                                <option value="NH">NH</option>
+                                                <option value="NJ">NJ</option>
+                                                <option value="NM">NM</option>
+                                                <option value="NY">NY</option>
+                                                <option value="NC">NC</option>
+                                                <option value="ND">ND</option>
+                                                <option value="OH">OH</option>
+                                                <option value="OK">OK</option>
+                                                <option value="OR">OR</option>
+                                                <option value="PA">PA</option>
+                                                <option value="RI">RI</option>
+                                                <option value="SC">SC</option>
+                                                <option value="SD">SD</option>
+                                                <option value="TN">TN</option>
+                                                <option value="TX">TX</option>
+                                                <option value="UT">UT</option>
+                                                <option value="VT">VT</option>
+                                                <option value="VA">VA</option>
+                                                <option value="WA">WA</option>
+                                                <option value="WV">WV</option>
+                                                <option value="WI">WI</option>
+                                                <option value="WY">WY</option>
                                             </select>
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" className="absolute right-3 top-[42px] pointer-events-none">
                                                 <path d="M19 9L12 16L5 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -254,31 +319,22 @@ export default function Page() {
                                         <Clerk.Label>
                                             Create Password<span className="text-danger">*</span>
                                         </Clerk.Label>
-                                        <div className="relative w-full h-[50px]">
+                                        <div className="flex border-[2px] border-primary rounded-md overflow-hidden">
                                             <Clerk.Input
                                                 type={showPassword ? "text" : "password"}
-                                                className="text-[18px] h-[50px] p-2 border-[2px] border-primary rounded-md w-full pt-[15px]"
+                                                className="text-[18px] h-[50px] p-2 flex-1 min-w-0 border-0 rounded-none pt-[15px] focus:ring-0 focus:outline-none"
                                                 required
                                             />
-                                            {/* Toggle visibility eye icon */}
                                             <button
                                                 type="button"
+                                                tabIndex={0}
                                                 onClick={togglePasswordVisibility}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                                                aria-label={showPassword ? "Hide password" : "Show password"}>
-                                                {showPassword ? (
-                                                <EyeOff 
-                                                    className="w-10 h-10"
-                                                    fill="var(--secondary-1)"
-                                                    stroke="white"
-                                                    strokeWidth="2"/>
-                                                ) : (
-                                                <Eye
-                                                    className="w-10 h-10"
-                                                    fill="var(--secondary-1)"
-                                                    stroke="white"
-                                                    strokeWidth="2"/>
-                                                )}
+                                                onPointerDown={(e) => e.stopPropagation()}
+                                                className="flex-shrink-0 relative z-[9999] w-14 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100/50 cursor-pointer outline-none focus:outline-none"
+                                                aria-label={showPassword ? "Hide password" : "Show password"}
+                                                style={{ pointerEvents: 'auto' }}
+                                            >
+                                                <img src={showPassword ? viewOnIcon.src : viewOffIcon.src} alt="" className="w-10 h-10 pointer-events-none" />
                                             </button>
                                         </div>
                                         <Clerk.FieldError />
@@ -289,33 +345,24 @@ export default function Page() {
                                         <label className="font-display text-black text-[20px]">
                                             Confirm Password<span className="text-danger">*</span>
                                         </label>
-                                        <div className="relative w-full h-[50px]">
+                                        <div className="flex border-[2px] border-primary rounded-md overflow-hidden">
                                             <input
-                                                type={showPassword ? "text" : "password"}
+                                                type={showConfirmPassword ? "text" : "password"}
                                                 value={confirmPassword}
                                                 onChange={handleConfirmPasswordChange}
-                                                className="text-[18px] w-full h-[50px] p-2 border-[2px] border-primary rounded-md pt-[15px]"
+                                                className="text-[18px] flex-1 min-w-0 h-[50px] p-2 border-0 rounded-none pt-[15px] focus:ring-0 focus:outline-none"
                                                 required
                                             />
-                                            {/* Toggle visibility eye icon */}
                                             <button
                                                 type="button"
-                                                onClick={togglePasswordVisibility}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                                                aria-label={showPassword ? "Hide password" : "Show password"}>
-                                                {showPassword ? (
-                                                <EyeOff
-                                                    className="w-10 h-10"
-                                                    fill="var(--secondary-1)"
-                                                    stroke="white"
-                                                    strokeWidth="2"/>
-                                                ) : (
-                                                <Eye
-                                                    className="w-10 h-10"
-                                                    fill="var(--secondary-1)"
-                                                    stroke="white"
-                                                    strokeWidth="2"/>
-                                                )}
+                                                tabIndex={0}
+                                                onClick={toggleConfirmPasswordVisibility}
+                                                onPointerDown={(e) => e.stopPropagation()}
+                                                className="flex-shrink-0 relative z-[9999] w-14 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100/50 cursor-pointer outline-none focus:outline-none"
+                                                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                                style={{ pointerEvents: 'auto' }}
+                                            >
+                                                <img src={showConfirmPassword ? viewOnIcon.src : viewOffIcon.src} alt="" className="w-10 h-10 pointer-events-none" />
                                             </button>
                                         </div>
                                         {passwordError && (

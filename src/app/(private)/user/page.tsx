@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import ReturnsBox from "@/components/ReturnsBox";
+import InventoryItems from "./borrow/search/InventoryItems";
 
 type ItemType = {
   dishwareId: string;
@@ -50,7 +51,7 @@ export default function UserHome() {
         async function fetchData() {
           const res = await fetch("/api/borrows?limit=5");
           const json = await res.json();
-          const borrows = Array.isArray(json) ? json : [];
+          const borrows = Array.isArray(json.borrows) ? json.borrows : [];
           setData(borrows);
           if (borrows.length === 0) {
             sethasBorrows(false);
@@ -186,6 +187,7 @@ export default function UserHome() {
                   <div className="flex flex-col gap-12">
                     {data?.[0] && (
                       <BorrowsBox 
+                        borrowId={data[0].id}
                         items={data[0].items}
                         pickupAt={data[0].pickupAt}
                         returnDueAt={data[0].returnDueAt}
