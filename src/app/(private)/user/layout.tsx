@@ -22,6 +22,13 @@ export default async function UserLayout({ children }: { children: React.ReactNo
         <div className="flex text-nav text-black items-center ml-[10vw] gap-[16vw]">
           <div className="flex flex-row ">
             <Link
+              href="/user"
+              className="px-8 text-primary hover:text-secondary transition-colors"
+            >
+              Home
+            </Link>
+
+            <Link
               href="/user/borrow/dates"
               className="px-8 text-primary hover:text-secondary transition-colors"
             >
