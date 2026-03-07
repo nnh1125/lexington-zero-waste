@@ -211,32 +211,39 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
                                 {item.description || "No description available."}
                             </p>
                         </div>
-                        <div className="flex flex-row w-[55vw] py-[1vh] justify-between">
-                            <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
-                                <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Item Type</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.category || "N/A"}</p>
-                            </div>
-                            <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
-                                <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Available</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{qtyAvailable}</p>
-                            </div>
-                            <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
-                                <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Total Quantity</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.qtyTotal}</p>
-                            </div>
-                            <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
-                                <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Material</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.material || "N/A"}</p>
-                            </div>
-                            <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
-                                <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Size</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.size ? item.size : "N/A"}</p>
-                            </div>
-                            <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
-                                <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Location</p>
-                                <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{item.location || "N/A"}</p>
-                            </div>
-                        </div>
+                        <div className="flex flex-col gap-[20px] w-[55vw] py-[2vh] self-stretch">
+    {/* Row 1 */}
+    <div className="grid grid-cols-3 gap-x-4 self-stretch">
+        <div className="flex flex-col items-start gap-[10px] self-stretch">
+            <p className="text-help text-ink-500 leading-none">Item Type</p>
+            <p className="text-p font-bold text-ink-900 leading-none">{item.category || "N/A"}</p>
+        </div>
+        <div className="flex flex-col items-start gap-[10px] self-stretch">
+            <p className="text-help text-ink-500 leading-none">Available</p>
+            <p className="text-p font-bold text-ink-900 leading-none">{qtyAvailable}</p>
+        </div>
+        <div className="flex flex-col items-start gap-[10px] self-stretch">
+            <p className="text-help text-ink-500 leading-none">Total Quantity</p>
+            <p className="text-p font-bold text-ink-900 leading-none">{item.qtyTotal}</p>
+        </div>
+    </div>
+
+    {/* Row 2 */}
+    <div className="grid grid-cols-3 gap-x-4 self-stretch">
+        <div className="flex flex-col items-start gap-[10px] self-stretch">
+            <p className="text-help text-ink-500 leading-none">Material</p>
+            <p className="text-p font-bold text-ink-900 leading-none">{item.material || "N/A"}</p>
+        </div>
+        <div className="flex flex-col items-start gap-[10px] self-stretch">
+            <p className="text-help text-ink-500 leading-none">Size</p>
+            <p className="text-p font-bold text-ink-900 leading-none">{item.size || "N/A"}</p>
+        </div>
+        <div className="flex flex-col items-start gap-[10px] self-stretch">
+            <p className="text-help text-ink-500 leading-none">Location</p>
+            <p className="text-p font-bold text-ink-900 leading-none">{item.location || "N/A"}</p>
+        </div>
+    </div>
+</div>
                     </div>
                         <img 
                             className="w-[27vw] h-[36vh] object-cover" 
@@ -249,25 +256,25 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
                 <div className="mt-8 w-full max-w-[90vw]">
                     <div className="flex gap-2 mb-4">
                         <button
-                            onClick={() => setBorrowTab("current")}
-                            className={`px-4 py-2 rounded-full font-lexend text-[14px] transition-colors ${
-                                borrowTab === "current"
-                                    ? "bg-primary text-white"
-                                    : "bg-white border-2 border-primary text-primary hover:bg-gray-50"
-                            }`}
-                        >
-                            Current Borrows
-                        </button>
+    onClick={() => setBorrowTab("current")}
+    className={`px-8 py-2 rounded-full text-btn transition-all ${
+        borrowTab === "current"
+            ? "bg-primary text-white shadow-hard"
+            : "bg-white border-2 border-primary text-primary hover:bg-ink-100"
+    }`}
+>
+    Current Borrows
+</button>
                         <button
-                            onClick={() => setBorrowTab("past")}
-                            className={`px-4 py-2 rounded-full font-lexend text-[14px] transition-colors ${
-                                borrowTab === "past"
-                                    ? "bg-primary text-white"
-                                    : "bg-white border-2 border-primary text-primary hover:bg-gray-50"
-                            }`}
-                        >
-                            Past Borrows
-                        </button>
+    onClick={() => setBorrowTab("past")}
+    className={`px-8 py-2 rounded-full text-btn transition-all ${
+        borrowTab === "past"
+            ? "bg-primary text-white shadow-hard"
+            : "bg-white border-2 border-primary text-primary hover:bg-ink-100"
+    }`}
+>
+    Past Borrows
+</button>
                     </div>
 
                     {borrowsLoading ? (
@@ -280,33 +287,66 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
                         <div className="flex flex-col gap-4">
                             {borrows.map((b) => (
                                 <div
-                                    key={b.id}
-                                    className="flex flex-col bg-gray-100 border border-gray-300 rounded-lg p-4 gap-3"
-                                >
-                                    <div className="flex flex-row items-start justify-between">
-                                        <div className="flex flex-row items-center gap-2">
-                                            <h3 className="font-display text-[20px] font-bold text-black">
-                                                {b.borrowerName}
-                                            </h3>
-                                            <span className="font-lexend text-[14px] px-2 py-0.5 rounded-full bg-primary text-white">
-                                                {b.qtyBorrowed} borrowed
-                                            </span>
+    key={b.id}
+    className="flex flex-col bg-white border-2 border-ink-200 rounded-lg p-6 gap-6 shadow-sm"
+>
+    <div className="flex flex-row items-start justify-between">
+        <div className="flex flex-row items-center gap-4">
+            <h3 className="text-h2 text-ink-900 font-regular">
+                {b.borrowerName}
+            </h3>
+                                            <span className="text-nav flex items-center justify-center gap-[5px] px-[15px] py-[10px] rounded-full bg-primary text-white leading-none self-stretch">
+    {b.qtyBorrowed} borrowed
+</span>
                                         </div>
                                         <button
-                                            onClick={() => router.push("/admin/borrows")}
-                                            className="font-lexend text-[14px] px-3 py-1.5 border-2 border-primary text-primary rounded-full hover:bg-primary hover:text-white transition-colors"
-                                        >
-                                            See Full Borrow
-                                        </button>
+    onClick={() => router.push("/admin/borrows")}
+    className="text-nav px-6 py-1.5 border-2 border-primary text-primary rounded-full hover:bg-primary hover:text-white transition-all leading-none"
+>
+    See Full Borrow
+</button>
                                     </div>
-                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 font-lexend text-[14px] text-gray-700">
-                                        <p>Borrowed: {new Date(b.pickupAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
-                                        <p>Return by: {new Date(b.returnDueAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
-                                        <p>Quantity: {b.qtyBorrowed}</p>
-                                        <p>Email: {b.email}</p>
-                                        <p>Phone: {b.phone || "—"}</p>
-                                        <p>Purpose: {b.notes || "—"}</p>
-                                    </div>
+                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-y-6 gap-x-8">
+    {/* Borrowed */}
+    <div className="flex flex-col">
+        <span className="text-help text-ink-400 leading-none mb-1.5">Borrowed</span>
+        <span className="text-p font-bold text-black leading-none">
+            {new Date(b.pickupAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+        </span>
+    </div>
+
+    {/* Return by */}
+    <div className="flex flex-col">
+        <span className="text-help text-ink-400 leading-none mb-1.5">Return by</span>
+        <span className="text-p font-bold text-black leading-none">
+            {new Date(b.returnDueAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+        </span>
+    </div>
+
+    {/* Quantity */}
+    <div className="flex flex-col">
+        <span className="text-help text-ink-400 leading-none mb-1.5">Quantity</span>
+        <span className="text-p font-bold text-black leading-none">{b.qtyBorrowed}</span>
+    </div>
+
+    {/* Email */}
+    <div className="flex flex-col">
+        <span className="text-help text-ink-400 leading-none mb-1.5">Email</span>
+        <span className="text-p font-bold text-black leading-none">{b.email}</span>
+    </div>
+
+    {/* Phone */}
+    <div className="flex flex-col">
+        <span className="text-help text-ink-400 leading-none mb-1.5">Phone</span>
+        <span className="text-p font-bold text-black leading-none">{b.phone || "—"}</span>
+    </div>
+
+    {/* Purpose */}
+    <div className="flex flex-col">
+        <span className="text-help text-ink-400 leading-none mb-1.5">Purpose</span>
+        <span className="text-p font-bold text-black leading-none">{b.notes || "—"}</span>
+    </div>
+</div>
                                 </div>
                             ))}
                         </div>
