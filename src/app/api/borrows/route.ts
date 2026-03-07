@@ -7,40 +7,29 @@ import type { Prisma } from "@/generated/prisma";
 export async function GET(req: NextRequest) {
   try {
     const { userId: clerkId } = await auth();
-
-    // Get query parameters
     const { searchParams } = new URL(req.url);
     const bodyClerkId = searchParams.get("userId");
-
-    // Use Clerk ID from Auth, or fall back to query param for testing
     const effectiveClerkId = clerkId || bodyClerkId;
 
     if (!effectiveClerkId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Find the user by their Clerk ID
-    let user = clerkId
-      ? await prisma.user.findUnique({ where: { clerkId } })
-      : null;
-
-    // If not found by clerkId, try by Prisma ID
+    let user = clerkId ? await prisma.user.findUnique({ where: { clerkId } }) : null;
     if (!user) {
-      user = await prisma.user.findUnique({
-        where: { id: effectiveClerkId },
-      });
+      user = await prisma.user.findUnique({ where: { id: effectiveClerkId } });
     }
 
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    // Check if user is admin
     const isAdmin = user.role === "admin";
 
-    // Get limit from query params (default to 100 if not provided)
-    const limitParam = searchParams.get("limit");
-    const limit = limitParam ? parseInt(limitParam, 10) : 100;
+    // --- PAGINATION PARAMETERS ---
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
+    const limit = Math.max(1, parseInt(searchParams.get("limit") || "10", 10));
+    const skip = (page - 1) * limit;
     
     const borrowerName = searchParams.get("borrowerName");
     const itemName = searchParams.get("itemName");
@@ -50,54 +39,29 @@ export async function GET(req: NextRequest) {
     const pastBorrows = searchParams.get("pastBorrows") === "true";
     const sortOrder = searchParams.get("sortOrder") === "asc" ? "asc" : "desc";
 
-    // Build where clause
     const where: Prisma.BorrowWhereInput = {};
 
-    // If not admin, only show user's own borrows
     if (!isAdmin) {
       where.userId = user.id;
     }
 
-    // Filter by borrower name (admin only)
     if (isAdmin && borrowerName) {
-      where.user = {
-        name: {
-          contains: borrowerName,
-          mode: "insensitive",
-        },
-      };
+      where.user = { name: { contains: borrowerName, mode: "insensitive" } };
     }
 
-    // Filter by item name
     if (itemName) {
-      where.items = {
-        some: {
-          dishware: {
-            name: {
-              contains: itemName,
-              mode: "insensitive",
-            },
-          },
-        },
-      };
+      where.items = { some: { dishware: { name: { contains: itemName, mode: "insensitive" } } } };
     }
 
-    // Filter by borrow start date
     if (borrowStartDate) {
-      where.pickupAt = {
-        gte: new Date(borrowStartDate),
-      };
+      where.pickupAt = { gte: new Date(borrowStartDate) };
     }
 
-    // Filter by borrow end date
     if (borrowEndDate) {
-      where.returnDueAt = {
-        lte: new Date(borrowEndDate),
-      };
+      where.returnDueAt = { lte: new Date(borrowEndDate) };
     }
 
-    // Filter by status
-    const statusFilters: (typeof BorrowStatus)[keyof typeof BorrowStatus][] = [];
+    const statusFilters: BorrowStatus[] = [];
     if (currentBorrows) {
       statusFilters.push(BorrowStatus.active, BorrowStatus.approved);
     }
@@ -106,26 +70,37 @@ export async function GET(req: NextRequest) {
     }
 
     if (statusFilters.length > 0) {
-      where.status = {
-        in: statusFilters,
-      };
+      where.status = { in: statusFilters };
     }
 
-    const borrows = await prisma.borrow.findMany({
-      where,
-      include: {
-        user: true,
-        items: { include: { dishware: true } },
-      },
-      orderBy: { createdAt: sortOrder },
-      take: limit,
+    // --- EXECUTE QUERIES ---
+    // We run the count and the data fetch in parallel for better performance
+    const [totalCount, borrows] = await Promise.all([
+      prisma.borrow.count({ where }),
+      prisma.borrow.findMany({
+        where,
+        include: {
+          user: true,
+          items: { include: { dishware: true } },
+        },
+        orderBy: { createdAt: sortOrder },
+        take: limit, // How many to show
+        skip: skip,  // Which index to start at
+      }),
+    ]);
+
+    const totalPages = Math.ceil(totalCount / limit);
+
+    // Return as an object so the frontend can see totalPages
+    return NextResponse.json({
+      borrows,
+      totalPages,
+      totalCount
     });
 
-
-    return NextResponse.json(borrows);
   } catch (error: unknown) {
     console.error("GET_BORROWS_ERROR:", error instanceof Error ? error.message : String(error));
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 500 });
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
 
