@@ -7,7 +7,7 @@ import Link from "next/link";
 type BorrowItemWithDishware = BorrowItem & { dishware: Dishware | null };
 type BorrowWithItems = Borrow & { items: BorrowItemWithDishware[] };
 
-import CancelBorrowButton from "@/components/CancelBorrowButton";
+import CancelBorrowButton, { type CancelBorrowButtonBorrow } from "@/components/CancelBorrowButton";
 
 export default async function Page() {
   const { userId: clerkId } = await auth();
@@ -158,7 +158,7 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
             )}
 
           {borrow.status === "approved" && (
-            <CancelBorrowButton borrow={borrow} />
+            <CancelBorrowButton borrow={borrow as CancelBorrowButtonBorrow} />
           )}
           </div>
         </div>

@@ -116,10 +116,10 @@ const fetchMaterials = async () => {
             {/* Item Type */}
             <div className="flex flex-col">
               <label className="font-[0.5rem] font-display mb-[-0.1vh]" htmlFor="item-type">Item Type</label>
-              <div className="select-styled border-0 rounded-lg px-4 py-2 flex h-[6vh] w-[10vw] justify-between items-center relative overflow-hidden">
+              <div className="border-2 border-s-black rounded-md px-4 py-2 flex h-[6vh] w-[10vw] justify-between items-center relative overflow-hidden bg-white">
                 <select
                   id="item-type"
-                  className="appearance-none w-full bg-transparent cursor-pointer pr-6 border-none focus:outline-none text-white"
+                  className="appearance-none w-full bg-transparent cursor-pointer pr-6 border-none focus:outline-none text-black"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
                 >
@@ -130,10 +130,8 @@ const fetchMaterials = async () => {
                     </option>
                   ))}
                 </select>
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"  className="absolute right-4 pointer-events-none"
-                >
-                  <path d="M19 9L12 16L5 9" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" 
-                  />
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" className="absolute right-4 pointer-events-none">
+                  <path d="M19 9L12 16L5 9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
             </div>
@@ -149,7 +147,7 @@ const fetchMaterials = async () => {
                   -
                 </button>
                 <input
-                  className="mx-4 w-[75%] appearance-none text-center"
+                  className="mx-4 w-[75%] appearance-none text-center border-none outline-none bg-transparent focus:ring-0 focus:outline-none"
                   type="number"
                   min="0"
                   placeholder="Any"

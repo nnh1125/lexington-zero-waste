@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { BorrowStatus } from "@/generated/prisma";
 import { auth } from "@clerk/nextjs/server";
 
 
@@ -36,10 +35,11 @@ export async function POST(
     });
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
+  } catch (error: unknown) {
     // THIS LOGS THE REAL ERROR TO YOUR TERMINAL
-    console.error("DETAILED_BACKEND_ERROR:", error); 
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error("DETAILED_BACKEND_ERROR:", error);
+    const msg = error instanceof Error ? error.message : String(error);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
 

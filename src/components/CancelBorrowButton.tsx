@@ -3,7 +3,18 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function CancelBorrowButton({ borrow }: { borrow: any }) {
+// Minimal type - accepts Prisma borrows and other borrow-like shapes
+type BorrowItem = {
+  id: string;
+  qtyRequested: number;
+  dishware?: { name?: string | null; primaryImageUrl?: string | null } | null;
+};
+export type CancelBorrowButtonBorrow = {
+  id: string;
+  items?: BorrowItem[];
+};
+
+export default function CancelBorrowButton({ borrow }: { borrow: CancelBorrowButtonBorrow }) {
   const [showPopup, setShowPopup] = useState(false);
   const router = useRouter();
 
@@ -55,7 +66,7 @@ export default function CancelBorrowButton({ borrow }: { borrow: any }) {
 
             {/* Items */}
             <div className="flex flex-col-reverse space-y-reverse space-y-4 py-3">
-              {borrow.items?.map((item: any) => (
+              {borrow.items?.map((item) => (
                 <div key={item.id} className="flex items-center gap-4 text-black">
 
                   <img

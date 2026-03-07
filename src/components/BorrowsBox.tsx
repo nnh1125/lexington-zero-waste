@@ -28,7 +28,7 @@ function formatDate(timestamp: string | Date): string {
   });
 }
 
-export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, onItemClick }: BorrowsBoxProps) {
+export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt }: BorrowsBoxProps) {
 
   const [showPopup, setShowPopup] = useState(false);
   const router = useRouter();

@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import BorrowCard, { BorrowRecord } from "@/components/BorrowsCard";
 import EditBorrowPopup from "@/components/EditBorrowPopup"
 import bg from "./Green_Utensils.svg";
 
-type ApiBorrowItem = { id: string; qtyRequested: number; dishware?: { name?: string } | null };
+type ApiBorrowItem = {
+  id: string;
+  qtyRequested: number;
+  dishware?: { id?: string; name?: string; primaryImageUrl?: string } | null;
+};
 type ApiBorrow = {
   id: string;
   pickupAt: string;
@@ -28,14 +32,15 @@ export default function TrackBorrowsCardsSection() {
 
   // --- PAGINATION STATE ---
   const [currentPage, setCurrentPage] = useState(1);
-  const totalPages = 5;
+  const [totalPages, setTotalPages] = useState(1);
+  const itemsPerPage = 10;
   const numberOfPages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   const [editingBorrow, setEditingBorrow] = useState<BorrowRecord | null>(null);
 
   console.log("editingBorrow state:", editingBorrow);
 
-  async function fetchBorrows() {
+  const fetchBorrows = useCallback(async () => {
     try {
       const params = new URLSearchParams();
 
@@ -66,7 +71,7 @@ export default function TrackBorrowsCardsSection() {
         returnedDateText: b.returnDueAt ? new Date(b.returnDueAt).toLocaleDateString() : "N/A",
         email: b.user?.email ?? "",
         phone: b.user?.phone ?? "",
-        items: b.items.map((i: any) => ({
+        items: b.items.map((i: ApiBorrowItem) => ({
           id: i.id,
           dishwareId: i.dishware?.id ?? "", // This must exist for the link to work
           name: i.dishware?.name ?? "Unknown Item",
@@ -81,15 +86,15 @@ export default function TrackBorrowsCardsSection() {
     } catch (err) {
       console.error("Fetch borrows failed:", err);
     }
-  }
+  }, [currentPage, itemsPerPage, searchTerm, borrowStartDate, borrowEndDate, showCurrent, showPast, sortOrder]);
 
   // Fetch when filters OR page changes
   useEffect(() => {
     fetchBorrows();
-  }, [sortOrder, showCurrent, showPast, borrowStartDate, borrowEndDate, currentPage]);
+  }, [fetchBorrows]);
 
   // Reset to page 1 whenever a filter is changed
-  const handleFilterChange = (setter: any, value: any) => {
+  const handleFilterChange = <T,>(setter: React.Dispatch<React.SetStateAction<T>>, value: T) => {
     setter(value);
     setCurrentPage(1);
   };
@@ -104,8 +109,6 @@ export default function TrackBorrowsCardsSection() {
     setCurrentPage(1);
     fetchBorrows();
   }
-
-  const numberOfPages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
     <div

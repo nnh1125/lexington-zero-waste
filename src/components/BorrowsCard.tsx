@@ -92,11 +92,6 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
           type="button"
           onClick={() => onEdit?.(borrow)}
           className="flex flex-row items-center gap-[0.5vw] border-[0.1vw] border-secondary text-secondary rounded-[100vw] px-[1.1vw] py-[0.9vh] shadow-[2px_2px_0_0_#0B6B57] hover:bg-[#F3FAF8] transition-colors"
-          
-          onClick={() => {
-            console.log("clicked", borrow);
-            onEdit?.(borrow)}}
-          className="flex flex-row items-center gap-[0.5vw] border-[0.1vw] border-secondary text-secondary rounded-[100vw] px-[1.1vw] py-[0.9vh] shadow-[2px_2px_0_0_#0B6B57] hover:bg-[#F3FAF8]"
         >
           <span className="font-lexend font-normal text-[16px]">Edit</span>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
