@@ -21,16 +21,49 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
         createdAt: string;
         updatedAt: string;
     };
+    type BorrowForItem = {
+        id: string;
+        borrowerName: string;
+        email: string;
+        phone: string | null;
+        pickupAt: string;
+        returnDueAt: string;
+        status: string;
+        notes: string | null;
+        qtyBorrowed: number;
+    };
+
     const router = useRouter();
     const { id } = React.use(params);
     const [item, setItem] = useState<Dishware | null>(null);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
+    const [borrowTab, setBorrowTab] = useState<"current" | "past">("current");
+    const [borrows, setBorrows] = useState<BorrowForItem[]>([]);
+    const [borrowsLoading, setBorrowsLoading] = useState(false);
 
     useEffect(() => {
         if (!id) return;
         fetchitemdata();
     }, [id]);
+
+    useEffect(() => {
+        if (!id) return;
+        const fetchBorrows = async () => {
+            setBorrowsLoading(true);
+            try {
+                const res = await fetch(`/api/dishware/${id}/borrows?tab=${borrowTab}`);
+                const data = await res.json();
+                if (res.ok) setBorrows(data);
+                else setBorrows([]);
+            } catch {
+                setBorrows([]);
+            } finally {
+                setBorrowsLoading(false);
+            }
+        };
+        fetchBorrows();
+    }, [id, borrowTab]);
 
     const fetchitemdata = async () => {
         // Fetch item data based on the id
@@ -210,6 +243,74 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
                             src={item.primaryImageUrl || sampleImage.src} 
                             alt={item.name} 
                         />
+                </div>
+
+                {/* Borrows section */}
+                <div className="mt-8 w-full max-w-[90vw]">
+                    <div className="flex gap-2 mb-4">
+                        <button
+                            onClick={() => setBorrowTab("current")}
+                            className={`px-4 py-2 rounded-full font-lexend text-[14px] transition-colors ${
+                                borrowTab === "current"
+                                    ? "bg-primary text-white"
+                                    : "bg-white border-2 border-primary text-primary hover:bg-gray-50"
+                            }`}
+                        >
+                            Current Borrows
+                        </button>
+                        <button
+                            onClick={() => setBorrowTab("past")}
+                            className={`px-4 py-2 rounded-full font-lexend text-[14px] transition-colors ${
+                                borrowTab === "past"
+                                    ? "bg-primary text-white"
+                                    : "bg-white border-2 border-primary text-primary hover:bg-gray-50"
+                            }`}
+                        >
+                            Past Borrows
+                        </button>
+                    </div>
+
+                    {borrowsLoading ? (
+                        <p className="font-lexend text-[14px] text-gray-500">Loading borrows...</p>
+                    ) : borrows.length === 0 ? (
+                        <p className="font-lexend text-[14px] text-gray-500">
+                            No {borrowTab} borrows for this item.
+                        </p>
+                    ) : (
+                        <div className="flex flex-col gap-4">
+                            {borrows.map((b) => (
+                                <div
+                                    key={b.id}
+                                    className="flex flex-col bg-gray-100 border border-gray-300 rounded-lg p-4 gap-3"
+                                >
+                                    <div className="flex flex-row items-start justify-between">
+                                        <div className="flex flex-row items-center gap-2">
+                                            <h3 className="font-display text-[20px] font-bold text-black">
+                                                {b.borrowerName}
+                                            </h3>
+                                            <span className="font-lexend text-[14px] px-2 py-0.5 rounded-full bg-primary text-white">
+                                                {b.qtyBorrowed} borrowed
+                                            </span>
+                                        </div>
+                                        <button
+                                            onClick={() => router.push("/admin/borrows")}
+                                            className="font-lexend text-[14px] px-3 py-1.5 border-2 border-primary text-primary rounded-full hover:bg-primary hover:text-white transition-colors"
+                                        >
+                                            See Full Borrow
+                                        </button>
+                                    </div>
+                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 font-lexend text-[14px] text-gray-700">
+                                        <p>Borrowed: {new Date(b.pickupAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
+                                        <p>Return by: {new Date(b.returnDueAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
+                                        <p>Quantity: {b.qtyBorrowed}</p>
+                                        <p>Email: {b.email}</p>
+                                        <p>Phone: {b.phone || "—"}</p>
+                                        <p>Purpose: {b.notes || "—"}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
 

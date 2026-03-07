@@ -172,15 +172,18 @@ export default function Page() {
                                     {/* Wrap state and zipCode in a flex box for side by side format */}
                                     <div className="flex w-[650px] gap-[50px]">
                                         {/* State field - CUSTOM */}
-                                        <div className="text-black text-nav font-display flex-1">
+                                        <div className="text-black text-nav font-display flex-1 relative">
                                             <label className="text-[20px] flex flex-col">State</label>
                                             <select
                                                 value={state}
-                                                className="p-2 h-[50px] border-[2px] border-primary rounded-md w-full text-[18px] pt-[15px]"
+                                                className="p-2 pr-10 h-[50px] border-[2px] border-primary rounded-md w-full text-[18px] pt-[15px] bg-white cursor-pointer"
                                                 onChange={(e) => setState(e.target.value)}>
                                                 <option value="">Select</option>
                                                 <option value="MA">MA</option>
                                             </select>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" className="absolute right-3 top-[42px] pointer-events-none">
+                                                <path d="M19 9L12 16L5 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            </svg>
                                         </div>
                                         {/* Zipcode field - CUSTOM */}
                                         <div className="text-black text-nav font-display flex-1">

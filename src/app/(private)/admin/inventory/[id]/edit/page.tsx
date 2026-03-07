@@ -297,9 +297,9 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                         <div className="flex flex-row gap-12">
                             <div>
                                 <p>Item Type</p>
-                                <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[10vw] justify-between">
+                                <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[10vw] justify-between shadow-none overflow-hidden">
                                     <select 
-                                        className="appearance-none w-full"
+                                        className="appearance-none w-full rounded-md bg-white border-0"
                                         value={category}
                                         onChange={(e) => setCategory(e.target.value)}
                                     >
