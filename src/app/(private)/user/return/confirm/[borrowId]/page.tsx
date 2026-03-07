@@ -35,10 +35,13 @@ export default function Page() {
 
     useEffect(() => {
         async function fetchBorrow() {
-            const res = await fetch("/api/borrows");
+            const res = await fetch(`/api/borrows/${borrowId}`);
+            if (!res.ok) {
+                setBorrow(null);
+                return;
+            }
             const data = await res.json();
-            const found = data.find((b: BorrowWithItems) => b.id === borrowId);
-            setBorrow(found);
+            setBorrow(data);
         }
 
         if (borrowId) fetchBorrow();
