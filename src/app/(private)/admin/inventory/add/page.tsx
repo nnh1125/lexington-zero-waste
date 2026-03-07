@@ -86,6 +86,7 @@ export default function AddItemPage() {
       const name = fd.get("item-name-input") as string;
       const description = fd.get("description-input") as string;
       const qtyTotal = Number(fd.get("quantity-input"));
+      const unit = Number(fd.get("unit-input")) || 1;
       const category = fd.get("type-input") as string;
       const material = fd.get("material-input") as string;
       const location = fd.get("location-input") as string;
@@ -115,6 +116,7 @@ export default function AddItemPage() {
             name: name.trim(),
             description: description?.trim() || null,
             qtyTotal,
+            unit: Math.max(1, unit),
             category: category?.trim() || null,
             material: material?.trim() || null,
             location: location?.trim() || null,
@@ -213,12 +215,12 @@ export default function AddItemPage() {
                             <div className="flex flex-row gap-[40px]">
                                 <div>
                                 <p>Item Type</p>
-                                <div className="relative border-2 border-[#CCCECF] rounded-md h-[5vh] w-[10vw]">
+                                <div className="relative border-2 border-[#CCCECF] rounded-md h-[5vh] w-[10vw] shadow-none overflow-hidden">
                                   <select
                                     name="type-input"
                                     id="item-type"
                                     defaultValue=""
-                                    className="appearance-none w-full h-full px-2 pr-8 text-black"
+                                    className="appearance-none w-full h-full px-2 pr-8 text-black bg-white shadow-none border-0 rounded-md focus:ring-0 focus:shadow-none"
                                   >
                                     <option value="" disabled hidden>
                                       Select
@@ -258,6 +260,10 @@ export default function AddItemPage() {
                                     <input className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[7vw]" type="number" placeholder="0" id="quantity-input" name="quantity-input"/>
                                 </div>
                                 <div>
+                                    <p>Unit Size</p>
+                                    <input className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[7vw]" type="number" placeholder="1" min={1} defaultValue={1} id="unit-input" name="unit-input"/>
+                                </div>
+                                <div>
                                     <p>Size</p>
                                     <input className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[10vw]" type="text" placeholder="Add size" id="size-input" name="size-input"/>
                                 </div>
@@ -269,11 +275,11 @@ export default function AddItemPage() {
                                 </div>
                                 <div>
                                     <p>Material</p>
-                                    <div className="flex items-center border-2 border-[#CCCECF] rounded-md h-[5vh] items-between" id="material-input">
+                                    <div className="flex items-center border-2 border-[#CCCECF] rounded-md h-[5vh] items-between overflow-hidden shadow-none" id="material-input">
                                         <input
                                             name="material-input"
                                             type="text"
-                                            className="flex-1 outline-none px-2 py-2 min-w-[100px]"
+                                            className="flex-1 outline-none px-2 py-2 min-w-[100px] border-0 shadow-none bg-transparent focus:ring-0 focus:shadow-none"
                                             placeholder="Add material"/>
                                         {/* {showInput ? (
                                         <input
@@ -281,7 +287,7 @@ export default function AddItemPage() {
                                             value={inputValue}
                                             onChange={(e) => setInputValue(e.target.value)}
                                             onKeyDown={handleKeyDown}
-                                            className="flex-1 outline-none px-2 py-2 min-w-[100px]"
+                                            className="flex-1 outline-none px-2 py-2 min-w-[100px] shadow-none border-0 bg-transparent"
                                             placeholder="Add tag"
                                             />
                                         ) : (

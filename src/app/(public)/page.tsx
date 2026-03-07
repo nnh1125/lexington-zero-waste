@@ -32,7 +32,7 @@ export default function LandingPage() {
             </p>
             {/* Link Create An Account button to the sign up page */}
             <Link href="/sign-up">
-            <button className="font-display text-center text-btn text-primary bg-accent py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw] mb-[1.5vh]">
+            <button className="font-display text-center text-btn bg- text-primary bg-accent-1 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw] mb-[1.5vh]">
               Create An Account
             </button>
             </Link>

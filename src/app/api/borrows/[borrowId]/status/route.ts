@@ -61,8 +61,8 @@ export async function PATCH(
         borrow: result 
     });
 
-  } catch (error: any) {
-    console.error("TRANSITION_ERROR:", error.message);
-    return NextResponse.json({ error: "Internal Error", details: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    console.error("TRANSITION_ERROR:", error instanceof Error ? error.message : String(error));
+    return NextResponse.json({ error: "Internal Error", details: error instanceof Error ? error.message : String(error) }, { status: 500 });
   }
 }

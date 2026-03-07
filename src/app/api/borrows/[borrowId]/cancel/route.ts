@@ -62,10 +62,10 @@ export async function POST(
       borrow: result 
     });
 
-  } catch (error: any) {
-    console.error("CANCEL_ERROR:", error.message);
+  } catch (error: unknown) {
+    console.error("CANCEL_ERROR:", error instanceof Error ? error.message : String(error));
     return NextResponse.json(
-      { error: "Internal Server Error", details: error.message },
+      { error: "Internal Server Error", details: error instanceof Error ? error.message : String(error) },
       { status: 500 }
     );
   }

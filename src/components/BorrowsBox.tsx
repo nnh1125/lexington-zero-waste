@@ -7,7 +7,7 @@ type ItemType = {
   dishwareId: string;
   dishware: {
     name: string;
-    primaryImageUrl: string;
+    primaryImageUrl?: string | null;
   };
   qtyRequested: number;
 }
@@ -61,18 +61,18 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt }: B
 
   return (
     <div className="w-full">
-      <div className="flex flex-col gap-4 py-4 px-8 border-2 border-gray-300 rounded-md">
+      <div className="flex flex-col gap-4 py-4 px-8 border-2 border-gray-300 rounded-lg">
 
         {/* Dates + Button */}
         <div className="flex justify-between items-center text-black">
           <div>
             <p>Pick up after 12pm</p>
-            <p>{formatDate(pickupAt)}</p>
+            <p className="font-display text-btn mt-2">{formatDate(pickupAt)}</p>
           </div>
 
           <div>
             <p>Return before 12pm</p>
-            <p>{formatDate(returnDueAt)}</p>
+            <p className="font-display text-btn mt-2">{formatDate(returnDueAt)}</p>
           </div>
 
           <button
@@ -87,12 +87,20 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt }: B
         <hr className="border-t border-gray-300" />
 
         {/* Items */}
-        {items?.map((item) => (
-          <div className="flex flex-col gap-3 text-black" key={item.dishwareId}>
-            <h2>{item.dishware.name}</h2>
-            <p>{item.qtyRequested} x</p>
-          </div>
-        ))}
+        <div>
+          {items?.map((item) => (
+            <div className="flex flex-row gap-3 text-black underline items-center" key={item.dishwareId}>
+              {item.dishware.primaryImageUrl && (
+                <img
+                  className="w-auto max-h-[5vh] object-cover rounded-md"
+                  src={item.dishware.primaryImageUrl}
+                  alt={item.dishware.name}
+                />
+              )}
+              <h2>{item.dishware.name} x {item.qtyRequested}</h2>
+            </div>
+          ))}
+        </div>
 
       </div>
 

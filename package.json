@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "build": "prisma generate && next build --turbopack",
     "start": "next start",
     "lint": "eslint",
     "db:gen": "prisma generate",
@@ -14,6 +15,7 @@
     "db:seed:dishware": "tsx prisma/seed/02_dishware.ts",
     "db:seed:borrows": "tsx prisma/seed/03_borrows.ts",
     "db:seed:sync": "tsx prisma/seed/99_sync_qty.ts",
+    "db:fix:unit": "tsx prisma/seed/98_fix_unit.ts",
     "db:seed": "tsx prisma/seed/seed.ts",
     "db:reset": "prisma migrate reset --force --skip-generate --skip-seed && tsx prisma/seed/seed.ts",
     "db:studio": "prisma studio"

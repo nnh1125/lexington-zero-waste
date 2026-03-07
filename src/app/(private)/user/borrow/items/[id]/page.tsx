@@ -13,6 +13,7 @@ type Dishware = {
     material: string | null;
     size: string | null;
     location: string | null;
+    unit?: number;
     qtyTotal: number;
     qtyBorrowed: number;
     category: string | null;
@@ -50,7 +51,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
     const addItem = useBorrowCart((state) => state.addItem);
     const items = useBorrowCart((state) => state.items);
     const setDates = useBorrowCart((state) => state.setDates);
-    const totalItems = Object.values(items).reduce((sum, qty) => sum + qty, 0);
+    const totalItems = Object.entries(items).filter(([, qty]) => qty > 0).length;
     const cartItemIds = Object.entries(items)
         .filter(([, qty]) => qty > 0)
         .map(([id]) => id);
@@ -104,11 +105,11 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
         }
     }, [id]);
 
-    // Initialize selectedQty to the first valid quantity option when item loads
+    // Initialize selectedQty to the first valid quantity option (one unit) when item loads
     useEffect(() => {
         if (!item) return;
-        const unitSize = item.qtyTotal + (item.qtyBorrowed || 0);
-        if (unitSize > 0) setSelectedQty(unitSize);
+        const u = item.unit ?? 1;
+        if (u > 0) setSelectedQty(u);
     }, [item?.id]);
 
     // Fetch related items (same category, exclude current)
@@ -134,9 +135,9 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
         return <div className="bg-white min-h-screen min-w-screen text-black flex flex-col items-center justify-center">Item not found</div>;
     }
 
-    // unitSize = the "available in units of X" number (step size for borrowing)
+    // unitSize = the "available in units of X" number (step size for borrowing), from DB
     // availableQty = total available to borrow (qtyTotal)
-    const unitSize = 10;
+    const unitSize = item.unit ?? 1;
     const availableQty = item.qtyTotal;
     const alreadyInCart = (items[item.id] || 0) * unitSize;
     const remainingQty = availableQty - alreadyInCart;
@@ -298,9 +299,9 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                 </div>
                                 <div className="flex flex-col font-sans w-[100%] gap-1 text-base">
                                     <p>Select Quantity</p>
-                                    <div className="flex items-center h-[5vh] w-[100%] justify-between">
+                                    <div className="relative flex items-center h-[5vh] w-[100%] justify-between">
                                         <select
-                                            className="border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[100%]"
+                                            className="border-2 border-[#CCCECF] rounded-md px-2 py-2 pr-10 h-[5vh] w-[100%] bg-white cursor-pointer"
                                             value={selectedQty}
                                             onChange={(e) => setSelectedQty(Number(e.target.value))}
                                         >
@@ -312,12 +313,12 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                                 <option value={0}>None available</option>
                                             )}
                                         </select>
-                                        {/* <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
                                             <path d="M19 9L12 16L5 9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                        </svg> */}
+                                        </svg>
                                     </div>
                                     <button
-                                        onClick={() => addItem(item.id)}
+                                        onClick={() => addItem(item.id, Math.floor(selectedQty / unitSize))}
                                         disabled={quantityOptions.length === 0}
                                         className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
                                     >

@@ -25,7 +25,7 @@ async function validateAdminAccess() {
     }
     
     return { authorized: true };
-  } catch (_error) {
+  } catch {
     return { authorized: false, response: NextResponse.json({ error: 'Authentication failed.' }, { status: 401 }) };
   }
 }

@@ -1,5 +1,9 @@
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
+import type { Borrow, BorrowItem, Dishware } from "@/generated/prisma";
+
+type BorrowItemWithDishware = BorrowItem & { dishware: Dishware | null };
+type BorrowWithItems = Borrow & { items: BorrowItemWithDishware[] };
 
 import CancelBorrowButton from "@/components/CancelBorrowButton";
 
@@ -71,7 +75,7 @@ export default async function Page() {
 
 /* ================= REUSABLE CARD ================= */
 
-function BorrowCard({ borrow, isCurrent }: { borrow: any; isCurrent: boolean }) {
+function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent: boolean }) {
   const now = new Date();
   const pickupDate = new Date(borrow.pickupAt);
   const returnDueDate = new Date(borrow.returnDueAt);
@@ -182,7 +186,7 @@ function BorrowCard({ borrow, isCurrent }: { borrow: any; isCurrent: boolean }) 
 
       {/* ================= ITEMS ================= */}
       <div className="flex flex-col space-y-4 pb-5 pt-5 border-t">
-        {borrow.items?.map((item: any) => (
+        {borrow.items?.map((item: BorrowItemWithDishware) => (
           <div key={item.id} className="flex items-center gap-4">
             <img
               src={item.dishware?.primaryImageUrl || "/placeholder.png"}

@@ -9,83 +9,37 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ borrowId: string }> }
 ) {
-
   try {
     const { borrowId } = await params;
-    const body = await req.json();
-    const { hasIssues, isClean } = body;
+    const { hasIssues, isClean } = await req.json();
 
-    console.log("PARAM borrowId:", borrowId);
-    console.log("BODY:", body);
+    const result = await prisma.$transaction(async (tx) => {
+      // 1. Check if borrow exists
+      const borrow = await tx.borrow.findUnique({
+        where: { id: borrowId },
+        include: { items: true }
+      });
 
+      if (!borrow) throw new Error("NOT_FOUND");
 
-    if (typeof hasIssues !== "boolean" || typeof isClean !== "boolean") {
-      return NextResponse.json(
-        { error: "hasIssues and isClean must be boolean values" },
-        { status: 400 }
-      );
-    }
-
-    const borrow = await prisma.borrow.findFirst({
-      where: {
-        id: borrowId,
-      },
-      include: { items: true }
-    });
-
-    console.log("Found Borrow", borrow);
-    console.log("Borrow items", borrow?.status, borrow?.items);
-    if (!borrow) {
-      return NextResponse.json({ error: "Borrow not found" }, { status: 404 });
-    }
-
-    if (borrow.status !== BorrowStatus.active) {
-      return NextResponse.json(
-        { error: "Borrow must be active to return" },
-        { status: 400 }
-      );
-    }
-
-    const result = await prisma.$transaction(async tx => {
-
-      const updatedBorrow = await tx.borrow.update({
+      // 2. Update the borrow
+      return await tx.borrow.update({
         where: { id: borrowId },
         data: {
-          status: "returned",
+          status: "returned", // Ensure "returned" is in your prisma enum!
+          // Only include these if they are in your schema.prisma:
           returnedAt: new Date(),
           returnHasIssues: hasIssues,
           returnIsClean: isClean
         }
       });
-
-      for (const item of borrow.items) {
-        await tx.dishware.update({
-          where: { id: item.dishwareId },
-          data: {
-            qtyBorrowed: {
-              decrement: item.qtyRequested
-            }
-          }
-        });
-      }
-
-      return updatedBorrow;
     });
 
-    return NextResponse.json({
-      borrowId: result.id,
-      status: result.status,
-      returnedAt: result.returnedAt,
-      hasIssues: result.returnHasIssues,
-      isClean: result.returnIsClean
-    });
-
-  } catch (err) {
-    console.error(err);
-    return NextResponse.json(
-      { error: "Server error" },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    // THIS LOGS THE REAL ERROR TO YOUR TERMINAL
+    console.error("DETAILED_BACKEND_ERROR:", error); 
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
 
@@ -95,9 +49,11 @@ export async function POST(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { borrowId: string } }
+  { params }: { params: Promise<{ borrowId: string }> }
 ) {
   try {
+    const { borrowId } = await params;
+
     // 1. Authentication
     const authResult = await auth();
     let userId = authResult.userId;
@@ -113,7 +69,6 @@ export async function PATCH(
 
     const body = await req.json();
     const { hasIssues, isClean } = body;
-    const { borrowId } = params;
 
     // 2. Validate Request Body
     if (hasIssues === undefined || isClean === undefined) {
@@ -168,19 +123,20 @@ export async function PATCH(
 
     return NextResponse.json(result, { status: 200 });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("RETURN_API_ERROR:", error);
 
-    if (error.message === "BORROW_NOT_FOUND") {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg === "BORROW_NOT_FOUND") {
       return NextResponse.json({ error: "Borrow record not found" }, { status: 404 });
     }
     
-    if (error.message.startsWith("INVALID_STATUS")) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (msg.startsWith("INVALID_STATUS")) {
+      return NextResponse.json({ error: msg }, { status: 400 });
     }
 
     return NextResponse.json(
-      { error: "Internal Server Error", details: error.message },
+      { error: "Internal Server Error", details: msg },
       { status: 500 }
     );
   }

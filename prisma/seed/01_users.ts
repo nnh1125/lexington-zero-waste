@@ -26,7 +26,7 @@ async function main() {
     create: {
       email: adminEmail,
       name: "System Admin",
-      role: Role.ADMIN,
+      role: Role.admin,
       clerkId: "clerk_admin_seed_001", // Satisfy the missing field
     },
   });
@@ -41,7 +41,7 @@ async function main() {
       create: {
         email: email,
         name: faker.person.fullName(),
-        role: Role.BORROWER,
+        role: Role.borrower,
         clerkId: `clerk_user_${faker.string.alphanumeric(10)}`, // Generate unique dummy ID
       },
     });
