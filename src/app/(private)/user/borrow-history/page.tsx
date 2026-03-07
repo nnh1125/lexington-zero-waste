@@ -40,7 +40,7 @@ export default async function Page() {
   );
 
   const pastBorrows = borrows.filter(
-    (borrow) => borrow.status === "completed"
+    (borrow) => borrow.status === "completed" || borrow.status === "returned"
   );
 
   return (
@@ -67,7 +67,7 @@ export default async function Page() {
       </h1>
 
       {pastBorrows.length === 0 ? (
-        <p className="text-black">No completed borrows</p>
+        <p className="text-black">No previous borrows</p>
       ) : (
         pastBorrows.map((borrow) => (
           <BorrowCard key={borrow.id} borrow={borrow} isCurrent={false} />

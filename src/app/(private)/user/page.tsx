@@ -49,7 +49,7 @@ export default function UserHome() {
 
      useEffect(() => {
         async function fetchData() {
-          const res = await fetch("/api/borrows?limit=5");
+          const res = await fetch("/api/borrows?limit=5&activeOnly=true");
           const json = await res.json();
           const borrows = Array.isArray(json.borrows) ? json.borrows : [];
           setData(borrows);
@@ -59,12 +59,8 @@ export default function UserHome() {
           const today = new Date();
           const hasReturnToday = borrows.some((borrow: Borrow) => {
             const returnDueDate = new Date(borrow.returnDueAt);
-            console.log("Checking borrow:", borrow);
-            console.log("Return due date:", returnDueDate);
-            console.log("Current date:", today);
             return returnDueDate <= today;
           });
-          console.log("Has return today:", hasReturnToday);
           setHasReturnToday(hasReturnToday);
         }
 

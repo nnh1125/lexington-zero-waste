@@ -63,8 +63,13 @@ export async function GET(req: NextRequest) {
       where.returnDueAt = { lte: new Date(borrowEndDate) };
     }
 
+    const activeOnly = searchParams.get("activeOnly") === "true";
+
     const statusFilters: BorrowStatus[] = [];
-    if (currentBorrows) {
+    if (activeOnly) {
+      // Only active/approved - excludes returned and completed (for user home "current borrows")
+      statusFilters.push(BorrowStatus.active, BorrowStatus.approved);
+    } else if (currentBorrows) {
       statusFilters.push(BorrowStatus.active, BorrowStatus.approved, BorrowStatus.returned);
     }
     if (pastBorrows) {
