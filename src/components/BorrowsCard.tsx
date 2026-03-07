@@ -14,7 +14,7 @@ export type BorrowItem = {
 export type BorrowRecord = {
   id: string;
   borrowerName: string;
-  status: "Current" | "Past";
+  status: "approved" | "active" | "returned" | "completed";
   borrowedDateText: string;
   returnedDateText: string;
   email: string;
@@ -30,10 +30,13 @@ type Props = {
 };
 
 export default function BorrowCard({ borrow, onEdit }: Props) {
-  const pill =
-    borrow.status === "Current"
-      ? "bg-secondary text-white"
-      : "bg-[#CCCECF] text-black";
+  const pillStyles: Record<BorrowRecord["status"], string> = {
+    active:    "bg-primary text-white",
+    approved:  "bg-secondary text-white",
+    returned:  "bg-accent-1 text-black",
+    completed: "bg-accent-2 text-white",
+  };
+  const pill = pillStyles[borrow.status] ?? "bg-[#CCCECF] text-black";
 
   return (
     <div
@@ -54,7 +57,7 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
               {borrow.borrowerName}
             </h2>
             <span className={`font-lexend text-[14px] px-[1vw] py-[0.5vh] rounded-[40vw] ${pill}`}>
-              {borrow.status}
+              {{ active: "Active", approved: "Approved", returned: "Returned", completed: "Completed" }[borrow.status]}
             </span>
           </div>
 

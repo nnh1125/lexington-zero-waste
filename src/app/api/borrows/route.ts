@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
 
     const statusFilters: BorrowStatus[] = [];
     if (currentBorrows) {
-      statusFilters.push(BorrowStatus.active, BorrowStatus.approved);
+      statusFilters.push(BorrowStatus.active, BorrowStatus.approved, BorrowStatus.returned);
     }
     if (pastBorrows) {
       statusFilters.push(BorrowStatus.completed);
