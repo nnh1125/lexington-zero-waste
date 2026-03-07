@@ -18,6 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <Header 
         titleColor='var(--secondary-1)' 
         headerColor="#FFF"
+        homeHref="/admin"
         rightContent={
           <>
             <nav className="flex gap-6 items-center flex-1 justify-center">
