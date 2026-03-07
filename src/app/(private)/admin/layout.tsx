@@ -1,18 +1,34 @@
+"use client";
+
 import Header from "@/components/Header";
 import UserMenu from "@/components/UserMenu";
 import Link from "next/link";
-import { currentUser } from "@clerk/nextjs/server";
+import { usePathname } from "next/navigation";
+import { useUser } from "@clerk/nextjs"; // Client-side hook
 
-// When ready: import { requireRole } from '@/lib/auth'; await requireRole(['admin']);
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = await currentUser();
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { user, isLoaded } = useUser();
+  const pathname = usePathname();
+
+  // Handle loading state for Clerk
+  if (!isLoaded) return null;
+
   const userName = user?.firstName && user?.lastName 
     ? `${user.firstName} ${user.lastName}` 
     : user?.username || "User";
+
   const initials = user?.firstName && user?.lastName
     ? `${user.firstName[0]}${user.lastName[0]}`
     : user?.username?.[0]?.toUpperCase() || "U";
-  
+
+  // Helper to determine link styles
+  const getLinkStyle = (href: string) => {
+    if (pathname == href) {
+      return `px-6 py-2 rounded-full text-nav transition bg-secondary text-surface`;
+    }
+    return `px-6 py-2 rounded-full text-nav transition text-primary hover:text-secondary`;
+  };
+
   return (
     <div>
       <Header 
@@ -22,13 +38,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         rightContent={
           <>
             <nav className="flex gap-6 items-center flex-1 justify-center">
-              <Link href="/admin" className="px-6 py-2 rounded-full bg-secondary text-nav text-surface hover:bg-secondary-dark transition">
+              <Link href="/admin" className={getLinkStyle("/admin")}>
                 Track Inventory
               </Link>
-              <Link href="/admin/borrows" className="text-primary text-nav hover:text-secondary transition">
+              <Link href="/admin/borrows" className={getLinkStyle("/admin/borrows")}>
                 Track Borrows
               </Link>
-              <Link href="/admin/information" className="text-primary text-nav  hover:text-secondary transition">
+              <Link href="/admin/information" className={getLinkStyle("/admin/information")}>
                 Manage Information
               </Link>
             </nav>
