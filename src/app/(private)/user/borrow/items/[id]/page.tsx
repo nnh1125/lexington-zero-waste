@@ -349,12 +349,24 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                         />
                                     </div>
                                     <button
-                                        onClick={() => addItem(item.id, Math.floor(selectedQty / unitSize))}
-                                        disabled={quantityOptions.length === 0}
-                                        className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
-                                    >
-                                        {isInCart ? "Add Again" : "Add to Borrow"}
-                                    </button>
+    onClick={() => addItem(item.id, Math.floor(selectedQty / unitSize))}
+    disabled={quantityOptions.length === 0}
+    className="
+        flex items-center justify-center text-center
+        w-full max-w-[450px] 
+        text-btn text-black 
+        rounded-[50px] border-[3px] border-primary 
+        bg-accent-1 
+        shadow-[4px_4px_0_0_#08455A] 
+        py-[25px] 
+        transition-all duration-200
+        hover:bg-secondary hover:text-white
+        active:translate-x-[2px] active:translate-y-[2px] active:shadow-none
+        disabled:opacity-50 mt-[2vh]
+    "
+>
+    {isInCart ? "Add Again" : "Add to Borrow"}
+</button>
                                 </div>
                             </div>
                             {/* Related items carousel */}
