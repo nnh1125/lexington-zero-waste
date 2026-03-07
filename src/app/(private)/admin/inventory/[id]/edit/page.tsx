@@ -302,7 +302,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                                 <p>Item Type</p>
                                 <div className="flex items-center border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[10vw] justify-between shadow-none overflow-hidden">
                                     <select 
-                                        className="appearance-none w-full rounded-md bg-white border-0"
+                                        className="appearance-none w-full rounded-md bg-white border-none after::border-none focus:ring-0 focus:outline-none"
                                         value={category}
                                         onChange={(e) => setCategory(e.target.value)}
                                     >
@@ -341,7 +341,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                             <div>
                                 <p>Unit Size</p>
                                 <input 
-                                    className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[10vw]" 
+                                    className="border-2 border-[#CCCECF] rounded-md px-2 py-2 flex h-[5vh] w-[7.5vw]" 
                                     type="number" 
                                     placeholder="10"
                                     min="1"
