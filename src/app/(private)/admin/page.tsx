@@ -116,10 +116,10 @@ const fetchMaterials = async () => {
             {/* Item Type */}
             <div className="flex flex-col">
               <label className="font-[0.5rem] font-display mb-[-0.1vh]" htmlFor="item-type">Item Type</label>
-              <div className="border-2 border-s-black rounded-md px-4 py-2 flex h-[6vh] w-[10vw] justify-between items-center relative">
+              <div className="select-styled border-0 rounded-lg px-4 py-2 flex h-[6vh] w-[10vw] justify-between items-center relative overflow-hidden">
                 <select
                   id="item-type"
-                  className="appearance-none w-full bg-transparent cursor-pointer pr-6 border-none focus:outline-none"
+                  className="appearance-none w-full bg-transparent cursor-pointer pr-6 border-none focus:outline-none text-white"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
                 >
@@ -132,7 +132,7 @@ const fetchMaterials = async () => {
                 </select>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"  className="absolute right-4 pointer-events-none"
                 >
-                  <path d="M19 9L12 16L5 9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" 
+                  <path d="M19 9L12 16L5 9" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" 
                   />
                 </svg>
               </div>
@@ -141,7 +141,7 @@ const fetchMaterials = async () => {
             {/* Amount Available */}
             <div className="flex flex-col">
               <label className="font-[0.5rem] font-display mb-[-0.1vh]" htmlFor="amount">Amount Available</label>
-              <div className="border-2 border-s-black rounded-md px-4 py-2 flex h-[6vh] w-[10vw]">
+              <div className="border-2 border-s-black rounded-md px-4 py-2 flex h-[6vh] w-[12vw]">
                 <button 
                   className="text-2xl font-bold leading-none hover:text-[#143A4A]"
                   onClick={() => setAmountAvailable((prev) => String(Math.max(0, (parseInt(prev) || 0) - 1)))}
@@ -151,9 +151,12 @@ const fetchMaterials = async () => {
                 <input
                   className="mx-4 w-[75%] appearance-none text-center"
                   type="number"
+                  min="0"
                   placeholder="Any"
                   value={amountAvailable}
                   onChange={(e) => setAmountAvailable(e.target.value)}
+                  // This disables the spinners in most modern browsers
+                  style={{ MozAppearance: 'textfield' }}
                 />
                 <button 
                   className="text-2xl font-bold leading-none hover:text-[#143A4A]"
@@ -172,14 +175,19 @@ const fetchMaterials = async () => {
               >
                 Material
               </label>
-
-              <div className="flex items-center border-2 border-s-black rounded-md px-1 py-3 h-[6vh] items-between overflow-hidden shadow-none">
+              <div className="inline-flex items-center border-2 border-s-black rounded-md px-4 py-3 h-[6vh] shadow-none w-fit">
+                {/* Placeholder when empty */}
+                {materials.length === 0 && (
+                  <span className="text-gray-400 pointer-events-none mr-2">
+                    Add tags
+                  </span>
+                )}
 
                 {/* Selected materials as pills */}
                 {materials.map((material) => (
                   <div
                     key={material}
-                    className="flex items-center border-1 border-gray-400 rounded-md px-2 py-1 mr-1"
+                    className="flex items-center border-1 border-gray-400 rounded-md px-2 py-1 mr-1 whitespace-nowrap"
                   >
                     <span className="mr-1 font-medium">{material}</span>
                     <button
@@ -193,38 +201,35 @@ const fetchMaterials = async () => {
                   </div>
                 ))}
 
-                {/* Dropdown for selecting new materials */}
-                <select
-                  className="bg-transparent cursor-pointer text-lg ml-1 appearance-none pr-6 shadow-none border-0"
-                  value=""
-                  onChange={(e) => {
-                    const selected = e.target.value;
-                    const normalized = selected.toLowerCase();
-
-                    const exists = materials.some(
-                      (m) => m.trim().toLowerCase() === normalized
-                    );
-
-                    if (!exists) {
-                      setMaterials((prev) => [...prev, selected]);
-                    }
-                  }}
-                >
-                  <option value="" disabled>
-                    +
-                  </option>
-
-                  {materialsList
-                    .filter((m) => !materials.includes(m)) // hide already selected
-                    .map((material) => (
-                      <option key={material} value={material}>
-                        {material}
-                      </option>
-                    ))}
-                </select>
+                {/* Visible "+" with invisible select overlaid — prevents select from sizing to option text */}
+                <div className="relative flex items-center justify-center w-6 h-6 shrink-0">
+                  <span className="text-xl font-bold leading-none pointer-events-none select-none">+</span>
+                  <select
+                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                    value=""
+                    onChange={(e) => {
+                      const selected = e.target.value;
+                      const normalized = selected.toLowerCase();
+                      const exists = materials.some(
+                        (m) => m.trim().toLowerCase() === normalized
+                      );
+                      if (!exists) {
+                        setMaterials((prev) => [...prev, selected]);
+                      }
+                    }}
+                  >
+                    <option value="" disabled>+</option>
+                    {materialsList
+                      .filter((m) => !materials.includes(m))
+                      .map((material) => (
+                        <option key={material} value={material}>
+                          {material}
+                        </option>
+                      ))}
+                  </select>
+                </div>
               </div>
             </div>
-                      
 
             {/* Apply Button */}
             <button
