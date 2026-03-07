@@ -173,7 +173,7 @@ const fetchMaterials = async () => {
                 Material
               </label>
 
-              <div className="flex items-center border-2 border-s-black rounded-md px-1 py-3 h-[6vh] items-between">
+              <div className="flex items-center border-2 border-s-black rounded-md px-1 py-3 h-[6vh] items-between overflow-hidden shadow-none">
 
                 {/* Selected materials as pills */}
                 {materials.map((material) => (
@@ -195,7 +195,7 @@ const fetchMaterials = async () => {
 
                 {/* Dropdown for selecting new materials */}
                 <select
-                  className="bg-transparent cursor-pointer text-lg ml-1"
+                  className="bg-transparent cursor-pointer text-lg ml-1 appearance-none pr-6 shadow-none border-0"
                   value=""
                   onChange={(e) => {
                     const selected = e.target.value;

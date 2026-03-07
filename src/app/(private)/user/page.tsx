@@ -3,6 +3,7 @@
 import BorrowsBox from "@/components/BorrowsBox";
 import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import ReturnsBox from "@/components/ReturnsBox";
@@ -29,6 +30,21 @@ export default function UserHome() {
     const [hasBorrows, sethasBorrows] = useState(true);
     const [data, setData] = useState<Borrow[]>([]);
     const [hasReturnToday, setHasReturnToday] = useState(false);
+    const [showBanner, setShowBanner] = useState(false);
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const confirmed = searchParams.get("confirmed");
+
+    useEffect(() => {
+        if (confirmed === "true") {
+            setShowBanner(true);
+        }
+    }, [confirmed]);
+
+    const closeBanner = () => {
+        setShowBanner(false);
+        router.replace("/user"); // removes query param
+    };
 
      useEffect(() => {
         async function fetchData() {
@@ -124,6 +140,13 @@ export default function UserHome() {
                 </div>
 
                 <hr className="border-t border-gray-300 mb-12" />
+
+                {confirmed === "true" && (
+                    <div className="text-p bg-(--secondary-1) h-[50px]">
+                        <span>Borrow request confirmed!</span>
+                        <button onClick={closeBanner}>✕</button>
+                    </div>
+                )}
 
                 {/* Return Today Section */}
                 {hasReturnToday && (

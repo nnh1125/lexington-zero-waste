@@ -299,9 +299,9 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                 </div>
                                 <div className="flex flex-col font-sans w-[100%] gap-1 text-base">
                                     <p>Select Quantity</p>
-                                    <div className="flex items-center h-[5vh] w-[100%] justify-between">
+                                    <div className="relative flex items-center h-[5vh] w-[100%] justify-between">
                                         <select
-                                            className="border-2 border-[#CCCECF] rounded-md px-2 py-2 h-[5vh] w-[100%]"
+                                            className="border-2 border-[#CCCECF] rounded-md px-2 py-2 pr-10 h-[5vh] w-[100%] bg-white cursor-pointer"
                                             value={selectedQty}
                                             onChange={(e) => setSelectedQty(Number(e.target.value))}
                                         >
@@ -313,9 +313,9 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                                 <option value={0}>None available</option>
                                             )}
                                         </select>
-                                        {/* <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
                                             <path d="M19 9L12 16L5 9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                        </svg> */}
+                                        </svg>
                                     </div>
                                     <button
                                         onClick={() => addItem(item.id, Math.floor(selectedQty / unitSize))}

@@ -18,6 +18,7 @@ export default async function UserLayout({ children }: { children: React.ReactNo
       <Header 
         titleColor='var(--secondary-1)' 
         headerColor="#FFF"
+        homeHref="/user"
         rightContent={
         <div className="flex text-nav text-black items-center ml-[10vw] gap-[16vw]">
           <div className="flex flex-row ">

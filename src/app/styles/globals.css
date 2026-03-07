@@ -148,3 +148,40 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* Override @tailwindcss/forms select styling - prevents double arrow and removes default shadow */
+select,
+select:focus,
+select:focus-visible {
+  background-image: none !important;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  box-shadow: none !important;
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-shadow: 0 0 #0000 !important;
+  --tw-shadow-colored: 0 0 #0000 !important;
+  filter: none !important;
+}
+select::-ms-expand {
+  display: none;
+}
+select:focus {
+  box-shadow: none !important;
+  outline: none;
+}
+
+/* Remove forms plugin shadow/artifact from inputs */
+input, input:focus, input:focus-visible {
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-shadow: 0 0 #0000 !important;
+}
+
+/* Remove forms plugin shadow/artifact from inputs */
+input, input:focus, input:focus-visible {
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-shadow: 0 0 #0000 !important;
+}
