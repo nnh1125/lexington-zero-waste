@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
+import { transitionApprovedBorrowsToActive } from "@/lib/borrows";
 
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ borrowId: string }> }
 ) {
   try {
+    await transitionApprovedBorrowsToActive();
     const { userId: clerkId } = await auth();
     if (!clerkId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
