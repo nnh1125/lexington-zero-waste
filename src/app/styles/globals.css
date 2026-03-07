@@ -172,16 +172,37 @@ select:focus {
   outline: none;
 }
 
-/* Remove forms plugin shadow/artifact from inputs */
+/* Remove forms plugin shadow/artifact and dashed outline from inputs */
 input, input:focus, input:focus-visible {
   box-shadow: none !important;
+  outline: none !important;
   --tw-ring-shadow: 0 0 #0000 !important;
   --tw-shadow: 0 0 #0000 !important;
 }
 
-/* Remove forms plugin shadow/artifact from inputs */
-input, input:focus, input:focus-visible {
-  box-shadow: none !important;
-  --tw-ring-shadow: 0 0 #0000 !important;
-  --tw-shadow: 0 0 #0000 !important;
+/* Remove spinner arrows for number inputs */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Unified dropdown styling - dark grey, rounded, shadow (matches design) */
+select.select-styled,
+.select-styled select {
+  background-color: var(--ink-700) !important;
+  color: white !important;
+  border: 1px solid var(--ink-600) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 6px 0 rgba(30, 30, 30, 0.2) !important;
+}
+select.select-styled option,
+.select-styled select option {
+  background-color: var(--ink-700);
+  color: white;
 }

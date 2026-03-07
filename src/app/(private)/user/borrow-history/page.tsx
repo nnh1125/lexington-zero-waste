@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
+import { transitionApprovedBorrowsToActive } from "@/lib/borrows";
 import type { Borrow, BorrowItem, Dishware } from "@/generated/prisma";
 import Link from "next/link";
 
@@ -22,6 +23,8 @@ export default async function Page() {
   if (!user) {
     return <div>User not found</div>;
   }
+
+  await transitionApprovedBorrowsToActive();
 
   const borrows = await prisma.borrow.findMany({
     where: { userId: user.id },

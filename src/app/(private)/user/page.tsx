@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import ReturnsBox from "@/components/ReturnsBox";
+import InventoryItems from "./borrow/search/InventoryItems";
 
 type ItemType = {
   dishwareId: string;

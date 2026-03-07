@@ -1,6 +1,47 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
+import { transitionApprovedBorrowsToActive } from "@/lib/borrows";
+
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: Promise<{ borrowId: string }> }
+) {
+  try {
+    await transitionApprovedBorrowsToActive();
+    const { userId: clerkId } = await auth();
+    if (!clerkId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const user = await prisma.user.findUnique({ where: { clerkId } });
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    const { borrowId } = await params;
+
+    const borrow = await prisma.borrow.findFirst({
+      where: {
+        id: borrowId,
+        ...(user.role !== "admin" && { userId: user.id }),
+      },
+      include: {
+        user: true,
+        items: { include: { dishware: true } },
+      },
+    });
+
+    if (!borrow) {
+      return NextResponse.json({ error: "Borrow not found" }, { status: 404 });
+    }
+
+    return NextResponse.json(borrow);
+  } catch (error: unknown) {
+    console.error("GET_BORROW_ERROR:", error instanceof Error ? error.message : String(error));
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}
 
 export async function PATCH(
   req: NextRequest,

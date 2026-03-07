@@ -3,9 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 import { BorrowStatus } from "@/generated/prisma";
 import type { Prisma } from "@/generated/prisma";
+import { transitionApprovedBorrowsToActive } from "@/lib/borrows";
 
 export async function GET(req: NextRequest) {
   try {
+    await transitionApprovedBorrowsToActive();
     const { userId: clerkId } = await auth();
     const { searchParams } = new URL(req.url);
     const bodyClerkId = searchParams.get("userId");
@@ -63,7 +65,7 @@ export async function GET(req: NextRequest) {
 
     const statusFilters: BorrowStatus[] = [];
     if (currentBorrows) {
-      statusFilters.push(BorrowStatus.active, BorrowStatus.approved);
+      statusFilters.push(BorrowStatus.active, BorrowStatus.approved, BorrowStatus.returned);
     }
     if (pastBorrows) {
       statusFilters.push(BorrowStatus.completed);

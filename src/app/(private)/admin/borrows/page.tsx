@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import BorrowCard, { BorrowRecord } from "@/components/BorrowsCard";
+import EditBorrowPopup from "@/components/EditBorrowPopup"
 import bg from "./Green_Utensils.svg";
 
 type ApiBorrowItem = { id: string; qtyRequested: number; dishware?: { name?: string } | null };
@@ -17,6 +18,7 @@ type ApiBorrow = {
 
 export default function TrackBorrowsCardsSection() {
   const [borrows, setBorrows] = useState<BorrowRecord[]>([]);
+  
   const [searchTerm, setSearchTerm] = useState("");
   const [borrowStartDate, setBorrowStartDate] = useState("");
   const [borrowEndDate, setBorrowEndDate] = useState("");
@@ -26,8 +28,12 @@ export default function TrackBorrowsCardsSection() {
 
   // --- PAGINATION STATE ---
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const itemsPerPage = 10; // Change this based on your preference
+  const totalPages = 5;
+  const numberOfPages = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+  const [editingBorrow, setEditingBorrow] = useState<BorrowRecord | null>(null);
+
+  console.log("editingBorrow state:", editingBorrow);
 
   async function fetchBorrows() {
     try {
@@ -55,15 +61,17 @@ export default function TrackBorrowsCardsSection() {
       const formatted: BorrowRecord[] = data.map((b: ApiBorrow) => ({
         id: b.id,
         borrowerName: b.user?.name ?? "Unknown",
-        status: b.status === "active" || b.status === "approved" ? "Current" : "Past",
+        status: b.status as BorrowRecord["status"],        
         borrowedDateText: new Date(b.pickupAt).toLocaleDateString(),
         returnedDateText: b.returnDueAt ? new Date(b.returnDueAt).toLocaleDateString() : "N/A",
         email: b.user?.email ?? "",
         phone: b.user?.phone ?? "",
-        items: b.items.map((i: ApiBorrowItem) => ({
+        items: b.items.map((i: any) => ({
           id: i.id,
-          name: i.dishware?.name ?? "",
+          dishwareId: i.dishware?.id ?? "", // This must exist for the link to work
+          name: i.dishware?.name ?? "Unknown Item",
           qty: i.qtyRequested,
+          imageUrl: i.dishware?.primaryImageUrl // Pass real image URL if you have it
         })),
         purpose: b.notes ?? "",
         adminNotes: "",
@@ -171,7 +179,7 @@ export default function TrackBorrowsCardsSection() {
                 <span> Past Borrows</span>
               </div>
             </div>
-
+ 
             <div className="flex flex-col gap-[0.5vh]">
               <label className="font-[0.5rem] mb-[-0.1vh]">Sort</label>
               <button
@@ -194,17 +202,31 @@ export default function TrackBorrowsCardsSection() {
       </div>
 
       {/* BORROW CARDS */}
-      <div className="flex flex-col mx-[8vw] mb-[4vh] gap-[2.2vh] w-full items-center">
-        {borrows.length > 0 ? (
-          borrows.map((b) => <BorrowCard key={b.id} borrow={b} onEdit={() => {}} />)
-        ) : (
-          <p className="text-gray-500 mt-10">No borrows found.</p>
+      <div className="flex flex-col mx-[8vw] mb-[4vh] gap-[2.2vh] w-full">
+        {borrows.map((b) => (
+            <BorrowCard
+                key={b.id}
+                borrow={b}
+                onEdit={(borrow) => {
+                    console.log("parent received", borrow);
+                    setEditingBorrow(borrow);}}
+            />
+        ))}
+
+        {editingBorrow && (
+            <EditBorrowPopup
+                borrow={editingBorrow}
+                onClose={() => setEditingBorrow(null)}
+                onSaved={fetchBorrows}
+            />
+            // <div>hi</div>
         )}
       </div>
+      
+      {/* PAGINATION */}
+      <div className="font-sans mb-[2vh]">
+        <div className="flex items-start justify-center gap-4 text-lg">
 
-      {/* PAGINATION UI */}
-      <div className="font-sans mb-[5vh]">
-        <div className="flex items-center justify-center gap-6 text-lg">
           <button
             className="disabled:opacity-30 cursor-pointer font-bold hover:text-secondary transition-colors"
             disabled={currentPage === 1}

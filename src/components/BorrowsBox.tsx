@@ -28,7 +28,7 @@ function formatDate(timestamp: string | Date): string {
   });
 }
 
-export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt }: BorrowsBoxProps) {
+export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, onItemClick }: BorrowsBoxProps) {
 
   const [showPopup, setShowPopup] = useState(false);
   const router = useRouter();
@@ -88,12 +88,12 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt }: B
         <hr className="border-t border-gray-300" />
 
         {/* Items */}
-        <div>
+        <div className="flex flex-col space-y-reverse space-y-4 pb-5 pt-5 border-t">
           {items?.map((item) => (
-            <div className="flex flex-row gap-3 text-black underline items-center" key={item.dishwareId}>
+            <div className="flex items-center gap-4 text-black" key={item.dishwareId}>
               {item.dishware.primaryImageUrl && (
                 <img
-                  className="w-auto max-h-[5vh] object-cover rounded-md"
+                  className="w-[50px] h-[50px] object-cover rounded-md"
                   src={item.dishware.primaryImageUrl}
                   alt={item.dishware.name}
                 />
