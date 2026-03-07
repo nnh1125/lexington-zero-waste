@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import type { Borrow, BorrowItem, Dishware } from "@/generated/prisma";
+import Link from "next/link";
 
 type BorrowItemWithDishware = BorrowItem & { dishware: Dishware | null };
 type BorrowWithItems = Borrow & { items: BorrowItemWithDishware[] };
@@ -197,9 +198,13 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
               }}
             />
             <div>
-              <h3 className="font-sans font-semibold underline text-[23px] pb-2 w-fit">
-                {item.dishware?.name || "Item"} x {item.qtyRequested}
-              </h3>
+                <Link
+                    key={item.dishwareId}
+                    href={`/user/borrow/items/${item.dishwareId}`}
+                    className="font-sans font-semibold underline text-[23px] pb-2 w-fit"
+                  >
+                     {item.dishware?.name || "Item"} x {item.qtyRequested}
+                </Link>
             </div>
           </div>
         ))}
