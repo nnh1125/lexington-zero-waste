@@ -55,7 +55,7 @@ export default function TrackBorrowsCardsSection() {
       const formatted: BorrowRecord[] = data.map((b: ApiBorrow) => ({
         id: b.id,
         borrowerName: b.user?.name ?? "Unknown",
-        status: b.status === "active" || b.status === "approved" ? "Current" : "Past",
+        status: b.status as BorrowRecord["status"],        
         borrowedDateText: new Date(b.pickupAt).toLocaleDateString(),
         returnedDateText: b.returnDueAt ? new Date(b.returnDueAt).toLocaleDateString() : "N/A",
         email: b.user?.email ?? "",
