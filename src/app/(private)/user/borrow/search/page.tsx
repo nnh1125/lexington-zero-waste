@@ -265,7 +265,7 @@ const fetchCategories = async () => {
           >
             Confirm Borrow
           </button>
-        </div> 
+        </div>
       </div>
       {/* Search bar */}
       <div className="px-[5vw] py-[4vh]" >
