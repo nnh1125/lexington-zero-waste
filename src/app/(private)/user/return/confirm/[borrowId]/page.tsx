@@ -35,10 +35,19 @@ export default function Page() {
 
     useEffect(() => {
         async function fetchBorrow() {
-            const res = await fetch("/api/borrows");
+            const res = await fetch(`/api/borrows/${borrowId}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    status: "approved",
+                }),
+            });
+
             const data = await res.json();
-            const found = data.find((b: BorrowWithItems) => b.id === borrowId);
-            setBorrow(found);
+            console.log("API Response:", data);
+            setBorrow(data);
         }
 
         if (borrowId) fetchBorrow();
