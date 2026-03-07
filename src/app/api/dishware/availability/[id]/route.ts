@@ -41,7 +41,7 @@ export async function GET(
         dishwareId: id,
         borrow: {
           // Only count confirmed reservations (including returned awaiting admin confirmation)
-          status: { in: ['approved', 'active', 'cancelled', 'returned', 'completed'] },
+          status: { in: ['approved', 'active', 'returned'] },
           // Overlap Logic: (Pickup <= SearchEnd) AND (Return >= SearchStart)
           pickupAt: { lte: endDate },
           returnDueAt: { gte: startDate },

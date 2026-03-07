@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import ceramicplates from "./ceramic_plates.png";
 import { useBorrowCart } from "@/lib/store/useBorrowCart";
+import Select from "@/components/Select";
 
 type Dishware = {
     id: string;
@@ -61,6 +62,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
     const [relatedItems, setRelatedItems] = useState<Dishware[]>([]);
     const [relatedScrollIndex, setRelatedScrollIndex] = useState(0);
     const [selectedQty, setSelectedQty] = useState<number>(0);
+    const [qtyAvailableForDates, setQtyAvailableForDates] = useState<number | null>(null);
 
     // Sync dates from URL to cart
     useEffect(() => {
@@ -112,6 +114,37 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
         if (u > 0) setSelectedQty(u);
     }, [item?.id]);
 
+    // Clamp selectedQty when availability decreases (e.g. after date-aware fetch completes)
+    useEffect(() => {
+        if (!item) return;
+        const u = item.unit ?? 1;
+        const avail = qtyAvailableForDates !== null ? qtyAvailableForDates : item.qtyTotal;
+        const inCart = (items[item.id] || 0) * u;
+        const remaining = Math.max(0, avail - inCart);
+        const maxQty = u > 0 ? Math.floor(remaining / u) * u : 0;
+        setSelectedQty((prev) => (maxQty > 0 && prev > maxQty ? maxQty : prev));
+    }, [item, qtyAvailableForDates, items]);
+
+    // Fetch date-aware availability when dates are selected
+    useEffect(() => {
+        const start = searchParams.get("start");
+        const end = searchParams.get("end");
+        if (!id || !start || !end) {
+            setQtyAvailableForDates(null);
+            return;
+        }
+        fetch(`/api/dishware/availability/${id}?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}`)
+            .then((r) => r.json())
+            .then((data) => {
+                if (data?.qtyAvailableForDates != null) {
+                    setQtyAvailableForDates(Number(data.qtyAvailableForDates));
+                } else {
+                    setQtyAvailableForDates(null);
+                }
+            })
+            .catch(() => setQtyAvailableForDates(null));
+    }, [id, searchParams.get("start"), searchParams.get("end")]);
+
     // Fetch related items (same category, exclude current)
     useEffect(() => {
         if (!item?.category) {
@@ -136,9 +169,9 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
     }
 
     // unitSize = the "available in units of X" number (step size for borrowing), from DB
-    // availableQty = total available to borrow (qtyTotal)
+    // availableQty = date-aware availability when dates selected, else qtyTotal
     const unitSize = item.unit ?? 1;
-    const availableQty = item.qtyTotal;
+    const availableQty = qtyAvailableForDates !== null ? qtyAvailableForDates : item.qtyTotal;
     const alreadyInCart = (items[item.id] || 0) * unitSize;
     const remainingQty = availableQty - alreadyInCart;
     const quantityOptions: number[] = [];
@@ -303,23 +336,17 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                 </div>
                                 <div className="flex flex-col font-sans w-[100%] gap-1 text-base">
                                     <p>Select Quantity</p>
-                                    <div className="relative flex items-center h-[5vh] w-[100%] justify-between">
-                                        <select
-                                            className="border-2 border-[#CCCECF] rounded-md px-2 py-2 pr-10 h-[5vh] w-[100%] bg-white cursor-pointer"
+                                    <div className="h-[5vh] w-[100%]">
+                                        <Select
                                             value={selectedQty}
-                                            onChange={(e) => setSelectedQty(Number(e.target.value))}
-                                        >
-                                            {quantityOptions.length > 0 ? (
-                                                quantityOptions.map((qty) => (
-                                                    <option key={qty} value={qty}>{qty}</option>
-                                                ))
-                                            ) : (
-                                                <option value={0}>None available</option>
-                                            )}
-                                        </select>
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
-                                            <path d="M19 9L12 16L5 9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                        </svg>
+                                            onChange={(v) => setSelectedQty(Number(v))}
+                                            options={quantityOptions.length > 0
+                                                ? quantityOptions.map((qty) => ({ value: qty, label: String(qty) }))
+                                                : [{ value: 0, label: "None available" }]}
+                                            placeholder="None available"
+                                            disabled={quantityOptions.length === 0}
+                                            className="h-full"
+                                        />
                                     </div>
                                     <button
                                         onClick={() => addItem(item.id, Math.floor(selectedQty / unitSize))}

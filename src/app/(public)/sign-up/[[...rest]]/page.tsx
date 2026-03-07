@@ -192,7 +192,7 @@ export default function Page() {
                                             <label className="text-[20px] flex flex-col">State</label>
                                             <select
                                                 value={state}
-                                                className="p-2 pr-10 h-[50px] border-[2px] border-primary rounded-md w-full text-[18px] pt-[15px] bg-white cursor-pointer"
+                                                className="select-styled p-2 pr-10 h-[50px] rounded-md w-full text-[18px] pt-[15px] cursor-pointer"
                                                 onChange={(e) => setState(e.target.value)}>
                                                 <option value="">Select</option>
                                                 <option value="MA">MA</option>

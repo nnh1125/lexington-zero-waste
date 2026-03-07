@@ -191,3 +191,18 @@ input[type="number"]::-webkit-outer-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
 }
+
+/* Unified dropdown styling - dark grey, rounded, shadow (matches design) */
+select.select-styled,
+.select-styled select {
+  background-color: var(--ink-700) !important;
+  color: white !important;
+  border: 1px solid var(--ink-600) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 6px 0 rgba(30, 30, 30, 0.2) !important;
+}
+select.select-styled option,
+.select-styled select option {
+  background-color: var(--ink-700);
+  color: white;
+}
