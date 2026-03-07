@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import BorrowCard, { BorrowRecord } from "@/components/BorrowsCard";
+import EditBorrowPopup from "@/components/EditBorrowPopup"
 
 type ApiBorrowItem = { id: string; qtyRequested: number; dishware?: { name?: string } | null };
 type ApiBorrow = {
@@ -17,6 +18,7 @@ import bg from "./Green_Utensils.svg";
 
 export default function TrackBorrowsCardsSection() {
   const [borrows, setBorrows] = useState<BorrowRecord[]>([]);
+  
   const [searchTerm, setSearchTerm] = useState("");
 
   const [borrowStartDate, setBorrowStartDate] = useState("");
@@ -30,6 +32,10 @@ export default function TrackBorrowsCardsSection() {
   const [currentPage, setCurrentPage] = useState(1);
   const totalPages = 5;
   const numberOfPages = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+  const [editingBorrow, setEditingBorrow] = useState<BorrowRecord | null>(null);
+
+  console.log("editingBorrow state:", editingBorrow);
 
   async function fetchBorrows() {
     try {
@@ -214,10 +220,25 @@ export default function TrackBorrowsCardsSection() {
       {/* BORROW CARDS */}
       <div className="flex flex-col mx-[8vw] mb-[4vh] gap-[2.2vh] w-full">
         {borrows.map((b) => (
-          <BorrowCard key={b.id} borrow={b} onEdit={() => {}} />
+            <BorrowCard
+                key={b.id}
+                borrow={b}
+                onEdit={(borrow) => {
+                    console.log("parent received", borrow);
+                    setEditingBorrow(borrow);}}
+            />
         ))}
-      </div>
 
+        {editingBorrow && (
+            <EditBorrowPopup
+                borrow={editingBorrow}
+                onClose={() => setEditingBorrow(null)}
+                onSaved={fetchBorrows}
+            />
+            // <div>hi</div>
+        )}
+      </div>
+      
       {/* PAGINATION */}
       <div className="font-sans mb-[2vh]">
         <div className="flex items-start justify-center gap-4 text-lg">
