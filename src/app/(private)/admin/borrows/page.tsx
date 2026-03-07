@@ -60,10 +60,12 @@ export default function TrackBorrowsCardsSection() {
         returnedDateText: b.returnDueAt ? new Date(b.returnDueAt).toLocaleDateString() : "N/A",
         email: b.user?.email ?? "",
         phone: b.user?.phone ?? "",
-        items: b.items.map((i: ApiBorrowItem) => ({
+        items: b.items.map((i: any) => ({
           id: i.id,
-          name: i.dishware?.name ?? "",
+          dishwareId: i.dishware?.id ?? "", // This must exist for the link to work
+          name: i.dishware?.name ?? "Unknown Item",
           qty: i.qtyRequested,
+          imageUrl: i.dishware?.primaryImageUrl // Pass real image URL if you have it
         })),
         purpose: b.notes ?? "",
         adminNotes: "",
@@ -171,7 +173,7 @@ export default function TrackBorrowsCardsSection() {
                 <span> Past Borrows</span>
               </div>
             </div>
-
+ 
             <div className="flex flex-col gap-[0.5vh]">
               <label className="font-[0.5rem] mb-[-0.1vh]">Sort</label>
               <button

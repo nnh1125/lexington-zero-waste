@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 
 export type BorrowItem = {
-  id: string;
+  id: string;        // The ID of the join record (BorrowItem)
+  dishwareId: string; // The ID of the actual Dishware item for the URL
   name: string;
   qty: number;
   imageUrl?: string;
@@ -15,12 +17,9 @@ export type BorrowRecord = {
   status: "Current" | "Past";
   borrowedDateText: string;
   returnedDateText: string;
-
   email: string;
   phone: string;
-
   items: BorrowItem[];
-
   purpose: string;
   adminNotes: string;
 };
@@ -38,14 +37,14 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
 
   return (
     <div
-  className="
-    flex flex-col items-start
-    mx-auto
-    w-[85vw] h-[25vh]
-    bg-white border-[0.1vw] border-black rounded-[1vw]
-    px-[1.8vw] py-[2vh] gap-[0.6vw] box-border
-  "
->
+      className="
+        flex flex-col items-start
+        mx-auto
+        w-[85vw] min-h-[25vh]
+        bg-white border-[0.1vw] border-black rounded-[1vw]
+        px-[1.8vw] py-[2vh] gap-[0.6vw] box-border
+      "
+    >
       {/* TOP ROW */}
       <div className="flex flex-row items-start justify-between w-full">
         {/* Left: name + status + dates */}
@@ -71,16 +70,16 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
 
         {/* Middle: email */}
         <div className="flex flex-col items-center mt-[0.1vw]">
-          <p className="font-lexend text-[12px] text-[#666A6C] leading-none mr-11">Email (preferred)</p>
-          <p className="font-lexend font-semibold text-[14px] text-black leading-none mt-[0.4vh]">
+          <p className="font-lexend text-[12px] text-[#666A6C] leading-none">Email (preferred)</p>
+          <p className="font-lexend font-semibold text-[14px] text-black mt-[0.4vh]">
             {borrow.email}
           </p>
         </div>
 
         {/* Middle: phone */}
         <div className="flex flex-col items-center mt-[0.1vh]">
-          <p className="font-lexend text-[12px] text-[#666A6C] leading-none mr-18">Phone</p>
-          <p className="font-lexend font-semibold text-[14px] text-black leading-none mt-[0.4vh]">
+          <p className="font-lexend text-[12px] text-[#666A6C] leading-none">Phone</p>
+          <p className="font-lexend font-semibold text-[14px] text-black mt-[0.4vh]">
             {borrow.phone}
           </p>
         </div>
@@ -89,41 +88,45 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
         <button
           type="button"
           onClick={() => onEdit?.(borrow)}
-          className="flex flex-row items-center gap-[0.5vw] border-[0.1vw] border-secondary text-secondary rounded-[100vw] px-[1.1vw] py-[0.9vh] shadow-[2px_2px_0_0_#0B6B57] hover:bg-[#F3FAF8]"
+          className="flex flex-row items-center gap-[0.5vw] border-[0.1vw] border-secondary text-secondary rounded-[100vw] px-[1.1vw] py-[0.9vh] shadow-[2px_2px_0_0_#0B6B57] hover:bg-[#F3FAF8] transition-colors"
         >
           <span className="font-lexend font-normal text-[16px]">Edit</span>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-  <path d="M3 17.25V21H6.75L17.81 9.94L14.06 6.19L3 17.25ZM20.71 7.04C20.8027 6.94749 20.8762 6.8376 20.9264 6.71663C20.9766 6.59565 21.0024 6.46597 21.0024 6.335C21.0024 6.20403 20.9766 6.07435 20.9264 5.95338C20.8762 5.83241 20.8027 5.72252 20.71 5.63L18.37 3.29C18.2775 3.1973 18.1676 3.12375 18.0466 3.07357C17.9257 3.02339 17.796 2.99756 17.665 2.99756C17.534 2.99756 17.4043 3.02339 17.2834 3.07357C17.1624 3.12375 17.0525 3.1973 16.96 3.29L15.13 5.12L18.88 8.87L20.71 7.04Z" fill="#037C57"/>
-</svg>
+            <path d="M3 17.25V21H6.75L17.81 9.94L14.06 6.19L3 17.25ZM20.71 7.04C20.8027 6.94749 20.8762 6.8376 20.9264 6.71663C20.9766 6.59565 21.0024 6.46597 21.0024 6.335C21.0024 6.20403 20.9766 6.07435 20.9264 5.95338C20.8762 5.83241 20.8027 5.72252 20.71 5.63L18.37 3.29C18.2775 3.1973 18.1676 3.12375 18.0466 3.07357C17.9257 3.02339 17.796 2.99756 17.665 2.99756C17.534 2.99756 17.4043 3.02339 17.2834 3.07357C17.1624 3.12375 17.0525 3.1973 16.96 3.29L15.13 5.12L18.88 8.87L20.71 7.04Z" fill="#037C57" />
+          </svg>
         </button>
       </div>
 
       {/* Divider */}
-      <div className="w-full h-[0.05vw] bg-[#CCCECF]" />
+      <div className="w-full h-[1px] bg-[#CCCECF] my-[1vh]" />
 
       {/* BOTTOM ROW */}
-      <div className="flex flex-row w-full h-full">
+      <div className="flex flex-row w-full flex-grow">
         {/* Left: items */}
         <div className="flex flex-col gap-[1vw] w-[48%] pr-[2vw]">
           {borrow.items.map((it) => (
             <div key={it.id} className="flex flex-row items-center gap-[12px]">
-              <div className="w-[1.8vw] h-[3.2vh] rounded-[6px] border border-[#CCCECF] overflow-hidden bg-white">
+              <div className="w-[1.8vw] h-[3.2vh] min-w-[32px] min-h-[32px] rounded-[6px] border border-[#CCCECF] overflow-hidden bg-white">
                 <img
-                  src="./ceramic_plates.png"
+                  src={it.imageUrl || "/ceramic_plates.png"}
                   alt={it.name}
                   className="w-full h-full object-cover"
                 />
               </div>
 
-              <p className="font-lexend text-[18px] text-black">
+              {/* CLICKABLE LINK TO ITEM VIEW */}
+              <Link
+                href={`/admin/inventory/${it.dishwareId}/view`}
+                className="font-lexend text-[18px] text-black hover:text-secondary hover:underline transition-all"
+              >
                 {it.name} <span className="text-[#666A6C]">x {it.qty}</span>
-              </p>
+              </Link>
             </div>
           ))}
         </div>
 
         {/* Vertical divider */}
-        <div className="w-[0.05vw] bg-[#CCCECF]" />
+        <div className="w-[1px] bg-[#CCCECF]" />
 
         {/* Right: purpose + admin notes */}
         <div className="flex flex-col gap-[0.9vw] w-[52%] pl-[1.5vw]">
