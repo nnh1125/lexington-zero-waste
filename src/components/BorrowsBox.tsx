@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import checkIcon from "@/assets/check.svg";
 
 type ItemType = {
   dishwareId: string;
@@ -18,6 +19,7 @@ interface BorrowsBoxProps {
   items?: ItemType[];
   pickupAt: string;
   returnDueAt: string;
+  status?: string;
   onCancelSuccess?: () => void;
 }
 
@@ -29,7 +31,7 @@ function formatDate(timestamp: string | Date): string {
   });
 }
 
-export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, onCancelSuccess }: BorrowsBoxProps) {
+export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, status, onCancelSuccess }: BorrowsBoxProps) {
 
   const [showPopup, setShowPopup] = useState(false);
   const router = useRouter();
@@ -66,7 +68,10 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, onC
         <div className="flex justify-between items-center text-black">
           <div>
             <p>Pick up after 12pm</p>
-            <p className="font-display text-btn mt-2">{formatDate(pickupAt)}</p>
+            <div className="flex flex-row items-center gap-2">
+              <p className="font-display text-btn mt-2">{formatDate(pickupAt)}</p>
+              {status === "active" && <img src={checkIcon.src} alt="" className="w-6 h-6" />}
+            </div>
           </div>
 
           <div>
@@ -74,13 +79,23 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, onC
             <p className="font-display text-btn mt-2">{formatDate(returnDueAt)}</p>
           </div>
 
-          <button
-            onClick={() => setShowPopup(true)}
-            className="px-8 pt-2 rounded-full border-2 border-primary text-btn text-primary inline-flex items-center cursor-pointer justify-center"
-            style={{ boxShadow: "5px 5px 0 var(--neutral-dark)" }}
-          >
-            Cancel Borrow
-          </button>
+          {status === "active" ? (
+            <button
+              onClick={() => router.push(`/user/return/confirm/${borrowId}`)}
+              className="px-8 pt-2 rounded-full border-2 border-primary text-btn text-white bg-[var(--secondary-1)] inline-flex items-center cursor-pointer justify-center"
+              style={{ boxShadow: "5px 5px 0 var(--neutral-dark)" }}
+            >
+              Mark Returned
+            </button>
+          ) : (
+            <button
+              onClick={() => setShowPopup(true)}
+              className="px-8 pt-2 rounded-full border-2 border-primary text-btn text-primary inline-flex items-center cursor-pointer justify-center"
+              style={{ boxShadow: "5px 5px 0 var(--neutral-dark)" }}
+            >
+              Cancel Borrow
+            </button>
+          )}
         </div>
 
         <hr className="border-t border-gray-300" />

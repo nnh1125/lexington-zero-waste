@@ -35,17 +35,17 @@ export async function POST(
     // 3. Transaction: Update Status AND Restore Inventory
     const result = await prisma.$transaction(async (tx) => {
       // A. Decrement qtyBorrowed for each item in the borrow
-      // We only do this if the items were actually "borrowed" (e.g., status was approved or active)
+      // Safeguard: never let qtyBorrowed go below 0 (prevents negative from bugs)
       if (currentBorrow.status === "approved" || currentBorrow.status === "active") {
         for (const item of currentBorrow.items) {
-          await tx.dishware.update({
-            where: { id: item.dishwareId },
-            data: {
-              qtyBorrowed: {
-                decrement: item.qtyRequested
-              }
-            }
-          });
+          const dishware = await tx.dishware.findUnique({ where: { id: item.dishwareId } });
+          if (dishware) {
+            const newQtyBorrowed = Math.max(0, dishware.qtyBorrowed - item.qtyRequested);
+            await tx.dishware.update({
+              where: { id: item.dishwareId },
+              data: { qtyBorrowed: newQtyBorrowed },
+            });
+          }
         }
       }
 

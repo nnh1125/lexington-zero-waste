@@ -19,9 +19,11 @@ type BorrowWithItems = {
     items?: BorrowItemWithDishware[];
     pickupAt: string;
     returnDueAt: string;
+    status?: string;
 };
 import { useRouter } from "next/navigation";
-import plates from "./plates.png"
+import plates from "./plates.png";
+import checkIcon from "@/assets/check.svg";
 
 export default function Page() {
     const [selectedBorrowId, setSelectedBorrowId] = useState<string | null>(null);
@@ -81,13 +83,16 @@ export default function Page() {
                             <div className="grid grid-cols-2 gap-4 mb-6">  
                                 <div>
                                     <p className="text-sm text-gray font-sans mb-1">Pick up after 12pm</p>
-                                    <p className="text-2xl font-Rokkit">
-                                        {new Date(borrow.pickupAt).toLocaleDateString('en-US', { 
-                                            month: 'long', 
-                                            day: 'numeric', 
-                                            year: 'numeric' 
-                                        })}
-                                    </p>
+                                    <div className="flex flex-row items-center gap-2">
+                                        <p className="text-2xl font-Rokkit">
+                                            {new Date(borrow.pickupAt).toLocaleDateString('en-US', { 
+                                                month: 'long', 
+                                                day: 'numeric', 
+                                                year: 'numeric' 
+                                            })}
+                                        </p>
+                                        {borrow.status === "active" && <img src={checkIcon.src} alt="" className="w-6 h-6" />}
+                                    </div>
                                 </div>   
                                 <div>
                                     <p className="text-sm text-gray font-sans mb-1">Return before 12pm</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useBorrowCart } from "@/lib/store/useBorrowCart";
 
 type DishProps = {
   dish: {
@@ -16,6 +17,7 @@ type DishProps = {
     description?: string | null;
     qtyTotal: number;
     qtyBorrowed: number;
+    unit?: number;
   };
   startDate?: string | null;
   endDate?: string | null;
@@ -23,6 +25,13 @@ type DishProps = {
 
 export default function InventoryItems({ dish, startDate, endDate }: DishProps) {
   const router = useRouter();
+  const cartItems = useBorrowCart((s) => s.items);
+  const unitSize = dish.unit ?? 1;
+  const baseAvailable = dish.qtyAvailableForDates != null
+    ? Number(dish.qtyAvailableForDates)
+    : Math.max(0, (dish.qtyTotal || 0) - (dish.qtyBorrowed || 0));
+  const inCart = (cartItems[dish.id] || 0) * unitSize;
+  const quantityAvailable = Math.max(0, baseAvailable - inCart);
 
   const handleViewDetails = () => {
     const params = new URLSearchParams();
@@ -64,7 +73,7 @@ export default function InventoryItems({ dish, startDate, endDate }: DishProps) 
           </div>
           <div>
             <p>Quantity Available</p>
-            <p className="font-bold">{dish.qtyAvailableForDates}</p>
+            <p className="font-bold">{quantityAvailable}</p>
           </div>
           <div>
             <p>Total Quantity</p>

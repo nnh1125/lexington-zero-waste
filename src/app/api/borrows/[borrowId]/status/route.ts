@@ -39,12 +39,17 @@ export async function PATCH(
       }
 
       // LOGIC: If we are LEAVING an "approved/active" state and entering "completed/cancelled" -> Decrement
+      // Safeguard: never let qtyBorrowed go below 0 (prevents negative from double-decrement bugs)
       if (isGainingItems(prevStatus) && isReleasingItems(nextStatus)) {
         for (const item of borrow.items) {
-          await tx.dishware.update({
-            where: { id: item.dishwareId },
-            data: { qtyBorrowed: { decrement: item.qtyRequested } },
-          });
+          const dishware = await tx.dishware.findUnique({ where: { id: item.dishwareId } });
+          if (dishware) {
+            const newQtyBorrowed = Math.max(0, dishware.qtyBorrowed - item.qtyRequested);
+            await tx.dishware.update({
+              where: { id: item.dishwareId },
+              data: { qtyBorrowed: newQtyBorrowed },
+            });
+          }
         }
       }
 

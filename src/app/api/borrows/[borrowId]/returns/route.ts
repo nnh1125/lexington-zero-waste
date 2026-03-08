@@ -90,9 +90,9 @@ export async function PATCH(
         throw new Error("BORROW_NOT_FOUND");
       }
 
-      // NOTE: Verify your schema status string (e.g., "BORROWED" vs "borrowed")
-      // If you are confirming a return, it usually starts in "BORROWED" status
-      if (borrow.status.toLowerCase() !== "borrowed" && borrow.status.toLowerCase() !== "returned") {
+      // Only allow confirming return when items are out (active) or already marked returned
+      const validPrevStatuses = ["active", "returned", "borrowed"];
+      if (!validPrevStatuses.includes(borrow.status.toLowerCase())) {
         throw new Error(`INVALID_STATUS: Current status is ${borrow.status}`);
       }
 
@@ -101,21 +101,23 @@ export async function PATCH(
         where: { id: borrowId },
         data: {
           status: "completed",
-          // Uncomment these if they exist in your Prisma schema:
-          // hasIssues: hasIssues,
-          // isClean: isClean,
+          returnHasIssues: hasIssues,
+          returnIsClean: isClean,
         },
       });
 
-      // 5. Restock Inventory
+      // 5. Restock Inventory: decrement qtyBorrowed (items are back, no longer out on loan)
+      // BUG FIX: Was incorrectly incrementing qtyTotal. Should decrement qtyBorrowed.
+      // Safeguard: never let qtyBorrowed go below 0
       for (const item of borrow.items) {
-        await tx.dishware.update({
-          where: { id: item.dishwareId },
-          data: {
-            // Adjust 'qtyTotal' if your schema uses 'qtyAvailable' or 'quantity'
-            qtyTotal: { increment: item.qtyRequested },
-          },
-        });
+        const dishware = await tx.dishware.findUnique({ where: { id: item.dishwareId } });
+        if (dishware) {
+          const newQtyBorrowed = Math.max(0, dishware.qtyBorrowed - item.qtyRequested);
+          await tx.dishware.update({
+            where: { id: item.dishwareId },
+            data: { qtyBorrowed: newQtyBorrowed },
+          });
+        }
       }
 
       return updatedBorrow;

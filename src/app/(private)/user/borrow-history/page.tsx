@@ -1,6 +1,7 @@
 import { unstable_noStore } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
+import checkIcon from "@/assets/check.svg";
 import { transitionApprovedBorrowsToActive } from "@/lib/borrows";
 import type { Borrow, BorrowItem, Dishware } from "@/generated/prisma";
 import Link from "next/link";
@@ -117,9 +118,7 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
                 })}
 
                 {showCheckmark && (
-                  <span className="ml-3 text-green-600 text-sm font-display">
-                    ✓
-                  </span>
+                  <img src={checkIcon.src} alt="" className="ml-2 w-6 h-6 inline-block" />
                 )}
               </p>
             </div>

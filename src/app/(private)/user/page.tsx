@@ -23,6 +23,7 @@ type Borrow = {
   items: ItemType[];
   pickupAt: string;
   returnDueAt: string;
+  status?: string;
 }
 
 export default function UserHome() {
@@ -182,17 +183,20 @@ export default function UserHome() {
                         items={data[0].items}
                         pickupAt={data[0].pickupAt}
                         returnDueAt={data[0].returnDueAt}
+                        status={data[0].status}
                         onCancelSuccess={refetchBorrows}
                       />
                     )}
                   </div>
                 ) : (
-                      <Image
-                        src="/burrow.png"
-                        width={1528}
-                        height={557}
-                        alt="No Recent Borrows"
-                      />
+                  <div className="flex justify-center">
+                    <Image
+                      src="/burrow.png"
+                      width={1528}
+                      height={557}
+                      alt="No Recent Borrows"
+                    />
+                  </div>
                 )}
             </div>
         </div>
