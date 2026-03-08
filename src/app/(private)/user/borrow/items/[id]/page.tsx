@@ -297,7 +297,8 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                     </div> */}
                                     <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                         <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Available</p>
-                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{Math.max(0, Math.min(item.qtyTotal || 0, (item.qtyTotal || 0) - (item.qtyBorrowed || 0)) - alreadyInCart)}</p>
+                                        {/* <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{Math.max(0, Math.min(item.qtyTotal || 0, (item.qtyTotal || 0) - (item.qtyBorrowed || 0)) - alreadyInCart)}</p> */}
+                                        <p className="h-[2vh] font-lexend font-bold text-[18px] leading-none">{Math.max(availableQty - alreadyInCart)}</p>
                                     </div>
                                     <div className="flex flex-col h-[6.1vh] gap-[0.5vh]">
                                         <p className="h-[2.1vh] text-[15px] font-lexend font-normal leading-none">Total Quantity</p>

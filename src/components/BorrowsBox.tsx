@@ -101,7 +101,7 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, sta
         <hr className="border-t border-gray-300" />
 
         {/* Items */}
-        <div className="flex flex-col space-y-reverse space-y-4 pb-5 pt-5 border-t">
+        <div className="flex flex-col space-y-reverse space-y-4 pb-5 pt-5">
           {items?.map((item) => (
             <div className="flex items-center gap-4 text-black" key={item.dishwareId}>
               {item.dishware.primaryImageUrl && (
