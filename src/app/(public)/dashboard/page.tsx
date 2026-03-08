@@ -28,9 +28,8 @@ export default async function DashboardPage() {
     if (dbUser?.role) {
       role = dbUser.role;
       // Sync role to Clerk so future logins work without DB lookup
-      clerkClient()
-        .users.updateUserMetadata(user.id, { publicMetadata: { role } })
-        .catch((err) => console.error("Failed to sync role to Clerk:", err));
+      const clerk = await clerkClient();
+      clerk.users.updateUserMetadata(user.id, { publicMetadata: { role } }).catch((err) => console.error("Failed to sync role to Clerk:", err));
     }
   }
 
