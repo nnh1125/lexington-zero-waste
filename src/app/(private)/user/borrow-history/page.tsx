@@ -1,3 +1,4 @@
+import { unstable_noStore } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import { transitionApprovedBorrowsToActive } from "@/lib/borrows";
@@ -10,6 +11,7 @@ type BorrowWithItems = Borrow & { items: BorrowItemWithDishware[] };
 import CancelBorrowButton, { type CancelBorrowButtonBorrow } from "@/components/CancelBorrowButton";
 
 export default async function Page() {
+  unstable_noStore();
   const { userId: clerkId } = await auth();
 
   if (!clerkId) {

@@ -18,6 +18,7 @@ interface BorrowsBoxProps {
   items?: ItemType[];
   pickupAt: string;
   returnDueAt: string;
+  onCancelSuccess?: () => void;
 }
 
 function formatDate(timestamp: string | Date): string {
@@ -28,7 +29,7 @@ function formatDate(timestamp: string | Date): string {
   });
 }
 
-export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt }: BorrowsBoxProps) {
+export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, onCancelSuccess }: BorrowsBoxProps) {
 
   const [showPopup, setShowPopup] = useState(false);
   const router = useRouter();
@@ -47,11 +48,8 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt }: B
         return;
       }
 
-      console.log("Borrow cancelled:", data);
-
       setShowPopup(false);
-
-      // Refresh page data
+      onCancelSuccess?.();
       router.refresh();
 
     } catch (err) {

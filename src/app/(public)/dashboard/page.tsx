@@ -1,6 +1,7 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { clerkClient } from "@clerk/nextjs/server";
 import DashboardRedirect from "./DashboardRedirect";
 
 export default async function DashboardPage() {
@@ -17,7 +18,23 @@ export default async function DashboardPage() {
     | "borrower"
     | undefined;
 
-  const role = roleFromClerk ?? "borrower"; // default if missing
+  // If Clerk has no role, check DB (e.g. admin was set in DB but not synced to Clerk)
+  let role = roleFromClerk;
+  if (role === undefined) {
+    const dbUser = await prisma.user.findUnique({
+      where: { clerkId: user.id },
+      select: { role: true },
+    });
+    if (dbUser?.role) {
+      role = dbUser.role;
+      // Sync role to Clerk so future logins work without DB lookup
+      clerkClient()
+        .users.updateUserMetadata(user.id, { publicMetadata: { role } })
+        .catch((err) => console.error("Failed to sync role to Clerk:", err));
+    }
+  }
+
+  role = role ?? "borrower"; // default if missing everywhere
 
   // Determine target URL based on role
   const targetUrl = role === "admin" ? "/admin" : "/user";

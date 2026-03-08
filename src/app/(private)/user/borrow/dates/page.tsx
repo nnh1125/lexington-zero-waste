@@ -75,8 +75,7 @@ export default function UserHome() {
                     city: signupData.city || '',
                     state: signupData.state || '',
                     zipCode: signupData.zipCode || '',
-                    orgs: signupData.organizations || '',
-                    role: 'borrower'
+                    orgs: signupData.organizations || ''
                 })
             });
 

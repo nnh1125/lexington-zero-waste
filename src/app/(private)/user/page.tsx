@@ -47,24 +47,18 @@ export default function UserHome() {
         router.replace("/user"); // removes query param
     };
 
-     useEffect(() => {
-        async function fetchData() {
-          const res = await fetch("/api/borrows?limit=5&activeOnly=true");
-          const json = await res.json();
-          const borrows = Array.isArray(json.borrows) ? json.borrows : [];
-          setData(borrows);
-          if (borrows.length === 0) {
-            sethasBorrows(false);
-          }
-          const today = new Date();
-          const hasReturnToday = borrows.some((borrow: Borrow) => {
-            const returnDueDate = new Date(borrow.returnDueAt);
-            return returnDueDate <= today;
-          });
-          setHasReturnToday(hasReturnToday);
-        }
+    const refetchBorrows = async () => {
+      const res = await fetch("/api/borrows?limit=5&activeOnly=true");
+      const json = await res.json();
+      const borrows = Array.isArray(json.borrows) ? json.borrows : [];
+      setData(borrows);
+      sethasBorrows(borrows.length > 0);
+      const today = new Date();
+      setHasReturnToday(borrows.some((borrow: Borrow) => new Date(borrow.returnDueAt) <= today));
+    };
 
-        fetchData();
+    useEffect(() => {
+      refetchBorrows();
     }, []);
 
     useEffect(() => {
@@ -89,8 +83,10 @@ export default function UserHome() {
                     city: signupData.city || '',
                     state: signupData.state || '',
                     zipCode: signupData.zipCode || '',
-                    orgs: signupData.organizations || '',
-                    role: 'borrower'
+                    orgs: signupData.organizations || ''
+                    // Do NOT send role here - it would overwrite Clerk metadata.
+                    // Admins can land on /user; we must not downgrade their role.
+                    // New signups get role from dashboard or DB default.
                 })
             });
 
@@ -111,13 +107,13 @@ export default function UserHome() {
     // Your normal dashboard UI
     return (
         <div className="w-screen min-h-screen flex flex-col bg-white pb-40">
+            {confirmed === "true" && (
+                <div className="relative w-screen left-1/2 -translate-x-1/2 bg-secondary px-8 py-5 flex items-center justify-center gap-3 rounded-none">
+                    <span className="text-h1 font-semibold text-white">Your borrow has been confirmed.</span>
+                    <button onClick={closeBanner} className="text-h1 text-white hover:opacity-80 transition-opacity p-1" aria-label="Dismiss">✕</button>
+                </div>
+            )}
             <div className="px-[10%]">
-                {confirmed === "true" && (
-                    <div className="bg-secondary px-8 py-4 flex items-center justify-between">
-                        <span>Borrow request confirmed!</span>
-                        <button onClick={closeBanner}>✕</button>
-                    </div>
-                )}
                 {/* Welcome Message */}
                 <div className="mt-8 flex justify-center">
                     <h1 className="text-title text-primary">Welcome, {user?.firstName || "User"}</h1>
@@ -186,6 +182,7 @@ export default function UserHome() {
                         items={data[0].items}
                         pickupAt={data[0].pickupAt}
                         returnDueAt={data[0].returnDueAt}
+                        onCancelSuccess={refetchBorrows}
                       />
                     )}
                   </div>
