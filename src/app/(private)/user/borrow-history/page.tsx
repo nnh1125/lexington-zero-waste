@@ -146,16 +146,16 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
           {/* RIGHT SIDE BUTTON — STATUS ONLY */}
           <div className="ml-6">
             {borrow.status === "active" && (
-              <button
-                type="button"
-                className="text-white font-display h-[59px] w-[263px] rounded-[50px] bg-[#037C57] text-2xl hover:bg-[#1E4A21] transition-colors"
+              <Link
+                href={`/user/return/confirm/${borrow.id}`}
+                className="inline-flex items-center justify-center text-white font-display h-[59px] w-[263px] rounded-[50px] bg-[#037C57] text-2xl hover:bg-[#1E4A21] transition-colors"
                 style={{
                   border: "2px solid #08455A",
                   boxShadow: "4px 4px 0 0 #08455A",
                 }}
               >
                 Mark Returned
-              </button>
+              </Link>
             )}
 
           {borrow.status === "approved" && (

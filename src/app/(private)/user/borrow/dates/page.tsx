@@ -34,17 +34,23 @@ export default function UserHome() {
     
     function getReturnDate() {
         if (!pickupDate) return '';
-        const pickup = new Date(pickupDate);
-        pickup.setDate(pickup.getDate() + duration);
-        const [year, month, day] = pickup.toISOString().split('T')[0].split('-');
-        return `${month}/${day}/${year}`
+        // Parse as local date to avoid timezone shifts (date-only strings are UTC midnight)
+        const [y, m, d] = pickupDate.split('-').map(Number);
+        const returnDate = new Date(y, m - 1, d + duration);
+        const ry = returnDate.getFullYear();
+        const rm = String(returnDate.getMonth() + 1).padStart(2, '0');
+        const rd = String(returnDate.getDate()).padStart(2, '0');
+        return `${rm}/${rd}/${ry}`;
     }
 
     function getEndDateParam() {
         if (!pickupDate) return '';
-        const pickup = new Date(pickupDate);
-        pickup.setDate(pickup.getDate() + duration);
-        return pickup.toISOString().split('T')[0];
+        const [y, m, d] = pickupDate.split('-').map(Number);
+        const returnDate = new Date(y, m - 1, d + duration);
+        const ry = returnDate.getFullYear();
+        const rm = String(returnDate.getMonth() + 1).padStart(2, '0');
+        const rd = String(returnDate.getDate()).padStart(2, '0');
+        return `${ry}-${rm}-${rd}`;
     }
 
     const handleSearchDetails = () => {
