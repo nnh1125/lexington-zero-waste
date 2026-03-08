@@ -3,15 +3,30 @@
 import Header from "@/components/Header";
 import UserMenu from "@/components/UserMenu";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useUser } from "@clerk/nextjs"; // Client-side hook
+import { usePathname, useRouter } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
+import { useEffect } from "react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
   const pathname = usePathname();
+  const router = useRouter();
+
+  // Redirect non-admins to user dashboard
+  useEffect(() => {
+    if (!isLoaded) return;
+    const role = user?.publicMetadata?.role as string | undefined;
+    if (role !== "admin") {
+      router.replace("/user");
+    }
+  }, [isLoaded, user?.publicMetadata?.role, router]);
 
   // Handle loading state for Clerk
   if (!isLoaded) return null;
+
+  // Don't render admin UI if not admin (redirect in progress)
+  const role = user?.publicMetadata?.role as string | undefined;
+  if (role !== "admin") return null;
 
   const userName = user?.firstName && user?.lastName 
     ? `${user.firstName} ${user.lastName}` 
