@@ -136,12 +136,13 @@ html { scroll-behavior: smooth; }
   .text-nav   { font-size: var(--font-size-nav);   font-family: var(--font-display); }
 }
 
-@media (prefers-color-scheme: dark) {
+/* Force light theme – design uses cream/green palette; dark mode causes inconsistent text colors across users */
+/* @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
   }
-}
+} */
 
 body {
   background: var(--background);
