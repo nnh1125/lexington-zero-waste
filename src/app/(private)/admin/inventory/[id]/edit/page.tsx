@@ -300,9 +300,9 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                         <div className="flex flex-row gap-12">
                             <div>
                                 <p>Item Type</p>
-                                <div className="select-styled flex items-center rounded-lg px-2 py-2 h-[5vh] w-[10vw] justify-between overflow-hidden">
+                                <div className="relative flex items-center rounded-lg px-2 py-2 h-[5vh] w-[10vw] justify-between overflow-hidden border-2 border-[#CCCECF] text-black">
                                     <select 
-                                        className="select-styled appearance-none w-full rounded-lg border-none after::border-none focus:ring-0 focus:outline-none text-white"
+                                        className="bg-white text-black appearance-none w-full pr-8 rounded-lg border-0 focus:ring-0 focus:outline-none"
                                         value={category}
                                         onChange={(e) => setCategory(e.target.value)}
                                     >
@@ -315,6 +315,9 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                                         <option value="Plastic Foodware">Plastic Foodware</option>
                                         <option value="Other">Other</option>
                                     </select>
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none w-6 h-6" viewBox="0 0 24 24" fill="none">
+                                        <path d="M19 9L12 16L5 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
                                 </div>
                             </div>
                             <div>

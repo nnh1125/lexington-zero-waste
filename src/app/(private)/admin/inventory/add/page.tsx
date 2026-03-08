@@ -215,12 +215,12 @@ export default function AddItemPage() {
                             <div className="flex flex-row gap-[40px]">
                                 <div>
                                 <p>Item Type</p>
-                                <div className="select-styled relative rounded-lg h-[5vh] w-[10vw] overflow-hidden">
+                                <div className="relative rounded-lg h-[5vh] w-[10vw] overflow-hidden border-2 border-[#CCCECF]">
                                   <select
                                     name="type-input"
                                     id="item-type"
                                     defaultValue=""
-                                    className="select-styled appearance-none w-full h-full px-2 pr-8 text-white shadow-none border-0 rounded-lg focus:ring-0 focus:shadow-none"
+                                    className="bg-white text-black appearance-none w-full h-full px-2 pr-8 rounded-lg focus:ring-0 focus:shadow-none border-0"
                                   >
                                     <option value="" disabled hidden>
                                       Select
@@ -243,7 +243,7 @@ export default function AddItemPage() {
                                   >
                                     <path
                                       d="M19 9L12 16L5 9"
-                                      stroke="white"
+                                      stroke="currentColor"
                                       strokeWidth="2"
                                       strokeLinecap="round"
                                       strokeLinejoin="round"
