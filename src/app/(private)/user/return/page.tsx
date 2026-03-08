@@ -43,7 +43,7 @@ export default function Page() {
 
     useEffect(() => {
         async function fetchBorrows() {
-            const res = await fetch("/api/borrows?activeOnly=true");
+            const res = await fetch("/api/borrows?returnOnly=true");
             const data = await res.json();
             setBorrows(Array.isArray(data.borrows) ? data.borrows : []);
         } 

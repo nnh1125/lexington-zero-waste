@@ -64,9 +64,13 @@ export async function GET(req: NextRequest) {
     }
 
     const activeOnly = searchParams.get("activeOnly") === "true";
+    const returnOnly = searchParams.get("returnOnly") === "true";
 
     const statusFilters: BorrowStatus[] = [];
-    if (activeOnly) {
+    if (returnOnly) {
+      // Only active - items user has picked up and can return
+      statusFilters.push(BorrowStatus.active);
+    } else if (activeOnly) {
       // Only active/approved - excludes returned and completed (for user home "current borrows")
       statusFilters.push(BorrowStatus.active, BorrowStatus.approved);
     } else if (currentBorrows) {
