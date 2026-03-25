@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { BorrowStatus } from "@/generated/prisma";
 import type { Prisma } from "@/generated/prisma";
 import { transitionApprovedBorrowsToActive } from "@/lib/borrows";
+import { sendEmail } from "@/lib/email";
 
 export async function GET(req: NextRequest) {
   try {
@@ -183,21 +184,49 @@ export async function POST(req: NextRequest) {
       }
 
       // 3. Create the Borrow
-      return await tx.borrow.create({
-        data: {
-          userId: user.id,
-          notes,
-          pickupAt: new Date(pickupAt),
-          returnDueAt: new Date(returnDueAt),
-          status: "approved",
-          items: {
-            create: items?.map((i: { dishwareId: string; qtyRequested: number }) => ({
-              dishwareId: i.dishwareId,
-              qtyRequested: i.qtyRequested,
-            })) || [],
+      const borrow = await prisma.$transaction(async (tx) => {
+        const createdBorrow = await tx.borrow.create({
+          data: {
+            userId: user.id,
+            notes,
+            pickupAt: new Date(pickupAt),
+            returnDueAt: new Date(returnDueAt),
+            status: "approved",
+            items: {
+              create:
+                items?.map((i: { dishwareId: string; qtyRequested: number }) => ({
+                  dishwareId: i.dishwareId,
+                  qtyRequested: i.qtyRequested,
+                })) || [],
+            },
           },
-        },
+          include: {
+            user: true,
+            items: {
+              include: {
+                dishware: true,
+              },
+            },
+          },
+        });
+
+        return createdBorrow;
       });
+
+    // send email AFTER transaction succeeds
+    await sendEmail({
+      to: borrow.user.email,
+      subject: "Your LexShareWare reservation is confirmed",
+      html: `
+        <h2>Reservation confirmed</h2>
+        <p>Your pickup date is ${borrow.pickupAt.toLocaleString()}.</p>
+        <p>Your return date is ${borrow.returnDueAt.toLocaleString()}.</p>
+      `,
+    });
+
+    return borrow;
+
+
     });
 
     return NextResponse.json(result, { status: 201 });
