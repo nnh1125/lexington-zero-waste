@@ -75,6 +75,7 @@ model Borrow {
   returnedAt DateTime?
   returnHasIssues Boolean   @default(false)
   returnIsClean  Boolean   @default(true)
+  returnNotes    String?
   items       BorrowItem[]
   @@index([userId, pickupAt])
   @@index([returnDueAt])
