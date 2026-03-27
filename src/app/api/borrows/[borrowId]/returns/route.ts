@@ -2,7 +2,21 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 
-
+async function restockBorrowItems(
+  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  items: Array<{ dishwareId: string; qtyRequested: number }>
+) {
+  for (const item of items) {
+    const dishware = await tx.dishware.findUnique({ where: { id: item.dishwareId } });
+    if (dishware) {
+      const newQtyBorrowed = Math.max(0, dishware.qtyBorrowed - item.qtyRequested);
+      await tx.dishware.update({
+        where: { id: item.dishwareId },
+        data: { qtyBorrowed: newQtyBorrowed },
+      });
+    }
+  }
+}
 
 export async function POST(
   req: NextRequest,
@@ -56,26 +70,30 @@ export async function PATCH(
 
     // 1. Authentication
     const authResult = await auth();
-    let userId = authResult.userId;
+    let clerkId = authResult.userId;
 
     // DEV FALLBACK: Allows testing via CURL if x-test-admin-id header is present
-    if (!userId && process.env.NODE_ENV === "development") {
-      userId = req.headers.get("x-test-admin-id");
+    if (!clerkId && process.env.NODE_ENV === "development") {
+      clerkId = req.headers.get("x-test-admin-id");
     }
 
-    if (!userId) {
+    if (!clerkId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const { hasIssues, isClean } = body;
 
-    // 2. Validate Request Body
-    if (hasIssues === undefined || isClean === undefined) {
-      return NextResponse.json(
-        { error: "Missing required fields: hasIssues and isClean" },
-        { status: 400 }
-      );
+    const actingUser =
+      (await prisma.user.findUnique({ where: { clerkId } })) ||
+      (await prisma.user.findUnique({ where: { id: clerkId } }));
+
+    if (!actingUser) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    if (actingUser.role !== "admin") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // 3. Database Transaction
@@ -96,28 +114,20 @@ export async function PATCH(
         throw new Error(`INVALID_STATUS: Current status is ${borrow.status}`);
       }
 
-      // 4. Update Borrow Record
+      await restockBorrowItems(tx, borrow.items);
+
+      // 4. Update Borrow Record in Prisma
       const updatedBorrow = await tx.borrow.update({
         where: { id: borrowId },
         data: {
           status: "completed",
-          returnHasIssues: hasIssues,
-          returnIsClean: isClean,
+          returnHasIssues: hasIssues ?? borrow.returnHasIssues,
+          returnIsClean: isClean ?? borrow.returnIsClean,
         },
       });
 
-      // 5. Restock Inventory: decrement qtyBorrowed (items are back, no longer out on loan)
-      // BUG FIX: Was incorrectly incrementing qtyTotal. Should decrement qtyBorrowed.
-      // Safeguard: never let qtyBorrowed go below 0
-      for (const item of borrow.items) {
-        const dishware = await tx.dishware.findUnique({ where: { id: item.dishwareId } });
-        if (dishware) {
-          const newQtyBorrowed = Math.max(0, dishware.qtyBorrowed - item.qtyRequested);
-          await tx.dishware.update({
-            where: { id: item.dishwareId },
-            data: { qtyBorrowed: newQtyBorrowed },
-          });
-        }
+      if (updatedBorrow.status !== "completed") {
+        throw new Error("STATUS_UPDATE_FAILED");
       }
 
       return updatedBorrow;
@@ -131,6 +141,10 @@ export async function PATCH(
     const msg = error instanceof Error ? error.message : String(error);
     if (msg === "BORROW_NOT_FOUND") {
       return NextResponse.json({ error: "Borrow record not found" }, { status: 404 });
+    }
+
+    if (msg === "STATUS_UPDATE_FAILED") {
+      return NextResponse.json({ error: "Borrow status did not update" }, { status: 500 });
     }
     
     if (msg.startsWith("INVALID_STATUS")) {
