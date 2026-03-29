@@ -6,11 +6,14 @@ import { defineConfig, devices } from '@playwright/test';
 const dotenvOpts = { quiet: true } as const;
 const envFile = path.resolve(__dirname, '.env');
 const envLocalFile = path.resolve(__dirname, '.env.local');
-if (fs.existsSync(envFile)) {
-  dotenv.config({ path: envFile, ...dotenvOpts });
-}
-if (fs.existsSync(envLocalFile)) {
-  dotenv.config({ path: envLocalFile, override: true, ...dotenvOpts });
+const loadDotenvFiles = process.env.GITHUB_ACTIONS !== 'true';
+if (loadDotenvFiles) {
+  if (fs.existsSync(envFile)) {
+    dotenv.config({ path: envFile, ...dotenvOpts });
+  }
+  if (fs.existsSync(envLocalFile)) {
+    dotenv.config({ path: envLocalFile, override: true, ...dotenvOpts });
+  }
 }
 
 const authFile = path.join(__dirname, 'tests/e2e/auth.json');

@@ -12,9 +12,11 @@ setup("authenticate", async ({ page }) => {
   const email = process.env.E2E_CLERK_USER_EMAIL?.trim();
   const password = process.env.E2E_CLERK_USER_PASSWORD;
   if (!email || !password) {
-    throw new Error(
-      "Set E2E_CLERK_USER_EMAIL and E2E_CLERK_USER_PASSWORD in .env (project root), or export them in the environment."
-    );
+    const hint =
+      process.env.GITHUB_ACTIONS === "true"
+        ? "Add repository secrets E2E_CLERK_USER_EMAIL and E2E_CLERK_USER_PASSWORD (Settings → Secrets and variables → Actions). Fork PRs do not receive secrets unless you use pull_request_target (not recommended) or run from the same repo."
+        : "Add E2E_CLERK_USER_EMAIL and E2E_CLERK_USER_PASSWORD to .env at the project root, or export them.";
+    throw new Error(`Missing E2E Clerk credentials. ${hint}`);
   }
 
   await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
