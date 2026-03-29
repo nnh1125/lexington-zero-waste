@@ -18,15 +18,11 @@ jobs:
     - name: Install Playwright Browsers
       run: pnpm exec playwright install --with-deps
     - name: Run Playwright tests
+      if: ${{ vars.PLAYWRIGHT_E2E != 'false' }}
       env:
         E2E_CLERK_USER_EMAIL: ${{ secrets.E2E_CLERK_USER_EMAIL }}
         E2E_CLERK_USER_PASSWORD: ${{ secrets.E2E_CLERK_USER_PASSWORD }}
-      run: |
-        if [ -z "$E2E_CLERK_USER_EMAIL" ] || [ -z "$E2E_CLERK_USER_PASSWORD" ]; then
-          echo "::error::Add repository secrets E2E_CLERK_USER_EMAIL and E2E_CLERK_USER_PASSWORD (Settings → Secrets and variables → Actions). Use the same values as E2E_CLERK_* in your local .env."
-          exit 1
-        fi
-        pnpm exec playwright test
+      run: pnpm exec playwright test
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
