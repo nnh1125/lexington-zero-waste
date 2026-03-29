@@ -22,6 +22,7 @@ const authFile = path.join(__dirname, 'tests/e2e/auth.json');
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
+  globalSetup: path.join(__dirname, 'tests/e2e/global-setup.ts'),
   testDir: './tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

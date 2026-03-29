@@ -1,14 +1,21 @@
+import fs from "fs";
 import path from "path";
+import dotenv from "dotenv";
 import { test as setup } from "@playwright/test";
 
 /**
  * Logs in once via the real Clerk UI and saves cookies/session to auth.json.
- * Credentials come from E2E_CLERK_USER_EMAIL / E2E_CLERK_USER_PASSWORD (see `.env`;
- * loaded in playwright.config.ts). CI can set the same variables as secrets.
+ * Local: `.env` via playwright.config. CI: workflow writes `tests/e2e/.env.e2e.ci`
+ * (workers do not always inherit step env; loading the file here fixes that).
  */
 const authFile = path.join(__dirname, "..", "auth.json");
+const ciEnvFile = path.join(__dirname, "..", ".env.e2e.ci");
 
 setup("authenticate", async ({ page }) => {
+  if (fs.existsSync(ciEnvFile)) {
+    dotenv.config({ path: ciEnvFile, override: true, quiet: true });
+  }
+
   const email = process.env.E2E_CLERK_USER_EMAIL?.trim();
   const password = process.env.E2E_CLERK_USER_PASSWORD;
   if (!email || !password) {

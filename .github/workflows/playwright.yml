@@ -17,12 +17,20 @@ jobs:
       run: npm install -g pnpm && pnpm install
     - name: Install Playwright Browsers
       run: pnpm exec playwright install --with-deps
+    # Secrets are not available on fork PRs. Email can also be set as a repository variable E2E_CLERK_USER_EMAIL.
     - name: Run Playwright tests
       if: ${{ vars.PLAYWRIGHT_E2E != 'false' }}
       env:
-        E2E_CLERK_USER_EMAIL: ${{ secrets.E2E_CLERK_USER_EMAIL }}
+        E2E_CLERK_USER_EMAIL: ${{ secrets.E2E_CLERK_USER_EMAIL || vars.E2E_CLERK_USER_EMAIL }}
         E2E_CLERK_USER_PASSWORD: ${{ secrets.E2E_CLERK_USER_PASSWORD }}
-      run: pnpm exec playwright test
+      run: |
+        if [ -z "$E2E_CLERK_USER_EMAIL" ] || [ -z "$E2E_CLERK_USER_PASSWORD" ]; then
+          echo "::error::Add repository secrets E2E_CLERK_USER_EMAIL and E2E_CLERK_USER_PASSWORD (Settings → Secrets and variables → Actions). You may set the email as a variable E2E_CLERK_USER_EMAIL instead of a secret. Fork PRs do not receive secrets."
+          exit 1
+        fi
+        printf 'E2E_CLERK_USER_EMAIL=%s\n' "$E2E_CLERK_USER_EMAIL" > tests/e2e/.env.e2e.ci
+        printf 'E2E_CLERK_USER_PASSWORD=%s\n' "$E2E_CLERK_USER_PASSWORD" >> tests/e2e/.env.e2e.ci
+        pnpm exec playwright test
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
