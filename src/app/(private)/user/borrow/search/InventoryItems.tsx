@@ -48,7 +48,7 @@ export default function InventoryItems({ dish, startDate, endDate }: DishProps) 
         <div className="flex justify-center gap-4">
           <button 
             onClick={handleViewDetails}
-            className="flex items-center gap-2 text-[1rem] text-secondary rounded-[50px] border-[2px] border-secondary shadow-[2px_2px_0_0_#2C3538] pt-2 px-[1vw] py-[0.5vh] cursor-pointer hover:bg-secondary hover:text-white transition-colors"
+            className="flex items-center gap-2 text-[1rem] text-white rounded-[50px] border-[2px] bg-secondary border-primary !shadow-[4px_4px_0_0_var(--primary)] pt-2 px-[1vw] py-[0.5vh] cursor-pointer"
           >
             View Details
           </button>
@@ -57,7 +57,7 @@ export default function InventoryItems({ dish, startDate, endDate }: DishProps) 
 
       <hr className="my-4 border-gray-300" />
 
-      <div className="flex flex-row gap-[5vw] font-sans">
+      <div className="flex flex-row gap-[40px] font-sans">
         {dish.primaryImageUrl && (
           <img
             className="w-[20%] object-cover rounded-md"
@@ -66,7 +66,7 @@ export default function InventoryItems({ dish, startDate, endDate }: DishProps) 
           />
         )}
 
-        <div className="w-[25%] flex flex-col justify-between p-[1vh] items-start">
+        <div className="w-[25%] flex flex-col gap-[20px] p-[1vh] items-start">
           <div>
             <p>Item Type</p>
             <p className="font-bold">{dish.category}</p> 
@@ -81,7 +81,7 @@ export default function InventoryItems({ dish, startDate, endDate }: DishProps) 
           </div>
         </div>
 
-        <div className="w-[25%] flex flex-col justify-between p-[1vh] items-start">
+        <div className="w-[25%] flex flex-col gap-[20px] p-[1vh] items-start">
           <div>
             <p>Material</p>
             <p className="font-bold">{dish.material ?? "Unknown"}</p>
@@ -96,7 +96,7 @@ export default function InventoryItems({ dish, startDate, endDate }: DishProps) 
           </div>
         </div>
 
-        <div>
+        <div className="w-[25%] flex flex-col gap-[20px] p-[1vh] items-start">
           <p className="mb-[1vh]">Description</p>
           <p>{dish.description ?? "No description provided."}</p>
         </div>

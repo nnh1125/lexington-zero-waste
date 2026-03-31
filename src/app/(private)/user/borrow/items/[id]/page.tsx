@@ -234,7 +234,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                     <div className="text-white font-bold text-[18px]">{totalItems} Items</div>
                     <button
                         onClick={() => router.push('/user/borrow/confirm')}
-                        className={`px-4 py-2 font-display rounded border border-black transition-colors ${isInCart ? "bg-accent-1 border-primary shadow-[4px_4px_0_0_#08455A] text-black" : "bg-gray-200 text-black"}`}
+                        className={`height-[50px] border-2 px-4 pt-3 pb-2 font-display rounded-[10px] border border-black transition-colors ${totalItems > 0 ? "bg-accent-1 border-primary shadow-[4px_4px_0_0_#08455A] text-black" : "bg-gray-200 text-black"}`}
                     >
                         Confirm Borrow
                     </button>
@@ -354,12 +354,13 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
     disabled={quantityOptions.length === 0}
     className="
         flex items-center justify-center text-center
-        w-full max-w-[450px] 
-        text-btn text-black 
+        w-[100%] h-[69px]
+        text-btn text-[var(--primary)] 
         rounded-[50px] border-[3px] border-primary 
         bg-accent-1 
-        shadow-[4px_4px_0_0_#08455A] 
-        py-[25px] 
+        shadow-[4px_4px_0_0_var(--primary)] 
+        pb-[18px]
+        pt-[25px]
         transition-all duration-200
         hover:bg-secondary hover:text-white
         active:translate-x-[2px] active:translate-y-[2px] active:shadow-none

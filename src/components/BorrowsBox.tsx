@@ -114,6 +114,7 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, sta
               <Link
                 key={item.dishwareId}
                 href={`/user/borrow/items/${item.dishwareId}`}
+                className="underline"
               >
                 {item.dishware.name} x {item.qtyRequested}
               </Link>
