@@ -137,7 +137,7 @@ export default function TrackBorrowsCardsSection() {
             </div>
             <button
               type="submit"
-              className="bg-secondary text-white font-display text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] pt-[0.7vh] w-[10vw] h-[6vh] mb-[0.5vh] cursor-pointer hover:bg-primary transition-colors duration-300"
+              className="flex items-center justify-center bg-secondary text-white font-display text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] w-[10vw] h-[6vh] mb-[0.5vh] cursor-pointer hover:bg-primary transition-colors duration-300"
             >
               Search
             </button>
