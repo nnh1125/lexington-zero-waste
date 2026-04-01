@@ -95,9 +95,9 @@ const fetchMaterials = async () => {
   return (
     <main className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
       <div className="mb-8">
-        <h1 className="font-display text-h1 text-black">Track Inventory</h1>
+        <h1 className="font-display text-h1 text-black mb-4">Track Inventory</h1>
         <div className="flex justify-between font-sans mt-[-2vh] items-end">
-          <div className="flex gap-4 items-end">
+          <div className="flex gap-6 items-end">
 
             {/* Search bar */}
             <div className="border-2 border-s-black rounded-md px-4 py-2 flex gap-2 h-[6vh] w-[20vw]">
@@ -228,23 +228,23 @@ const fetchMaterials = async () => {
                 </div>
               </div>
             </div>
-
             {/* Apply Button */}
             <button
-              className="bg-neutral-dark text-white font-display text-btn rounded-md border-[3px] border-#2C3538 pt-[0.7vh] w-[8vw] h-[6.5vh] 
+              className="flex items-center justify-center bg-neutral-dark text-white font-display text-[1.25rem] rounded-md border-[2px] border-black w-[8vw] h-[6vh] cursor-pointer
                         hover:bg-[#1f2628] hover:border-[#1f2628] transition-colors duration-200 cursor-pointer"
               onClick={fetchDishware}
             >
               Apply
             </button>
           </div>
-
+          
           <button 
-            className="bg-secondary text-white font-display text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] border-#2C3538 pt-[0.7vh] w-[13vw] h-[5vh] mb-[0.5vh] cursor-pointer"
+            className="flex items-center justify-center bg-secondary text-white font-display text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] w-[13vw] h-[6.5vh] cursor-pointer"
             onClick={() => router.push("/admin/inventory/add")}
           >
             Add Items
           </button>
+          
         </div>
       </div>
 
