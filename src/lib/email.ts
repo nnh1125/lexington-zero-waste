@@ -10,7 +10,7 @@ export async function sendEmail({
   html: string;
 }) {
   await resend.emails.send({
-    from: "LexShareWare <noreply@lexshareware.org",
+    from: "LexShareWare <noreply@lexshareware.org>",
     to,
     subject,
     html,
