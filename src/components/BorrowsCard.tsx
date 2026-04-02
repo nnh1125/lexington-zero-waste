@@ -83,7 +83,7 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
         <div className="flex flex-col items-center mt-[0.1vh]">
           <p className="font-lexend text-[12px] text-[#666A6C] leading-none">Phone</p>
           <p className="font-lexend font-semibold text-[14px] text-black mt-[0.4vh]">
-            {borrow.phone}
+            {borrow.phone || '—'}
           </p>
         </div>
 
@@ -136,14 +136,14 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
           <div>
             <p className="font-lexend text-[12px] text-[#666A6C]">Purpose</p>
             <p className="font-lexend font-semibold text-[14px] text-black mt-[0.3vw]">
-              {borrow.purpose}
+              {borrow.purpose || "—"}
             </p>
           </div>
 
           <div>
             <p className="font-lexend text-[12px] text-[#666A6C]">Admin notes</p>
             <p className="font-lexend font-semibold text-[14px] text-black mt-[0.3vw]">
-              {borrow.adminNotes || "None"}
+              {borrow.adminNotes || "—"}
             </p>
           </div>
         </div>
