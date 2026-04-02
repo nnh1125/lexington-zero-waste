@@ -23,171 +23,147 @@ interface BorrowsBoxProps {
   onCancelSuccess?: () => void;
 }
 
-function formatDate(timestamp: string | Date): string {
-  return new Date(timestamp).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
 export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, status, onCancelSuccess }: BorrowsBoxProps) {
-
   const [showPopup, setShowPopup] = useState(false);
   const router = useRouter();
+  
+  const now = new Date();
+  const pickupDate = new Date(pickupAt);
+  const returnDueDate = new Date(returnDueAt);
+  
+  // Consistency: Overdue logic from BorrowCard
+  const isOverdue = returnDueDate < now && status === "active";
+  const showCheckmark = status === "active";
 
   async function cancelBorrow() {
     try {
-      const res = await fetch(`/api/borrows/${borrowId}/cancel`, {
-        method: "POST",
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        console.error(data.error);
-        alert(data.error || "Failed to cancel borrow.");
-        return;
-      }
-
+      const res = await fetch(`/api/borrows/${borrowId}/cancel`, { method: "POST" });
+      if (!res.ok) throw new Error("Failed to cancel");
       setShowPopup(false);
       onCancelSuccess?.();
       router.refresh();
-
     } catch (err) {
-      console.error("Cancel failed:", err);
+      console.error(err);
       alert("Something went wrong cancelling the borrow.");
     }
   }
 
   return (
     <div className="w-full">
-      <div className="flex flex-col gap-4 py-4 px-8 border-2 border-gray-300 rounded-lg">
+      <div 
+        className={`w-full text-black bg-white rounded-[20px] p-[20px] border mb-6 ${
+          isOverdue ? "border-red-600" : "border-gray-300"
+        }`}
+        style={{ boxShadow: "0 0 4px 0 #CCCECF" }}
+      >
+        {/* DATES + BUTTON SECTION */}
+        <div className="flex justify-between items-start mb-6">
+          <div className="grid grid-cols-2 gap-4 w-full">
+            <div>
+              <p className="text-sm text-gray-600 font-sans mb-1">Pick up after 12pm</p>
+              <p className="text-2xl font-Rokkit font-semibold">
+                {pickupDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                {showCheckmark && (
+                  <img src={checkIcon.src} alt="" className="ml-2 w-6 h-6 inline-block" />
+                )}
+              </p>
+            </div>
 
-        {/* Dates + Button */}
-        <div className="flex justify-between items-center text-black">
-          <div>
-            <p>Pick up after 12pm</p>
-            <div className="flex flex-row items-center gap-2">
-              <p className="font-display text-btn mt-2">{formatDate(pickupAt)}</p>
-              {status === "active" && <img src={checkIcon.src} alt="" className="w-6 h-6" />}
+            <div>
+              <p className="text-sm text-gray-600 font-sans mb-1">Return before 12pm</p>
+              <p className="text-2xl font-sans font-semibold">
+                {returnDueDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                {isOverdue && (
+                  <span className="ml-3 text-red-600 text-sm font-sans font-bold">Overdue</span>
+                )}
+              </p>
             </div>
           </div>
 
-          <div>
-            <p>Return before 12pm</p>
-            <p className="font-display text-btn mt-2">{formatDate(returnDueAt)}</p>
+          <div className="ml-6">
+            {status === "active" ? (
+              <button
+                onClick={() => router.push(`/user/return/confirm/${borrowId}`)}
+                className="inline-flex items-center justify-center text-white font-display h-[59px] w-[263px] rounded-[50px] bg-[#037C57] text-2xl hover:bg-[#1E4A21] transition-colors"
+                style={{ border: "2px solid #08455A", boxShadow: "4px 4px 0 0 #08455A" }}
+              >
+                Mark Returned
+              </button>
+            ) : (
+              <button
+                onClick={() => setShowPopup(true)}
+                className="inline-flex items-center justify-center text-[#08455A] font-display h-[59px] w-[263px] rounded-[50px] bg-white text-2xl hover:bg-gray-50 transition-colors"
+                style={{ border: "2px solid #08455A", boxShadow: "4px 4px 0 0 #08455A" }}
+              >
+                Cancel Borrow
+              </button>
+            )}
           </div>
-
-          {status === "active" ? (
-            <button
-              onClick={() => router.push(`/user/return/confirm/${borrowId}`)}
-              className="px-8 pt-2 rounded-full border-2 border-primary text-btn text-white bg-[var(--secondary-1)] inline-flex items-center cursor-pointer justify-center"
-              style={{ boxShadow: "5px 5px 0 var(--neutral-dark)" }}
-            >
-              Mark Returned
-            </button>
-          ) : (
-            <button
-              onClick={() => setShowPopup(true)}
-              className="px-8 pt-2 rounded-full border-2 border-primary text-btn text-primary inline-flex items-center cursor-pointer justify-center"
-              style={{ boxShadow: "5px 5px 0 var(--neutral-dark)" }}
-            >
-              Cancel Borrow
-            </button>
-          )}
         </div>
 
-        <hr className="border-t border-gray-300" />
-
-        {/* Items */}
-        <div className="flex flex-col space-y-reverse space-y-4 pb-5 pt-5">
+        {/* ITEMS SECTION */}
+        <div className="flex flex-col space-y-4 pb-5 pt-5 border-t">
           {items?.map((item) => (
-            <div className="flex items-center gap-4 text-black" key={item.dishwareId}>
-              {item.dishware.primaryImageUrl && (
-                <img
-                  className="w-[50px] h-[50px] object-cover rounded-md"
-                  src={item.dishware.primaryImageUrl}
-                  alt={item.dishware.name}
-                />
-              )}
+            <div key={item.dishwareId} className="flex items-center gap-4">
+              <img
+                src={item.dishware.primaryImageUrl || "/placeholder.png"}
+                alt={item.dishware.name}
+                className="w-[50px] h-[50px] object-cover rounded-[10px] border border-[#CCCECF] p-0.5"
+                style={{ boxShadow: "0px 0px 4px 0px rgba(17, 21, 22, 0.25)" }}
+              />
               <Link
-                key={item.dishwareId}
                 href={`/user/borrow/items/${item.dishwareId}`}
                 className="underline"
               >
                 {item.dishware.name} x {item.qtyRequested}
               </Link>
-             
             </div>
           ))}
         </div>
-
       </div>
 
-      {/* Popup */}
+      {/* POPUP OVERLAY */}
       {showPopup && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
-          <div className="w-[400px] p-[40px] flex flex-col gap-[20px] bg-white border-[2px] border-primary rounded-[10px]">
-
-            <h2 className="text-2xl font-display text-black text-center">
-              Are you sure you want to cancel this borrow?
+          <div 
+            className="w-[500px] p-[40px] flex flex-col gap-[20px] bg-white border-[2px] border-[#08455A] rounded-[20px]"
+            style={{ boxShadow: "8px 8px 0 0 #08455A" }}
+          >
+            <h2 className="text-3xl font-display text-black text-center">
+              Are you sure you want to cancel?
             </h2>
 
-            <hr className="border-t border-gray-300" />
-
-            {/* Items inside popup */}
-            <div className="flex flex-col-reverse space-y-reverse space-y-4 py-3">
+            <div className="flex flex-col space-y-4 py-4 border-y border-gray-200">
               {items?.map((item) => (
                 <div key={item.dishwareId} className="flex items-center gap-4 text-black">
-
                   <img 
-                    src={item.dishware?.primaryImageUrl || "/placeholder.png"}
-                    alt={item.dishware?.name || "Item"}
-                    className="w-[50px] h-[50px] object-cover rounded-[10px] border border-[#CCCECF] p-0.5"
-                    style={{ boxShadow: "0px 0px 4px 0px rgba(17, 21, 22, 0.25)" }}
+                    src={item.dishware.primaryImageUrl || "/placeholder.png"}
+                    className="w-[40px] h-[40px] object-cover rounded-[8px] border border-[#CCCECF]"
+                    alt=""
                   />
-
-                  <div>
-                    <h3 className="font-sans underline text-[18px] pb-1 w-fit">
-                      {item.dishware?.name} x {item.qtyRequested}
-                    </h3>
-                  </div>
-
+                  <p className="font-sans font-semibold text-lg">
+                    {item.dishware.name} x {item.qtyRequested}
+                  </p>
                 </div>
               ))}
             </div>
 
-            <hr className="border-t border-gray-300" />
+            <p className="text-center font-sans text-gray-600">This action cannot be undone.</p>
 
-            <h2 className="text-large font-sans text-black text-center">
-              This action cannot be undone.
-            </h2>
-
-            <div className="flex justify-center gap-[20px] mt-auto pt-[10px]">
-
+            <div className="flex justify-center gap-4 mt-4">
               <button
                 onClick={() => setShowPopup(false)}
-                className="flex font-display text-xl items-center justify-center text-primary 
-                w-[300px] h-[69px] pt-[25px] pb-[25px] gap-[10px]
-                rounded-[50px] bg-white border-[3px] border-primary
-                shadow-[4px_4px_0_0_#08455A]"
+                className="flex-1 font-display text-xl h-[60px] rounded-[50px] bg-white border-2 border-[#08455A] text-[#08455A] shadow-[4px_4px_0_0_#08455A]"
               >
-                No
+                No, Keep it
               </button>
-
               <button
                 onClick={cancelBorrow}
-                className="flex font-display text-xl items-center justify-center text-primary
-                w-[300px] h-[69px] pt-[25px] pb-[25px] gap-[10px]
-                rounded-[50px] bg-accent-1 border-[3px] border-primary
-                shadow-[4px_4px_0_0_#08455A]"
+                className="flex-1 font-display text-xl h-[60px] rounded-[50px] bg-red-500 border-2 border-[#08455A] text-white shadow-[4px_4px_0_0_#08455A]"
               >
-                Yes
+                Yes, Cancel
               </button>
-
             </div>
-
           </div>
         </div>
       )}

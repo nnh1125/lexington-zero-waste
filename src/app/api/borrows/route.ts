@@ -41,6 +41,7 @@ export async function GET(req: NextRequest) {
     const currentBorrows = searchParams.get("currentBorrows") === "true";
     const pastBorrows = searchParams.get("pastBorrows") === "true";
     const sortOrder = searchParams.get("sortOrder") === "asc" ? "asc" : "desc";
+    const statusParam = searchParams.get("status");
 
     const where: Prisma.BorrowWhereInput = {};
 
@@ -66,9 +67,22 @@ export async function GET(req: NextRequest) {
 
     const activeOnly = searchParams.get("activeOnly") === "true";
     const returnOnly = searchParams.get("returnOnly") === "true";
+    const validStatuses: BorrowStatus[] = [
+      BorrowStatus.approved,
+      BorrowStatus.active,
+      BorrowStatus.cancelled,
+      BorrowStatus.returned,
+      BorrowStatus.completed,
+    ];
+    const explicitStatus =
+      statusParam && validStatuses.includes(statusParam as BorrowStatus)
+        ? (statusParam as BorrowStatus)
+        : null;
 
     const statusFilters: BorrowStatus[] = [];
-    if (returnOnly) {
+    if (explicitStatus) {
+      statusFilters.push(explicitStatus);
+    } else if (returnOnly) {
       // Only active - items user has picked up and can return
       statusFilters.push(BorrowStatus.active);
     } else if (activeOnly) {

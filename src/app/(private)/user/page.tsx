@@ -144,17 +144,22 @@ export default function UserHome() {
                 {/* Return Today Section */}
                 {hasReturnToday && (
                   <div className="flex flex-col mb-[4vh]">
-                    <h2 className="text-h1 text-primary">Return Today</h2>
-                    <div className="flex justify-between items-center">
-                        {data?.map((borrow) => (new Date(borrow.returnDueAt) <= new Date() ? (<ReturnsBox 
-                          key={borrow.id}
-                          borrowId={borrow.id}
-                          items={borrow.items}
-                          pickupAt={borrow.pickupAt}
-                          returnDueAt={borrow.returnDueAt}
-                        />) : null))}
-                    </div>
+                    <h2 className="text-h1 text-primary mb-4">Return Today</h2> {/* Added a small margin bottom */}
                     
+                    {/* CHANGE: Added flex-col and gap-6 to stack them vertically */}
+                    <div className="flex flex-col gap-6 w-full">
+                        {data?.map((borrow) => (
+                          new Date(borrow.returnDueAt) <= new Date() ? (
+                            <ReturnsBox 
+                              key={borrow.id}
+                              borrowId={borrow.id}
+                              items={borrow.items}
+                              pickupAt={borrow.pickupAt}
+                              returnDueAt={borrow.returnDueAt}
+                            />
+                          ) : null
+                        ))}
+                    </div>
                   </div>
                 )}
 

@@ -59,7 +59,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Link href="/admin/borrows" className={getLinkStyle("/admin/borrows")}>
                 Track Borrows
               </Link>
-              <Link href="/admin/information" className={getLinkStyle("/admin/information")}>
+              <Link href="/admin/information" className="text-primary text-nav  hover:text-secondary transition">
                 Manage Information
               </Link>
             </nav>

@@ -18,7 +18,9 @@
     "db:fix:unit": "tsx prisma/seed/98_fix_unit.ts",
     "db:seed": "tsx prisma/seed/seed.ts",
     "db:reset": "prisma migrate reset --force --skip-generate --skip-seed && tsx prisma/seed/seed.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   },
   "overrides": {
     "@clerk/clerk-react": "^5.61.3",
@@ -38,6 +40,7 @@
     "lucide-react": "^0.546.0",
     "multer": "^2.0.2",
     "next": "^15.5.12",
+    "playwright": "^1.58.2",
     "prisma": "^6.16.2",
     "react": "19.1.4",
     "react-dom": "19.1.4",
@@ -50,6 +53,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@faker-js/faker": "^9.9.0",
+    "@playwright/test": "^1.58.2",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/postcss": "^4",
     "@types/jquery": "^3.5.33",
@@ -57,6 +61,7 @@
     "@types/node": "^20.19.17",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^17.3.1",
     "eslint": "^9",
     "eslint-config-next": "15.5.4",
     "tailwindcss": "^4.1.13",
@@ -66,5 +71,5 @@
   "engines": {
     "node": "22.x"
   },
-  "packageManager": "pnpm@9.15.9+sha512.68046141893c66fad01c079231128e9afb89ef87e2691d69e4d40eee228988295fd4682181bae55b58418c3a253bde65a505ec7c5f9403ece5cc3cd37dcf2531"
+  "packageManager": "pnpm@10.31.0+sha512.e3927388bfaa8078ceb79b748ffc1e8274e84d75163e67bc22e06c0d3aed43dd153151cbf11d7f8301ff4acb98c68bdc5cadf6989532801ffafe3b3e4a63c268"
 }
