@@ -156,15 +156,15 @@ export default function UserHome() {
                                     <div className = "grid w-[50%]">
                                         <p className="text-help mb-2">Pick Up</p>
                                         <div className ="flex flex-row justify-between w-[100%] items-end">
-                                            <input type="date" min={getTodayString()} onChange={(e) => setPickupDate(e.target.value)} className = "text-sub border-2 border-gray-300 h-[100%] w-[50%] rounded-[10px]"></input>
+                                            <input type="date" min={getTodayString()} onChange={(e) => setPickupDate(e.target.value)} className = "text-sub border-2 border-gray-300 h-[100%] w-[50%] rounded-[10px] uppercase"></input>
                                             <p className="text-sub w-[45%] pb-2.5">after 12pm</p>
                                         </div>    
                                     </div>
                                     
                                     <div className = "grid w-[50%]">
                                         <p className="text-help mb-2">Return</p>
-                                        <div className ="flex flex-row justify-between w-[100%] items-end">
-                                            <div id="returnDate" className = "text-sub h-[100%] w-[50%] rounded-[10px]">{getReturnDate()}</div>
+                                        <div className ="flex flex-row gap-[10px] justify-between w-[100%] items-end">
+                                            <div id="returnDate" className = "text-sub h-[100%] w-[50%] rounded-[10px]">{getReturnDate() || 'MM/DD/YYYY'}</div>
                                             <p className="text-sub w-[100%] pb-2.5">before 12pm</p>
                                         </div>    
                                     </div>

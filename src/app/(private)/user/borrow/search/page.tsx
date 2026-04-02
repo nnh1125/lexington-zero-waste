@@ -259,11 +259,17 @@ const fetchCategories = async () => {
             );
           })()}
           <span className="text-white text-lg font-medium">{totalItems} Items</span>
-          <button
+          {/* <button
             className="bg-white text-secondary font-semibold px-4 py-2 rounded-full hover:bg-gray-100"
             onClick={() => router.push('/user/borrow/confirm')}
           >
             Confirm Borrow
+          </button> */}
+          <button
+              onClick={() => router.push('/user/borrow/confirm')}
+              className={`height-[50px] border-2 px-4 pt-3 pb-2 font-display rounded-[10px] border border-black transition-colors ${totalItems > 0 ? "bg-accent-1 border-primary shadow-[4px_4px_0_0_#08455A] text-black" : "bg-gray-200 text-black"}`}
+          >
+              Confirm Borrow
           </button>
         </div>
       </div>
@@ -276,7 +282,7 @@ const fetchCategories = async () => {
               <div className="relative w-1/2">
 
                 <input
-                  className="w-full px-6 py-4 pr-14 rounded-full border-2 border-gray-800 bg-white text-lg shadow-[4px_4px_0_0_rgba(0,0,0,1)]"
+                  className="w-full px-6 py-4 pr-14 rounded-full border-2 border-gray-800 bg-white text-lg !shadow-[4px_4px_0_0_var(--primary)]"
                   type="text"
                   placeholder="Search dishware"
                   value={nameFilter}
