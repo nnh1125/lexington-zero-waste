@@ -262,14 +262,14 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                     <div className="flex flex-row justify-between items-center mb-4">
                         <button 
                             onClick={handleCancel}
-                            className="flex items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-orange border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw]"
+                            className="flex items-center justify-center text-center text-[1rem] text-(--primary) rounded-[50px] bg-accent-orange border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw] active:bg-(--primary) active:text-(--neutral-light)"
                         >
                             Cancel
                         </button>
                         <button 
                             onClick={handleSave}
                             disabled={saving}
-                            className="flex items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw] disabled:opacity-50"
+                            className="flex items-center justify-center text-center text-[1rem] text-(--primary) rounded-[50px] bg-accent border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw] disabled:opacity-50 active:bg-(--primary) active:text-(--neutral-light)"
                         >
                             {saving ? "Saving..." : "Save Changes"}
                         </button>
@@ -387,7 +387,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                         </div>
                     </div>
                     <div 
-                        className="relative w-[30vw] h-[40vh] rounded-xl border-2 border-gray-300 shadow-sm overflow-hidden flex items-center justify-center group cursor-pointer"
+                        className="relative w-[30vw] h-[40vh] rounded-xl border-2 border-gray-300 overflow-hidden flex items-center justify-center group cursor-pointer"
                         onClick={handleImageClick}
                     >
                         <input 
@@ -412,7 +412,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                             ) : (
                                 <>
                                     {/* Upload Icon */}
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" fill="none">
+                                    <svg className="brightness-0" xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" fill="none">
                                         <path d="M30 7.5V37.5M30 7.5L42.5 20M30 7.5L17.5 20M52.5 37.5V47.5C52.5 48.8261 51.9732 50.0979 51.0355 51.0355C50.0979 51.9732 48.8261 52.5 47.5 52.5H12.5C11.1739 52.5 9.90215 51.9732 8.96447 51.0355C8.02678 50.0979 7.5 48.8261 7.5 47.5V37.5" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
                                     </svg>
                                     {/* Upload text */}

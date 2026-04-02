@@ -245,11 +245,16 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
     </div>
 </div>
                     </div>
+                      <div 
+                        className="relative w-[27vw] h-[36vh] rounded-xl border-2 border-gray-300 shadow-sm overflow-hidden flex items-center justify-center group cursor-pointer"
+                      >
                         <img 
-                            className="w-[27vw] h-[36vh] object-cover" 
-                            src={item.primaryImageUrl || sampleImage.src} 
-                            alt={item.name} 
+                          className="w-[27vw] h-[36vh] object-cover" 
+                          src={item.primaryImageUrl || sampleImage.src} 
+                          alt={item.name} 
                         />
+                      </div>
+                        
                 </div>
 
                 {/* Borrows section */}
@@ -295,18 +300,18 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
             <h3 className="text-h2 text-ink-900 font-regular">
                 {b.borrowerName}
             </h3>
-                                            <span className="text-nav flex items-center justify-center gap-[5px] px-[15px] py-[10px] rounded-full bg-primary text-white leading-none self-stretch">
-    {b.qtyBorrowed} borrowed
-</span>
-                                        </div>
-                                        <button
-    onClick={() => router.push("/admin/borrows")}
-    className="text-nav px-6 py-1.5 border-2 border-primary text-primary rounded-full hover:bg-primary hover:text-white transition-all leading-none"
->
+        <span className="text-nav flex items-center justify-center gap-[5px] px-[15px] py-[10px] rounded-full bg-primary text-white leading-none self-stretch">
+            {b.qtyBorrowed} borrowed
+        </span>
+    </div>
+    <button
+        onClick={() => router.push("/admin/borrows")}
+        className="text-nav px-6 py-1.5 border-2 border-primary text-primary rounded-full shadow-[2px_2px_0_0_#08455A] hover:bg-primary hover:text-white transition-all leading-none"
+    >
     See Full Borrow
-</button>
-                                    </div>
-                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-y-6 gap-x-8">
+    </button>
+</div>
+<div className="grid grid-cols-2 md:grid-cols-3 gap-y-6 gap-x-8">
     {/* Borrowed */}
     <div className="flex flex-col">
         <span className="text-help text-ink-400 leading-none mb-1.5">Borrowed</span>

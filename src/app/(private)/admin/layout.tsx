@@ -39,7 +39,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // Helper to determine link styles
   const getLinkStyle = (href: string) => {
     if (pathname == href) {
-      return `px-6 py-2 rounded-full text-nav transition bg-secondary text-surface`;
+      return `px-6 py-2 rounded-full shadow-[4px_4px_0_0_#08455A] text-center text-nav text-(--neutral-light) transition bg-secondary`;
     }
     return `px-6 py-2 rounded-full text-nav transition text-primary hover:text-secondary`;
   };
