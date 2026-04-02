@@ -1,0 +1,53 @@
+name: Playwright Tests
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+    - name: Install dependencies
+      run: npm install -g pnpm && pnpm install
+    # Sets ready=true only when E2E user/password exist (secrets and/or vars). Skips browsers + tests when not.
+    - name: Check E2E credentials
+      id: e2e
+      env:
+        E2E_CLERK_USER_EMAIL: ${{ secrets.E2E_CLERK_USER_EMAIL || vars.E2E_CLERK_USER_EMAIL }}
+        E2E_CLERK_USER_PASSWORD: ${{ secrets.E2E_CLERK_USER_PASSWORD }}
+      run: |
+        if [ "${{ vars.PLAYWRIGHT_E2E }}" = "false" ]; then
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          echo "::notice::Playwright E2E disabled (PLAYWRIGHT_E2E=false)."
+          exit 0
+        fi
+        if [ -n "$E2E_CLERK_USER_EMAIL" ] && [ -n "$E2E_CLERK_USER_PASSWORD" ]; then
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          echo "::notice::Playwright E2E skipped: add repository secrets E2E_CLERK_USER_EMAIL and E2E_CLERK_USER_PASSWORD (Settings → Secrets and variables → Actions). You can store the email as a variable E2E_CLERK_USER_EMAIL and the password as secret E2E_CLERK_USER_PASSWORD. Fork PRs do not receive secrets."
+        fi
+    - name: Install Playwright Browsers
+      if: steps.e2e.outputs.ready == 'true'
+      run: pnpm exec playwright install --with-deps
+    - name: Run Playwright tests
+      if: steps.e2e.outputs.ready == 'true'
+      env:
+        E2E_CLERK_USER_EMAIL: ${{ secrets.E2E_CLERK_USER_EMAIL || vars.E2E_CLERK_USER_EMAIL }}
+        E2E_CLERK_USER_PASSWORD: ${{ secrets.E2E_CLERK_USER_PASSWORD }}
+      run: |
+        printf 'E2E_CLERK_USER_EMAIL=%s\n' "$E2E_CLERK_USER_EMAIL" > tests/e2e/.env.e2e.ci
+        printf 'E2E_CLERK_USER_PASSWORD=%s\n' "$E2E_CLERK_USER_PASSWORD" >> tests/e2e/.env.e2e.ci
+        pnpm exec playwright test
+    - uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() && steps.e2e.outputs.ready == 'true' }}
+      with:
+        name: playwright-report
+        path: playwright-report/
+        retention-days: 30
