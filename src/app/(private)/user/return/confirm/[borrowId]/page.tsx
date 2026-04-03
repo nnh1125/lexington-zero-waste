@@ -32,6 +32,8 @@ export default function Page() {
     const [hasIssues, setHasIssues] = useState<boolean | null>(null);
     const [isClean, setIsClean] = useState<boolean | null>(null);
     const [loading, setLoading] = useState(false);
+    const [issuesDescription, setIssuesDescription] = useState("");
+    const [cleaningDescription, setCleaningDescription] = useState("");
 
     useEffect(() => {
         async function fetchBorrow() {
@@ -135,7 +137,7 @@ export default function Page() {
                         Are any items missing or damaged?
                         <span className="text-red-500">*</span>
                     </label>
-                    <div className="flex space-x-4">
+                    <div className="flex-col space-x-4">
                         <label className="flex items-center gap-3 cursor-pointer">
                             <input
                                 type="radio"
@@ -145,6 +147,14 @@ export default function Page() {
                             />
                             <span>Yes</span>
                         </label>
+                        {hasIssues === true && (
+                            <textarea
+                                value={issuesDescription}
+                                onChange={(e) => setIssuesDescription(e.target.value)}
+                                placeholder="Add description"
+                                className="w-[19vw] h-[8vh] rounded-[0.5vw] border-2 border-gray-300 mt-[0.5vh] p-3 resize-none"
+                            />
+                        )}
                         <label className="flex items-center gap-3 cursor-pointer">
                             <input
                                 type="radio"
@@ -163,7 +173,7 @@ export default function Page() {
                         Have you thoroughly cleaned all items and are they ready for their next use?
                         <span className="text-red-500">*</span>
                     </label>
-                    <div className="flex space-x-4">
+                    <div className="flex-col space-x-4">
                         <label className="flex items-center gap-3 cursor-pointer">
                             <input
                                 type="radio"
@@ -182,6 +192,14 @@ export default function Page() {
                             />
                             <span>No</span>
                         </label>
+                        {isClean === false && (
+                            <textarea
+                                value={cleaningDescription}
+                                onChange={(e) => setCleaningDescription(e.target.value)}
+                                placeholder="Add description"
+                                className="w-[19vw] h-[8vh] rounded-[0.5vw] border-2 border-gray-300 p-3 mt-[0.5vh] resize-none"
+                            />
+                        )}
                     </div>
                 </div>
 
