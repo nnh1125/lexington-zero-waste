@@ -61,7 +61,7 @@ export default function Page() {
             const res = await fetch(`/api/borrows/${borrowId}/returns`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ hasIssues, isClean })
+                body: JSON.stringify({ hasIssues, isClean, issuesDescription, cleaningDescription }),
             });
 
             if (res.ok) {

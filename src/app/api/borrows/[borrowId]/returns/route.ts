@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
+import { has } from "lodash";
 
 async function restockBorrowItems(
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
@@ -24,7 +25,9 @@ export async function POST(
 ) {
   try {
     const { borrowId } = await params;
-    const { hasIssues, isClean } = await req.json();
+    const { hasIssues, isClean, issuesDescription, cleaningDescription } = await req.json();
+
+    console.log("POST /returns body:", { hasIssues, isClean, issuesDescription, cleaningDescription });
 
     const result = await prisma.$transaction(async (tx) => {
       // 1. Check if borrow exists
@@ -43,7 +46,9 @@ export async function POST(
           // Only include these if they are in your schema.prisma:
           returnedAt: new Date(),
           returnHasIssues: hasIssues,
-          returnIsClean: isClean
+          returnIsClean: isClean,
+          cleanNotes: issuesDescription,
+          damagedNotes: cleaningDescription
         }
       });
     });
@@ -82,7 +87,10 @@ export async function PATCH(
     }
 
     const body = await req.json().catch(() => ({}));
-    const { hasIssues, isClean } = body;
+    const { hasIssues, isClean, issuesDescription, cleaningDescription } = body;
+
+    console.log("PATCH /returns body:", body);
+    console.log( hasIssues, isClean, issuesDescription, cleaningDescription );
 
     const actingUser =
       (await prisma.user.findUnique({ where: { clerkId } })) ||
@@ -123,6 +131,8 @@ export async function PATCH(
           status: "completed",
           returnHasIssues: hasIssues ?? borrow.returnHasIssues,
           returnIsClean: isClean ?? borrow.returnIsClean,
+          cleanNotes: issuesDescription ?? borrow.cleanNotes,
+          damagedNotes: cleaningDescription ?? borrow.damagedNotes
         },
       });
 
