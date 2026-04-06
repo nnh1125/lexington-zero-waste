@@ -27,8 +27,6 @@ export async function POST(
     const { borrowId } = await params;
     const { hasIssues, isClean, issuesDescription, cleaningDescription } = await req.json();
 
-    console.log("POST /returns body:", { hasIssues, isClean, issuesDescription, cleaningDescription });
-
     const result = await prisma.$transaction(async (tx) => {
       // 1. Check if borrow exists
       const borrow = await tx.borrow.findUnique({
@@ -88,9 +86,6 @@ export async function PATCH(
 
     const body = await req.json().catch(() => ({}));
     const { hasIssues, isClean, issuesDescription, cleaningDescription } = body;
-
-    console.log("PATCH /returns body:", body);
-    console.log( hasIssues, isClean, issuesDescription, cleaningDescription );
 
     const actingUser =
       (await prisma.user.findUnique({ where: { clerkId } })) ||
