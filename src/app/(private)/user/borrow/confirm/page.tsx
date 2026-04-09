@@ -212,6 +212,19 @@ export default function ConfirmBorrowDetailsCard() {
             {submitting ? "Submitting..." : "Confirm"}
           </button>
         </div>
+        <div className="flex flex-row gap-[1vw] self-end">
+          <p>Borrower Responsibilities</p>
+          <p>Every Borrower is responsible for the safekeeping, cleanliness, and timely return of all borrowed items. To that end, every borrower shall:</p>
+          <p>
+            1. Handle all items carefully to avoid damage or loss.
+            2. Pick up and return each item borrowed in the allotted timeframe. This is a community resource; another person may be counting on the same items for their event.
+            3. Wash and dry each item as directed prior to return.
+            4. Report any damage, loss, or breakage immediately upon return.
+            5. Acknowledge that repeated losses, breakages, late returns or return of dirty items may result in suspension from borrowing privileges.
+            6. Agree to compensate LexShareWare fairly for any damage or loss that occurs to items while in their possession.
+          </p>
+          
+        </div>
       </div>
     </div>
   );
