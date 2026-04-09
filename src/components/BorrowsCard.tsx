@@ -46,6 +46,7 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
         w-[85vw] min-h-[25vh]
         bg-white border-[0.1vw] border-black rounded-[1vw]
         px-[1.8vw] py-[2vh] gap-[0.6vw] box-border
+        
       "
     >
       {/* TOP ROW */}
