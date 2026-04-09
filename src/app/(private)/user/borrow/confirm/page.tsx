@@ -197,6 +197,81 @@ export default function ConfirmBorrowDetailsCard() {
           </div>
         )}
 
+        <div>
+          <section>
+          <h3 className="text-[32px] font-Primary text-[#08455A]">
+            Borrower Responsibilities
+          </h3>
+          <p className="text-[18px]">
+            Every Borrower is responsible for the safekeeping, cleanliness, and
+            timely return of all borrowed items. To that end, every borrower
+            shall:
+          </p>
+          <ol className="mt-[0.5vh] list-decimal space-y-0 pl-[1.2vw] text-[18px] leading-normal">
+            <li>Handle all items carefully to avoid damage or loss.</li>
+            <li>
+              Pick up and return each item borrowed in the allotted timeframe.
+              This is a community resource; another person may be counting on
+              the same items for their event.
+            </li>
+            <li>Wash and dry each item as directed prior to return.</li>
+            <li>
+              Report any damage, loss, or breakage immediately upon return.
+            </li>
+            <li>
+              Acknowledge that repeated losses, breakages, late returns or
+              return of dirty items may result in suspension of borrowing
+              privileges.
+            </li>
+            <li>
+              Agree to compensate LexShareWare fairly for any damage or loss
+              that occurs to items while in their possession.
+            </li>
+          </ol>
+        </section>
+
+        <section>
+          <h3  className="text-[32px] font-Primary text-[#08455A]">
+            Handling and Use of LexShareWare Items
+          </h3>
+          <p className="text-[18px]">The Borrower shall:</p>
+          <ol  className="mt-[0.5vh] list-decimal space-y-0 pl-[1.2vw] text-[18px] leading-normal">
+            <li>Handle all items carefully to avoid chips, cracks, or loss.</li>
+            <li>
+              Not leave borrowed items unattended or mix with personal or other
+              items.
+            </li>
+            <li>
+              Keep borrowed items in a clean and covered area when not in use.
+            </li>
+            <li>
+              Avoid exposing items to extreme heat, chemicals, or misuse (e.g.
+              using plates as trays or for storage, play or unapproved use).
+            </li>
+          </ol>
+        </section>
+
+        <section>
+          <h3 className="text-[32px] font-Primary text-[#08455A]">
+            Cleaning and Returning of LexShareWare Items
+          </h3>
+          <p className="text-[18px]">The Borrower shall:</p>
+          <ol  className="mt-[0.5vh] list-decimal space-y-0 pl-[1.2vw] text-[18px] leading-normal">
+            <li>Wash and dry all dishware and utensils in a dishwasher.</li>
+            <li>
+              Wash other items in a sink or washing machine as appropriate.
+            </li>
+            <li>Sort items into their respective bins for efficient return.</li>
+            <li>
+              Return items to the designated return location at the agreed-upon
+              time. If you must request a change in date or time, please notify
+              LexShareWare 24 hours in advance.
+            </li>
+          </ol>
+        </section>
+      </div>
+       <div className="w-full h-[1px] bg-[#CCCECF]" />
+
         <div className="flex flex-row gap-[1vw] self-end">
           <button
             onClick={() => router.push(startHref)}
@@ -211,19 +286,6 @@ export default function ConfirmBorrowDetailsCard() {
           >
             {submitting ? "Submitting..." : "Confirm"}
           </button>
-        </div>
-        <div className="flex flex-row gap-[1vw] self-end">
-          <p>Borrower Responsibilities</p>
-          <p>Every Borrower is responsible for the safekeeping, cleanliness, and timely return of all borrowed items. To that end, every borrower shall:</p>
-          <p>
-            1. Handle all items carefully to avoid damage or loss.
-            2. Pick up and return each item borrowed in the allotted timeframe. This is a community resource; another person may be counting on the same items for their event.
-            3. Wash and dry each item as directed prior to return.
-            4. Report any damage, loss, or breakage immediately upon return.
-            5. Acknowledge that repeated losses, breakages, late returns or return of dirty items may result in suspension from borrowing privileges.
-            6. Agree to compensate LexShareWare fairly for any damage or loss that occurs to items while in their possession.
-          </p>
-          
         </div>
       </div>
     </div>
