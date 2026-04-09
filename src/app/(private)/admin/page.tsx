@@ -18,27 +18,26 @@ export default function Page() {
   const [materialsList, setMaterialsList] = useState<string[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
-  const fetchCategories = async () => {
-  const res = await fetch('/api/dishware');
-  const data = await res.json() as Array<Record<string, unknown>>;
-  // Get unique categories
-  const uniqueCategories = [...new Set(data.map((item: Record<string, unknown>) => item.category).filter(Boolean))];
-  setCategories(uniqueCategories as string[]);
-};
+  const fetchCategories = useCallback(async () => {
+    const res = await fetch('/api/dishware');
+    const data = await res.json() as Array<Record<string, unknown>>;
+    const uniqueCategories = [...new Set(data.map((item: Record<string, unknown>) => item.category).filter(Boolean))];
+    setCategories(uniqueCategories as string[]);
+  }, []);
 
-const fetchMaterials = async () => {
-  const res = await fetch('/api/dishware');
-  const data = await res.json() as Array<Record<string, unknown>>;
-  const uniqueMaterials = [
-    ...new Set(
-      data
-        .map((item: Record<string, unknown>) => item.material)
-        .flat()               // in case material is an array
-        .filter(Boolean)
-    ),
-  ];
-  setMaterialsList(uniqueMaterials as string[]);
-};
+  const fetchMaterials = useCallback(async () => {
+    const res = await fetch('/api/dishware');
+    const data = await res.json() as Array<Record<string, unknown>>;
+    const uniqueMaterials = [
+      ...new Set(
+        data
+          .map((item: Record<string, unknown>) => item.material)
+          .flat()
+          .filter(Boolean)
+      ),
+    ];
+    setMaterialsList(uniqueMaterials as string[]);
+  }, []);
 
   // an array of buttons for page selection
   const numberOfPages = Array.from({ length: totalPages || 1 }, (_, index) => index + 1);
@@ -76,7 +75,9 @@ const fetchMaterials = async () => {
     };
     
     initializeFilters();
-  }, [searchParams]);
+    // Intentionally omit fetchDishware: identity changes on every filter edit; this effect should only follow URL/searchParams.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, fetchCategories, fetchMaterials]);
 
   useEffect(() => {
     if (categoryFilter) {

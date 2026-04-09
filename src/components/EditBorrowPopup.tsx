@@ -1,7 +1,7 @@
 "use client";
 
 import { BorrowRecord } from "./BorrowsCard";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 type Props = {
   borrow: BorrowRecord;

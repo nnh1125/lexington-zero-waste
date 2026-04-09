@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
-import { has } from "lodash";
 
 async function restockBorrowItems(
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
@@ -27,7 +26,7 @@ export async function POST(
     const { borrowId } = await params;
     const { hasIssues, isClean, issuesDescription, cleaningDescription } = await req.json();
 
-    const result = await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       // 1. Check if borrow exists
       const borrow = await tx.borrow.findUnique({
         where: { id: borrowId },

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import InventoryItems from "./InventoryItems";
 import { useBorrowCart } from "@/lib/store/useBorrowCart";
 
@@ -56,51 +57,37 @@ export default function Page() {
   const [startDate, setStartDate] = useState(searchParams.get("start") || "");
   const [endDate, setEndDate] = useState(searchParams.get("end") || "");
 
-const fetchCategories = async () => {
+const fetchCategories = useCallback(async () => {
     try {
       const res = await fetch('/api/dishware');
-      console.log(searchParams.get("start"));
-      console.log(searchParams.get("end"));
-      
-      // Check if response is ok
       if (!res.ok) {
         console.error('Failed to fetch categories:', res.status);
         return;
       }
-      
       const data = await res.json() as Array<Record<string, unknown>>;
-      
-      // Verify data is an array
       if (!Array.isArray(data)) {
         console.error('Expected array but got:', typeof data, data);
         return;
       }
-      
       const uniqueCategories = [...new Set(data.map((item: Record<string, unknown>) => item.category).filter(Boolean))];
       setCategories(uniqueCategories as string[]);
     } catch (error) {
       console.error('Error in fetchCategories:', error);
     }
-  };
+  }, []);
 
-  const fetchMaterials = async () => {
+  const fetchMaterials = useCallback(async () => {
     try {
       const res = await fetch('/api/dishware');
-      
-      // Check if response is ok
       if (!res.ok) {
         console.error('Failed to fetch materials:', res.status);
         return;
       }
-      
       const data = await res.json() as Array<Record<string, unknown>>;
-      
-      // Verify data is an array
       if (!Array.isArray(data)) {
         console.error('Expected array but got:', typeof data, data);
         return;
       }
-      
       const uniqueMaterials = [
         ...new Set(
           data
@@ -113,7 +100,7 @@ const fetchCategories = async () => {
     } catch (error) {
       console.error('Error in fetchMaterials:', error);
     }
-  };
+  }, []);
   // Sync dates from URL to cart
   useEffect(() => {
     const start = searchParams.get("start");
@@ -171,7 +158,7 @@ const fetchCategories = async () => {
     };
     
     initializeFilters();
-    }, [searchParams]);
+    }, [searchParams, fetchCategories, fetchMaterials]);
 
     useEffect(() => {
       const start = searchParams.get("start");
@@ -190,28 +177,6 @@ const fetchCategories = async () => {
         endDate={searchParams.get("end")}
       />
     ));
-  
-  const parseDates = (start: string, end: string) => {
-    if (!start || !end) return "Select Dates";
-    
-    const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-    const startDate = new Date(start);
-    const endDate = new Date(end);
-    
-    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
-      return "Invalid Dates";
-    }
-    
-    const startText = startDate.toLocaleDateString('en-US', options);
-    const endText = endDate.toLocaleDateString('en-US', options);
-    const sameYear = startDate.getFullYear() === endDate.getFullYear();
-    
-    if (sameYear) {
-      return `${startText} - ${endText}, ${startDate.getFullYear()}`;
-    } else {
-      return `${startText}, ${startDate.getFullYear()} - ${endText}, ${endDate.getFullYear()}`;
-    }
-  }
   
   return (
     <main className="min-h-screen min-w-screen text-black flex flex-col"
@@ -247,10 +212,13 @@ const fetchCategories = async () => {
                   <span className="text-white font-bold text-sm bg-white/20 rounded-full w-8 h-8 flex items-center justify-center">+{totalItems}</span>
                 ) : (
                   itemsWithPics.slice(0, 3).map((d) => (
-                    <img
+                    <Image
                       key={d.id}
                       src={d.primaryImageUrl!}
                       alt={d.name}
+                      width={32}
+                      height={32}
+                      unoptimized
                       className="w-8 h-8 object-cover rounded border border-white/50"
                     />
                   ))

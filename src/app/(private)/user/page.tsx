@@ -7,7 +7,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import ReturnsBox from "@/components/ReturnsBox";
-import InventoryItems from "./borrow/search/InventoryItems";
 
 type ItemType = {
   dishwareId: string;
@@ -32,19 +31,11 @@ export default function UserHome() {
     const [hasBorrows, sethasBorrows] = useState(true);
     const [data, setData] = useState<Borrow[]>([]);
     const [hasReturnToday, setHasReturnToday] = useState(false);
-    const [showBanner, setShowBanner] = useState(false);
     const router = useRouter();
     const searchParams = useSearchParams();
     const confirmed = searchParams.get("confirmed");
 
-    useEffect(() => {
-        if (confirmed === "true") {
-            setShowBanner(true);
-        }
-    }, [confirmed]);
-
     const closeBanner = () => {
-        setShowBanner(false);
         router.replace("/user"); // removes query param
     };
 
