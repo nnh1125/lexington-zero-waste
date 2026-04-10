@@ -243,7 +243,7 @@ export async function POST(req: NextRequest) {
     });
 
     await sendEmail({
-      to: "jeffrey.li@tufts.edu",
+      to: "lexshareware123@gmail.com",
       subject: `${borrow.user.name} created a new borrow`,
       html: `
         <p>Hello,</p>
