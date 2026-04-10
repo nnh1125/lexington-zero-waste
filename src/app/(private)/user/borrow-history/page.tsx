@@ -50,12 +50,12 @@ export default async function Page() {
     <main className="min-h-screen min-w-screen p-8 bg-white flex flex-col pt-[50px] px-[100px] pb-[50px] gap-[30px]">
 
       {/* ================= CURRENT BORROWS ================= */}
-      <h1 className="mb-3 text-[40px] font-display text-primary font-Rokkit font-medium">
+      <h1 className="mb-3 text-[40px] font-display text-primary font-Rokkit font-medium text-center md:text-left">
         Currently Borrowed
       </h1>
 
       {currentBorrows.length === 0 ? (
-        <p className="text-black">No active borrows</p>
+        <p className="text-black text-center md:text-left">No active borrows</p>
       ) : (
         currentBorrows.map((borrow) => (
           <BorrowCard key={borrow.id} borrow={borrow} isCurrent={true} />
@@ -65,12 +65,12 @@ export default async function Page() {
       <div className="w-full border-t border-gray-300 my-1" />
 
       {/* ================= PAST BORROWS ================= */}
-      <h1 className="mb-3 text-[40px] font-display text-primary font-Rokkit font-medium">
+      <h1 className="mb-3 text-[40px] font-display text-primary font-Rokkit font-medium text-center md:text-left">
         Previously Borrowed
       </h1>
 
       {pastBorrows.length === 0 ? (
-        <p className="text-black">No previous borrows</p>
+        <p className="text-black text-center md:text-left">No previous borrows</p>
       ) : (
         pastBorrows.map((borrow) => (
           <BorrowCard key={borrow.id} borrow={borrow} isCurrent={false} />
@@ -102,10 +102,10 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
     >
       {/* ================= CURRENT BORROW LAYOUT ================= */}
       {isCurrent ? (
-        <div className="flex justify-between items-start mb-6">
+        <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-6 gap-4">
           
           {/* LEFT SIDE */}
-          <div className="grid grid-cols-2 gap-4 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
             <div>
               <p className="text-sm text-gray-600 font-sans mb-1">
                 Pick up after 12pm
@@ -144,11 +144,11 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
           </div>
 
           {/* RIGHT SIDE BUTTON — STATUS ONLY */}
-          <div className="ml-6">
+          <div className="ml-0 md:ml-6">
             {borrow.status === "active" && (
               <Link
                 href={`/user/return/confirm/${borrow.id}`}
-                className="inline-flex items-center justify-center text-white font-display h-[59px] w-[263px] rounded-[50px] bg-[#037C57] text-2xl hover:bg-[#1E4A21] transition-colors"
+                className="inline-flex items-center justify-center text-white font-display h-[59px] w-full md:w-[263px] rounded-[50px] bg-[#037C57] text-2xl hover:bg-[#1E4A21] transition-colors"
                 style={{
                   border: "2px solid #08455A",
                   boxShadow: "4px 4px 0 0 #08455A",

@@ -235,6 +235,25 @@ export async function POST(req: NextRequest) {
         <h2>Reservation confirmed</h2>
         <p>Your pickup date is ${borrow.pickupAt.toLocaleString()}.</p>
         <p>Your return date is ${borrow.returnDueAt.toLocaleString()}.</p>
+        <p>Here are the items in your borrow:</p>
+        <ul>
+          ${borrow.items.map((item) => `<li>${item.dishware.name} - ${item.qtyRequested}</li>`).join('')}
+        </ul>
+      `,
+    });
+
+    await sendEmail({
+      to: "lexshareware123@gmail.com",
+      subject: `${borrow.user.name} created a new borrow`,
+      html: `
+        <p>Hello,</p>
+        <p>${borrow.user.name} created a borrow with the following items:</p>
+        <ul>
+          ${borrow.items.map((item) => `<li>${item.dishware.name} - ${item.qtyRequested}</li>`).join('')}
+        </ul>
+        <p>Their pickup date is: ${borrow.pickupAt.toLocaleString()}.</p>
+        <p>Their return date is: ${borrow.returnDueAt.toLocaleString()}.</p>
+        <p>You can contact them to facilitate the pickup and return process at ${borrow.user.email}.</p>
       `,
     });
 
