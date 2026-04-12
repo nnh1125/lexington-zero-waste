@@ -9,7 +9,7 @@ test.describe("Borrower - Submit Small Order", () => {
 
     await expect(page).toHaveURL(/\/user\/borrow\/search/);
 
-    await page.getByRole("button", { name: "View Details" }).first().click();
+    await page.getByRole("button", { name: "View Details" }).last().click();
 
     await expect(page).toHaveURL(/\/user\/borrow\/items\//);
 
