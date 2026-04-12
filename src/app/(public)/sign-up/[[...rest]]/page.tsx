@@ -3,9 +3,8 @@
 // Import pre-built clerk components
 import * as Clerk from '@clerk/elements/common'
 import * as SignUp from '@clerk/elements/sign-up'
-import { useSignUp } from "@clerk/nextjs";
 import bg from '../../bg_food.png'
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   SignedIn,
   SignedOut,
@@ -23,7 +22,6 @@ import viewOffIcon from '@/assets/viewOff.svg';
 import viewOnIcon from '@/assets/viewOn.svg';
 
 export default function Page() {
-
     // State variables for custom fields
     const [phone, setPhone] = useState("");
     const [city, setCity] = useState("");
@@ -38,9 +36,10 @@ export default function Page() {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [confirmPassword, setConfirmPassword] = useState("");
     const [passwordError, setPasswordError] = useState("");
-
-    const { } = useSignUp();
-    
+    const [showAgreementModal, setShowAgreementModal] = useState(false);
+    const [agreementAccepted, setAgreementAccepted] = useState(false);
+    const [agreementChecked, setAgreementChecked] = useState(false);
+    const [agreementError, setAgreementError] = useState("");
 
     const togglePasswordVisibility = (e?: React.MouseEvent) => {
         e?.stopPropagation();
@@ -63,6 +62,68 @@ export default function Page() {
             setPasswordError("");
         }
     };
+
+    const handleAgreementCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.checked && !agreementAccepted) {
+            setShowAgreementModal(true);
+            return;
+        }
+
+        setAgreementChecked(e.target.checked);
+        if (!e.target.checked) {
+            setAgreementError("");
+        }
+    };
+
+    const saveSignupData = () => {
+        sessionStorage.setItem('signupData', JSON.stringify({
+            phone,
+            city,
+            state,
+            zipCode,
+            organizations
+        }));
+    };
+
+    const handleAgreementAccept = () => {
+        setAgreementAccepted(true);
+        setAgreementChecked(true);
+        setAgreementError("");
+        setShowAgreementModal(false);
+        saveSignupData();
+    };
+
+    const handleAgreementLinkClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+        setShowAgreementModal(true);
+    };
+
+    const handleCreateAccountClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+        if (passwordError) {
+            e.preventDefault();
+            return;
+        }
+
+        if (!agreementChecked) {
+            e.preventDefault();
+            setAgreementError("You must read and agree to the Borrower Agreement.");
+            setShowAgreementModal(true);
+            return;
+        }
+
+        saveSignupData();
+    };
+
+    useEffect(() => {
+        if (!showAgreementModal) return;
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [showAgreementModal]);
     
 
     return (
@@ -330,7 +391,7 @@ export default function Page() {
                                                 tabIndex={0}
                                                 onClick={togglePasswordVisibility}
                                                 onPointerDown={(e) => e.stopPropagation()}
-                                                className="flex-shrink-0 relative z-[9999] w-14 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100/50 cursor-pointer outline-none focus:outline-none"
+                                                className="flex-shrink-0 relative w-14 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100/50 cursor-pointer outline-none focus:outline-none"
                                                 aria-label={showPassword ? "Hide password" : "Show password"}
                                                 style={{ pointerEvents: 'auto' }}
                                             >
@@ -358,7 +419,7 @@ export default function Page() {
                                                 tabIndex={0}
                                                 onClick={toggleConfirmPasswordVisibility}
                                                 onPointerDown={(e) => e.stopPropagation()}
-                                                className="flex-shrink-0 relative z-[9999] w-14 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100/50 cursor-pointer outline-none focus:outline-none"
+                                                className="flex-shrink-0 relative w-14 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100/50 cursor-pointer outline-none focus:outline-none"
                                                 aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                                                 style={{ pointerEvents: 'auto' }}
                                             >
@@ -370,26 +431,46 @@ export default function Page() {
                                         )}
                                     </div>
 
+                                    <div className="w-[650px] font-sans text-[18px]">
+                                        <div className="flex items-center gap-2 text-black">
+                                            <input
+                                                type="checkbox"
+                                                checked={agreementChecked}
+                                                onChange={handleAgreementCheckboxChange}
+                                                className="h-4 w-4 cursor-pointer accent-secondary"
+                                            />
+                                            <span>I have read and agreed to the </span>
+                                            <button
+                                                type="button"
+                                                onClick={handleAgreementLinkClick}
+                                                className="cursor-pointer underline text-secondary"
+                                            >
+                                                Borrower Agreement
+                                            </button>
+                                            <span className="text-danger">*</span>
+                                        </div>
+                                        {agreementError && (
+                                            <p className="mt-1 text-sm text-red-600">{agreementError}</p>
+                                        )}
+                                        {!agreementChecked && (
+                                            <p className="mt-1 text-sm text-gray-600">
+                                                Please open and accept the Borrower Agreement to enable account creation.
+                                            </p>
+                                        )}
+                                    </div>
+
                                     {/* Use actual Clerk Captcha component */}
                                     <SignUp.Captcha />
 
                                     {/* Submit button */}
                                     <SignUp.Action 
                                         submit 
-                                        onClick={() => {
-                                            // Store data in sessionStorage when user clicks Continue
-                                            sessionStorage.setItem('signupData', JSON.stringify({
-                                                phone,
-                                                city,
-                                                state,
-                                                zipCode,
-                                                organizations
-                                            }));
-                                        }}
-                                        className="w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px]"
+                                        onClick={handleCreateAccountClick}
+                                        disabled={!agreementChecked}
+                                        className="w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-secondary"
                                         style={{ boxShadow: "4px 4px 0px 0px var(--color-primary)" }}
                                     >
-                                        Continue
+                                        Create My Account
                                     </SignUp.Action>
 
 
@@ -447,6 +528,58 @@ export default function Page() {
                     </div>
                 </div>
             </SignedOut>
+
+            {showAgreementModal && (
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/35 px-4">
+                    <div
+                        className="relative w-[680px] max-w-[95vw] rounded-2xl bg-white px-8 py-7"
+                        style={{ boxShadow: "0px 0px 4px 0px rgba(0,0,0,0.25)" }}
+                    >
+                        <h2 className="text-center font-display text-[56px] leading-none text-primary">
+                            Borrower Agreement
+                        </h2>
+
+                        <div className="mt-6 font-sans text-[18px] leading-[1.2] text-black">
+                            <p>
+                                Every Borrower is responsible for the safekeeping, cleanliness,
+                                and timely return of all borrowed items. To that end, every
+                                borrower shall:
+                            </p>
+
+                            <ol className="mt-5 list-decimal space-y-1 pl-8">
+                                <li>Handle all items carefully to avoid damage or loss.</li>
+                                <li>
+                                    Pick up and return each item borrowed in the allotted
+                                    timeframe. This is a community resource; another person may
+                                    be counting on the same items for their event.
+                                </li>
+                                <li>Wash and dry each item as directed prior to return.</li>
+                                <li>
+                                    Report any damage, loss, or breakage immediately upon return.
+                                </li>
+                                <li>
+                                    Acknowledge that repeated losses, breakages, late returns or
+                                    return of dirty items may result in suspension from borrowing
+                                    privileges.
+                                </li>
+                                <li>
+                                    Agree to compensate LexShareWare fairly for any damage or loss
+                                    that occurs to items while in their possession.
+                                </li>
+                            </ol>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={handleAgreementAccept}
+                            className="mt-8 h-[60px] w-full rounded-lg bg-secondary text-btn font-display text-surface hover:bg-[#026445]"
+                            style={{ boxShadow: "4px 4px 0px 0px var(--color-primary)" }}
+                        >
+                            I accept these responsibilities
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {/* Styled footer */}
             <footer className="bg-primary text-yellow-400 text-center text-sm p-4">

@@ -1,190 +1,240 @@
 import bg from "@/assets/greenUtensilsBg.png";
+import Link from "next/link";
+
+const faqSections = [
+  {
+    id: "request-items",
+    title: "Request Items",
+    items: [
+      "Create an account with LexShareWare. This is so that we can contact you and you can receive reminders when you borrow.",
+      "You will submit a LexShareWare borrow request following the website instructions. These instructions will indicate the item type(s), quantity needed, and the date and time of collection and return.",
+      "Please wait for a confirmation email or text before collecting items. Your request will generate an email to a volunteer administrator to arrange a date, time, and location for pickup.",
+    ],
+  },
+  {
+    id: "pickup-process",
+    title: "Pick-up Process",
+    items: [
+      "The administrator will help you locate your reserved items at the designated location. You should inspect the items before accepting them.",
+      "The administrator will note any existing damage.",
+      "You will confirm receipt of requested items.",
+    ],
+  },
+  {
+    id: "cleaning",
+    title: "Cleaning",
+    items: [
+      "You should wash and dry all dishware and utensils in a dishwasher. Other items should be cleaned in a sink or washing machine as appropriate.",
+      "After the items are clean, sort them into their respective bins for efficient return.",
+      "Return items clean and ready for the next borrower. Failure to do so may result in suspension of borrowing privileges.",
+    ],
+  },
+  {
+    id: "returning-items",
+    title: "Returning Items",
+    items: [
+      "You should return all LexShareWare items to the designated return location by the agreed-upon time.",
+      "A LexShareWare administrator will count and inspect each item.",
+      "A LexShareWare administrator will record any missing or damaged items and review them with you.",
+    ],
+  },
+  {
+    id: "late-items",
+    title: "Late Items",
+    items: [
+      "You should notify LexShareWare if delays in return occur.",
+      "Late returns may affect borrowing privileges.",
+    ],
+  },
+];
+
+const bestPracticeSections = [
+  {
+    id: "pre-event",
+    title: "Pre-Event",
+    items: [
+      "Pick up LexShareWare one day before your event or as agreed upon with the volunteer administrator.",
+      "Count the items to ensure you have all of the items requested.",
+      "Create a designated area with signage for sorting recycling, food waste, napkins, trash, and used dishware and utensils.",
+      "Have all bins set up together for ease of sorting and adherence.",
+    ],
+  },
+  {
+    id: "event-time",
+    title: "Event Time",
+    items: [
+      "Tell guests that LexShareWare is being used and that items are borrowed and need to be returned.",
+      "Explain the sorting system so guests know where to place used items.",
+      "Let people know that LexShareWare items are available to interested Lexington residents.",
+    ],
+  },
+  {
+    id: "post-event",
+    title: "Post Event",
+    items: [
+      "Count items as close to the end of your event as possible to help reduce losses.",
+      "Provide containers that people can take home for leftovers.",
+      "Clean plates, glasses, pitchers, and utensils. They are dishwasher safe.",
+      "Launder and fold napkins and tablecloths.",
+      "Arrange to return LexShareWare items the day after your event or as agreed upon.",
+      "Alert a LexShareWare administrator if any items are lost or broken.",
+    ],
+  },
+];
+
+const expectationSections = [
+  {
+    id: "borrower-responsibilities",
+    title: "Borrower Responsibilities",
+    items: [
+      "Handle all items responsibly to avoid damage, cleanliness issues, and timely return of all borrowed items.",
+      "Pick up and return each item borrowed in the allotted timeframe.",
+      "Wash and dry each item before return.",
+      "Report any damage, loss, or breakage immediately upon return.",
+      "Acknowledge that repeated losses, breakages, late returns, or returns of dirty items may result in suspension from borrowing privileges.",
+      "Agree to compensate LexShareWare fairly for any damage or loss that occurs while items are in your possession.",
+    ],
+  },
+  {
+    id: "handling-and-use",
+    title: "Handling and Use of LexShareWare Items",
+    items: [
+      "Handle reusable items carefully to avoid chips, cracks, or loss.",
+      "Do not leave borrowed items unattended or in unsafe weather conditions.",
+      "Keep borrowed items in a clean and secure area when not in use.",
+      "Avoid exposing items to extreme heat, chemicals, or misuse, including open flames or improper storage.",
+    ],
+  },
+  {
+    id: "cleaning-and-returning",
+    title: "Cleaning and Returning of LexShareWare Items",
+    items: [
+      "Wash and dry all dishware and utensils in a dishwasher when possible.",
+      "Sort all items into bins as directed before return.",
+      "Return items to the designated return location by the agreed-upon time. If you must request a change in date or time, please notify LexShareWare at least 24 hours in advance.",
+      "Return no broken items.",
+    ],
+  },
+];
+
+const contents = [
+  {
+    id: "faqs",
+    heading: "FAQs: What You Can Expect",
+    links: faqSections.map(({ id, title }) => ({ id, label: title })),
+  },
+  {
+    id: "best-practices",
+    heading: "Best Practices",
+    links: bestPracticeSections.map(({ id, title }) => ({ id, label: title })),
+  },
+  {
+    id: "use-expectations",
+    heading: "Use Expectations",
+    links: expectationSections.map(({ id, title }) => ({ id, label: title })),
+  },
+];
+
+type ListSection = {
+  id: string;
+  title: string;
+  items: string[];
+};
+
+function ContentList({
+  title,
+  sections,
+  ordered = false,
+}: {
+  title: string;
+  sections: ListSection[];
+  ordered?: boolean;
+}) {
+  return (
+    <section className="border-t border-[#9CB5AB] pt-7">
+      {title ? (
+        <h2 className="font-display text-[28px] leading-none text-secondary">{title}</h2>
+      ) : null}
+      <div className={`${title ? "mt-5" : ""} space-y-6`}>
+        {sections.map((section) => (
+          <div key={section.id} id={section.id} className="scroll-mt-28">
+            <h3 className="font-display text-[20px] leading-none text-primary">{section.title}</h3>
+            {ordered ? (
+              <ol className="mt-3 list-decimal space-y-1.5 pl-6 font-sans text-[15px] leading-[1.35] text-black">
+                {section.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ol>
+            ) : (
+              <ul className="mt-3 list-disc space-y-1.5 pl-6 font-sans text-[15px] leading-[1.35] text-black">
+                {section.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function Information() {
   return (
-  <main
-    className="min-h-screen w-screen h-auto bg-cover bg-center items-center justify-center flex flex-col"
-    style={{ backgroundImage: `url(${bg.src})` }}
-  >
-    <div className="flex flex-col items-center justify-start w-[85%] h-auto self-center border border-gray-300 rounded-[20px] bg-white px-[5vw] py-[4vh] pt-[6vh] shadow-sm my-[5vh]">
-      <div className="w-full max-w-[1100px]">
-        <h1 className="font-display text-[56px] leading-none text-secondary mb-4">
-          FAQs: What You Can Expect
-        </h1>
+    <main
+      className="flex min-h-screen w-screen flex-col items-center bg-cover bg-center py-[4vh]"
+      style={{ backgroundImage: `url(${bg.src})` }}
+    >
+      <div className="w-[88%] max-w-[1120px] rounded-[20px] border border-[#C7D3CC] bg-white px-[4vw] py-[4vh] shadow-[0_0_4px_rgba(17,21,22,0.18)]">
+        <section className="rounded-[18px] border border-[#D6DED8] bg-white px-6 py-5 shadow-[0_0_3px_rgba(17,21,22,0.08)]">
+          <h1 className="font-display text-[34px] leading-none text-secondary">Contents</h1>
+          <div className="mt-4 space-y-4">
+            {contents.map((group) => (
+              <div key={group.heading}>
+                <Link
+                  href={`#${group.id}`}
+                  className="w-fit font-display text-[18px] text-primary underline hover:text-secondary"
+                >
+                  {group.heading}
+                </Link>
+                <div className="mt-2 flex flex-col gap-1">
+                  {group.links.map((link) => (
+                    <Link
+                      key={link.id}
+                      href={`#${link.id}`}
+                      className="w-fit font-sans text-[14px] font-semibold leading-none text-primary underline hover:text-secondary"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
-        <div className="border-t-2 border-b-2 py-4 mb-8">
-          <section className="mb-6">
-            <h2 className="font-display text-[22px] text-primary font-bold mb-2">
-              Request Items
-            </h2>
-            <ol className="list-decimal pl-6 text-[18px] leading-8 text-black">
-              <li>
-                Create an account with LexShareWare. This is so that we can contact
-                you and you can receive reminders when you borrow.
-              </li>
-              <li>
-                You will submit a LexShareWare borrow request following the website
-                instructions. These instructions will indicate the item type(s) and
-                quantity needed, date and time of collection and return.
-              </li>
-              <li>
-                Please wait for a confirmation email/text before collecting any
-                items. Your borrow request will generate an email to a volunteer
-                administrator to arrange with you a date, time and location to pick
-                up the borrowed LexShareWare items.
-              </li>
-            </ol>
+        <div className="mt-8 space-y-8 rounded-[18px] border border-[#D6DED8] bg-white px-6 py-7 shadow-[0_0_3px_rgba(17,21,22,0.08)]">
+          <div id="faqs" className="scroll-mt-28">
+            <ContentList title="FAQs: What You Can Expect" sections={faqSections} ordered />
+          </div>
+
+          <section id="best-practices" className="scroll-mt-28 border-t border-[#9CB5AB] pt-7">
+            <h2 className="font-display text-[28px] leading-none text-secondary">Best Practices</h2>
+            <p className="mt-4 max-w-[920px] font-sans text-[15px] leading-[1.35] text-black">
+              LexShareWare was created to help reduce waste by using reusable items for
+              events and ensuring that any waste is properly sorted. Below are
+              guidelines and suggestions for your zero waste event.
+            </p>
+            <div className="mt-5">
+              <ContentList title="" sections={bestPracticeSections} />
+            </div>
           </section>
 
-          <section className="mb-6">
-            <h2 className="font-display text-[22px] text-primary font-bold mb-2">
-              Pick-up Process
-            </h2>
-            <ol className="list-decimal pl-6 text-[18px] leading-8 text-black">
-              <li>
-                The administrator will help you locate your reserved items at the
-                designated location. You should inspect the items before accepting
-                them. The administrator will note any existing damage.
-              </li>
-              <li>You will confirm receipt of requested items.</li>
-            </ol>
-          </section>
-
-          <section className="mb-6">
-            <h2 className="font-display text-[22px] text-primary font-bold mb-2">
-              Cleaning
-            </h2>
-            <ol className="list-decimal pl-6 text-[18px] leading-8 text-black">
-              <li>
-                You should wash and dry all dishware and utensils in a dishwasher.
-                You should wash other items in a sink or washing machine as
-                appropriate.
-              </li>
-              <li>
-                After the items are clean, sort items into their respective bins for
-                efficient return.
-              </li>
-              <li>
-                Return items clean and ready for the next borrower. A failure to do
-                so by the Borrower may result in suspension of borrowing privileges.
-              </li>
-            </ol>
-          </section>
-
-          <section className="mb-6">
-            <h2 className="font-display text-[22px] text-primary font-bold mb-2">
-              Return Items
-            </h2>
-            <ol className="list-decimal pl-6 text-[18px] leading-8 text-black">
-              <li>
-                You should return all LexShareWare items to the designated return
-                location by the agreed-upon time.
-              </li>
-              <li>
-                A LexShareWare administrator will count and inspect each item.
-              </li>
-              <li>
-                A LexShareWare administrator will record any missing or damaged items
-                and review them with you.
-              </li>
-            </ol>
-          </section>
-
-          <section>
-            <h2 className="font-display text-[22px] text-primary font-bold mb-2">
-              Late Returns
-            </h2>
-            <ol className="list-decimal pl-6 text-[18px] leading-8 text-black">
-              <li>
-                You should notify LexShareWare (via the app?) in advance if delays
-                occur.
-              </li>
-              <li>Late returns may affect borrowing privileges.</li>
-            </ol>
-          </section>
-        </div>
-
-        <div>
-          <h1 className="font-display text-[56px] leading-none text-secondary mb-5">
-            Best Practices
-          </h1>
-
-          <p className="text-[18px] leading-8 text-black mb-6">
-            LexShareWare was created to help you reduce waste by using reusable
-            items for your events and ensuring that any waste is properly sorted.
-            Below are guidelines and suggestions for your Zero Waste event.
-          </p>
-
-          <section className="mb-6">
-            <h2 className="font-display text-[22px] text-primary font-bold mb-2">
-              Pre-Event
-            </h2>
-            <ul className="list-disc pl-6 text-[18px] leading-8 text-black">
-              <li>
-                Pick up LexShareWare one day before your event (or as agreed upon
-                with the volunteer administrator).
-              </li>
-              <li>Count the items to ensure you have all of the items requested.</li>
-              <li>
-                Create a designated area with signage for sorting recycling, food
-                waste and napkins, trash and used dishware and utensil items.
-              </li>
-              <li>
-                Have all bins set-up together for ease of sorting and adherence.
-              </li>
-            </ul>
-          </section>
-
-          <section className="mb-6">
-            <h2 className="font-display text-[22px] text-primary font-bold mb-2">
-              Event Time
-            </h2>
-            <ul className="list-disc pl-6 text-[18px] leading-8 text-black">
-              <li>
-                Tell guests that LexShareWare is being used (items are borrowed and
-                need to be returned). Post our sign please!
-              </li>
-              <li>
-                Explain the sorting system so guests know where to place their used
-                items.
-              </li>
-              <li>
-                Let people know that the LexShareWare items are available to all
-                interested Lexington residents.
-              </li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="font-display text-[22px] text-primary font-bold mb-2">
-              Post Event
-            </h2>
-            <ul className="list-disc pl-6 text-[18px] leading-8 text-black">
-              <li>
-                Count items as close to the end of your event as possible. This can
-                help reduce losses.
-              </li>
-              <li>
-                <span className="font-bold">
-                  Tip: provide containers that people can take home for leftovers.
-                </span>
-              </li>
-              <li>
-                Clean plates, glasses, pitchers and utensils. They are dishwasher
-                safe.
-              </li>
-              <li>Launder and fold napkins and tablecloths.</li>
-              <li>
-                Arrange to return LexShareWare items the day after your event or as
-                agreed upon.
-              </li>
-              <li>
-                Alert LexShareWare administrator if any items are lost or broken.
-              </li>
-            </ul>
-          </section>
+          <div id="use-expectations" className="scroll-mt-28">
+            <ContentList title="Use Expectations" sections={expectationSections} />
+          </div>
         </div>
       </div>
-    </div>
-  </main>
+    </main>
   );
 }

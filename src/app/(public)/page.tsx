@@ -56,44 +56,27 @@ export default function LandingPage() {
 
         <div id="about-section" className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
           <div className="mr-10px">
-            <h2 className="text-title text-[var(--neutral-light)]">Our Story</h2>
-            <p className="max-w-[50vw]">
-              <span className="text-[var(--accent-1)]">This is Lexington Zero Waste’s ShareWare project.</span>{' '}
-              <span className="text-[var(--neutral-light)]">This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project. </span>
-            </p>
+            <h2 className="font-display text-title text-[var(--neutral-light)] text-[65px]">What is LexShareWare?</h2>
+            <div className="max-w-[50vw] mt-6">
+              <p className="max-w-[50vw] font-sans text-white text-[18px] mb-8"> 
+                In keeping with the mission of our organization to reduce the amount of waste produced by our community, Lexington Zero Waste Collaborative and LexCAN, in partnership with LPS Green Teams, maintains a lending library of durable, reusable tableware items for use by residents and local event organizers. 
+              </p>
+              <p className="text-white max-w-[50vw] font-sans text-[18px]">
+                This is a free service to the community. The LexShareWare library is staffed by a small number of volunteers handling a high volume of items for numerous events. As the borrower, you are expected to wash and dry all items before returning them in their containers and to notify us of any breakage or lost or malfunctioning items.
+              </p>
+              <p className="text-white max-w-[50vw] font-sans text-[18px] mb-8">
+                We prefer to not purchase new items for the library, practicing our credo that reuse is better in creating less waste. In fact, many of our acquisitions have come from donations. 
+                Please contact us if you have any items you would like to donate.
+              </p>        
+              <p className="text-white max-w-[50vw] font-sans text-[18px]">
+                Finally, we’d like to thank Brookhaven for providing a closet space for storing items for the community to share.
+              </p>
+            </div>
           </div>
           <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_#88D497] rounded-[20%/30%] border-[3px] border-secondary-light" src={exampleImg.src} alt="example" />
         </div>
 
-        <div className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
-          <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_var(--accent-1)] rounded-[20%/30%] border-[3px] border-accent" src={exampleImg.src} alt="example" />
-          <div>
-            <h2 className="font-display text-title text-right text-[var(--neutral-light)]">Our Mission</h2>
-            <p className="text-right max-w-[50vw]">
-              <span className="text-[var(--accent-1)]">This is Lexington Zero Waste’s ShareWare project.</span>{' '}
-              <span className="text-[var(--neutral-light)]">This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project. </span>
-            </p>
-          </div>
-        </div>
         
-        <div className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
-          <div>
-            <h2 className="font-display text-title text-[var(--neutral-light)]">Get Involved</h2>
-            <p className="max-w-[50vw]">
-              <span className="text-[var(--accent-1)]">This is Lexington Zero Waste’s ShareWare project.</span>{' '}
-              <span className="text-[var(--neutral-light)]">This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project.
-              This is Lexington Zero Waste’s ShareWare project. </span>
-            </p>
-          </div>
-          <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_var(--accent-2)] rounded-[20%/30%] border-[3px] border-accent-orange" src={exampleImg.src} alt="example" />
-        </div>
 
         <div id="learnmore" className="flex-col bg-cover bg-center w-full flex items-center justify-center bg-secondary-light w-80vw px-[10vw] py-[10vh]">
             <h1 className="font-display text-h1 text-primary mb-2">
@@ -106,4 +89,3 @@ export default function LandingPage() {
     </main>
   );
 }
-
