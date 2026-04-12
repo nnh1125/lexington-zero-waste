@@ -241,7 +241,7 @@ export default function ConfirmBorrowDetailsCard() {
           </div>
         )}
 
-        <div className="mt-[1.5vh] flex flex-col gap-[3.2vh] w-[1028px] h-[865px]">
+        <div className="mt-[1.5vh] flex flex-col gap-[3.2vh] w-full h-[865px]">
           <section className="flex flex-col gap-[0.8vh]">
             <h3 className="text-[32px] leading-none font-display text-primary font-medium">
               Borrower Responsibilities
