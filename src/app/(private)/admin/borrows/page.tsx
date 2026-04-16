@@ -5,17 +5,21 @@ import BorrowCard, { BorrowRecord } from "@/components/BorrowsCard";
 import EditBorrowPopup from "@/components/EditBorrowPopup"
 import bg from "./Green_Utensils.svg";
 
+// --- UPDATED TYPES ---
 type ApiBorrowItem = {
   id: string;
   qtyRequested: number;
   dishware?: { id?: string; name?: string; primaryImageUrl?: string } | null;
 };
+
 type ApiBorrow = {
   id: string;
   pickupAt: string;
   returnDueAt: string;
   status: string;
   notes?: string;
+  cleanNotes?: string;   // Added from DB
+  damagedNotes?: string; // Added from DB
   user?: { name?: string; email?: string; phone?: string };
   items: ApiBorrowItem[];
 };
@@ -30,7 +34,6 @@ export default function TrackBorrowsCardsSection() {
   const [showPast, setShowPast] = useState(false);
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 
-  // --- PAGINATION STATE ---
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const itemsPerPage = 10;
@@ -38,13 +41,9 @@ export default function TrackBorrowsCardsSection() {
 
   const [editingBorrow, setEditingBorrow] = useState<BorrowRecord | null>(null);
 
-  console.log("editingBorrow state:", editingBorrow);
-
   const fetchBorrows = useCallback(async () => {
     try {
       const params = new URLSearchParams();
-
-      // Add Pagination to API Call
       params.append("page", currentPage.toString());
       params.append("limit", itemsPerPage.toString());
 
@@ -58,7 +57,6 @@ export default function TrackBorrowsCardsSection() {
       const res = await fetch(`/api/borrows?${params.toString()}`);
       const responseData = await res.json();
 
-      // Handle both raw array responses and metadata object responses
       const data = Array.isArray(responseData) ? responseData : responseData.borrows;
       const totalP = responseData.totalPages || 1;
       setTotalPages(totalP);
@@ -73,13 +71,16 @@ export default function TrackBorrowsCardsSection() {
         phone: b.user?.phone ?? "",
         items: b.items.map((i: ApiBorrowItem) => ({
           id: i.id,
-          dishwareId: i.dishware?.id ?? "", // This must exist for the link to work
+          dishwareId: i.dishware?.id ?? "",
           name: i.dishware?.name ?? "Unknown Item",
           qty: i.qtyRequested,
-          imageUrl: i.dishware?.primaryImageUrl // Pass real image URL if you have it
+          imageUrl: i.dishware?.primaryImageUrl 
         })),
-        purpose: b.notes ?? "",
-        adminNotes: "",
+        purpose: b.notes ?? "—",
+        // --- ADDED MAPPINGS ---
+        cleanNotes: b.cleanNotes ?? "—",
+        damagedNotes: b.damagedNotes ?? "—",
+        adminNotes: "", // Placeholder if still needed
       }));
 
       setBorrows(formatted);
@@ -88,12 +89,10 @@ export default function TrackBorrowsCardsSection() {
     }
   }, [currentPage, itemsPerPage, searchTerm, borrowStartDate, borrowEndDate, showCurrent, showPast, sortOrder]);
 
-  // Fetch when filters OR page changes
   useEffect(() => {
     fetchBorrows();
   }, [fetchBorrows]);
 
-  // Reset to page 1 whenever a filter is changed
   const handleFilterChange = <T,>(setter: React.Dispatch<React.SetStateAction<T>>, value: T) => {
     setter(value);
     setCurrentPage(1);
@@ -121,7 +120,6 @@ export default function TrackBorrowsCardsSection() {
         </h1>
 
         <div className="flex flex-row justify-between w-[85vw] mt-[-2vh] mb-[2vh] text-black items-end">
-          {/* SEARCH */}
           <form onSubmit={handleSearch} className="flex flex-row gap-[1vw] items-center">
             <div className="border-2 border-s-black rounded-md px-4 py-2 flex gap-2 h-[6vh] w-[20vw] bg-white">
               <input
@@ -143,7 +141,6 @@ export default function TrackBorrowsCardsSection() {
             </button>
           </form>
 
-          {/* FILTERS */}
           <div className="flex flex-row gap-[2vw] font-sans text-ink-600">
             <div className="flex flex-col gap-[0.5vh]">
               <label className="font-[0.5rem] mb-[-0.1vh]">Borrow Date Range</label>
@@ -205,15 +202,12 @@ export default function TrackBorrowsCardsSection() {
         </div>
       </div>
 
-      {/* BORROW CARDS */}
       <div className="flex flex-col mx-[8vw] mb-[4vh] gap-[2.2vh] w-full">
         {borrows.map((b) => (
             <BorrowCard
                 key={b.id}
                 borrow={b}
-                onEdit={(borrow) => {
-                    console.log("parent received", borrow);
-                    setEditingBorrow(borrow);}}
+                onEdit={(borrow) => setEditingBorrow(borrow)}
             />
         ))}
 
@@ -223,14 +217,11 @@ export default function TrackBorrowsCardsSection() {
                 onClose={() => setEditingBorrow(null)}
                 onSaved={fetchBorrows}
             />
-            // <div>hi</div>
         )}
       </div>
       
-      {/* PAGINATION */}
       <div className="font-sans mb-[2vh]">
         <div className="flex items-start justify-center gap-4 text-lg">
-
           <button
             className="disabled:opacity-30 cursor-pointer font-bold hover:text-secondary transition-colors"
             disabled={currentPage === 1}
