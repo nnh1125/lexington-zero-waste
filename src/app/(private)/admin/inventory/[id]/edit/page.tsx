@@ -27,9 +27,19 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
-    const [uploading, setUploading] = useState(false);
-    const [uploadProgress, setUploadProgress] = useState("");
+    const [localImagePreview, setLocalImagePreview] = useState<string | null>(null);
+    const pendingImageRef = React.useRef<File | null>(null);
+    const previewBlobUrlRef = React.useRef<string | null>(null);
     const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+    React.useEffect(() => {
+        return () => {
+            if (previewBlobUrlRef.current) {
+                URL.revokeObjectURL(previewBlobUrlRef.current);
+                previewBlobUrlRef.current = null;
+            }
+        };
+    }, []);
     
     // Form state
     const [name, setName] = useState("");
@@ -106,7 +116,31 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
             if (!res.ok) {
                 setError(json.error || "Failed to update item");
             } else {
-                // Navigate back to view page
+                const pending = pendingImageRef.current;
+                if (pending) {
+                    const imageFormData = new FormData();
+                    imageFormData.append("images", pending);
+                    const imageRes = await fetch(`/api/dishware/${id}/images?setPrimary=true`, {
+                        method: "POST",
+                        body: imageFormData,
+                    });
+                    const imageJson = await imageRes.json().catch(() => ({}));
+                    if (!imageRes.ok) {
+                        setError(
+                            (imageJson as { error?: string }).error ||
+                                "Item saved, but the image could not be uploaded. Try again."
+                        );
+                        setSaving(false);
+                        return;
+                    }
+                }
+                if (previewBlobUrlRef.current) {
+                    URL.revokeObjectURL(previewBlobUrlRef.current);
+                    previewBlobUrlRef.current = null;
+                }
+                pendingImageRef.current = null;
+                setLocalImagePreview(null);
+                if (fileInputRef.current) fileInputRef.current.value = "";
                 router.push(`/admin/inventory/${id}/view`);
             }
         } catch (error) {
@@ -146,68 +180,47 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
     };
 
     const handleCancel = () => {
+        if (previewBlobUrlRef.current) {
+            URL.revokeObjectURL(previewBlobUrlRef.current);
+            previewBlobUrlRef.current = null;
+        }
+        pendingImageRef.current = null;
+        setLocalImagePreview(null);
+        if (fileInputRef.current) fileInputRef.current.value = "";
         router.push(`/admin/inventory/${id}/view`);
     };
 
-    const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
         const files = event.target.files;
         if (!files || files.length === 0) return;
 
         const file = files[0];
 
-        // Validate file type
-        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+        const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"];
         if (!allowedTypes.includes(file.type)) {
             setError("Invalid file type. Only JPEG, PNG, WebP, and GIF are allowed.");
             return;
         }
 
-        // Validate file size (max 5MB)
         const maxSize = 5 * 1024 * 1024;
         if (file.size > maxSize) {
             setError("File too large. Maximum size is 5MB.");
             return;
         }
 
-        setUploading(true);
         setError("");
-        setUploadProgress("Uploading...");
-
-        try {
-            const formData = new FormData();
-            formData.append('images', file);
-
-            const res = await fetch(`/api/dishware/${id}/images?setPrimary=true`, {
-                method: 'POST',
-                body: formData,
-            });
-
-            const json = await res.json();
-
-            if (!res.ok) {
-                setError(json.error || "Failed to upload image");
-                setUploadProgress("");
-            } else {
-                // Update local state with new item data
-                setItem(json);
-                setUploadProgress("Upload successful!");
-                setTimeout(() => setUploadProgress(""), 2000);
-            }
-        } catch (error) {
-            console.error("Error uploading image:", error);
-            setError("Failed to upload image");
-            setUploadProgress("");
-        } finally {
-            setUploading(false);
-            // Reset file input
-            if (fileInputRef.current) {
-                fileInputRef.current.value = "";
-            }
+        if (previewBlobUrlRef.current) {
+            URL.revokeObjectURL(previewBlobUrlRef.current);
+            previewBlobUrlRef.current = null;
         }
+        const url = URL.createObjectURL(file);
+        previewBlobUrlRef.current = url;
+        pendingImageRef.current = file;
+        setLocalImagePreview(url);
     };
 
     const handleImageClick = () => {
-        if (!uploading) {
+        if (!saving) {
             fileInputRef.current?.click();
         }
     };
@@ -393,21 +406,22 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                         <input 
                             type="file"
                             ref={fileInputRef}
-                            onChange={handleImageUpload}
+                            onChange={handleImageSelect}
                             accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
                             className="hidden"
+                            disabled={saving}
                         />
                         <img 
                             className="w-[30vw] h-[40vh] absolute inset-0 object-cover opacity-50 group-hover:opacity-40 transition" 
-                            src={item?.primaryImageUrl || sampleImage.src} 
+                            src={localImagePreview || item?.primaryImageUrl || sampleImage.src} 
                             alt={name || "Item image"} 
                         />
                         {/* Upload overlay */}
                         <div className="relative flex flex-col items-center justify-center text-center">
-                            {uploading ? (
+                            {saving ? (
                                 <div className="flex flex-col items-center">
                                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-black mb-2"></div>
-                                    <p className="text-black font-display">{uploadProgress}</p>
+                                    <p className="text-black font-display">Saving...</p>
                                 </div>
                             ) : (
                                 <>
@@ -417,7 +431,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                                     </svg>
                                     {/* Upload text */}
                                     <p className="text-black font-display mt-2">
-                                        {uploadProgress || (item?.primaryImageUrl ? "Change Photo" : "Upload Photo")}
+                                        {localImagePreview || item?.primaryImageUrl ? "Change Photo" : "Upload Photo"}
                                     </p>
                                 </>
                             )}
