@@ -23,6 +23,8 @@ export type BorrowRecord = {
   purpose: string;
   adminNotes: string;
   // --- NEW FIELDS ---
+  returnIsClean: boolean;
+  returnHasIssues: boolean;
   cleanNotes: string;
   damagedNotes: string;
 };
@@ -42,6 +44,7 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
   const pill = pillStyles[borrow.status] ?? "bg-[#CCCECF] text-black";
 
   return (
+    
     <div
       className="
         flex flex-col items-start

@@ -22,6 +22,10 @@ type ApiBorrow = {
   notes?: string;
   user?: { name?: string; email?: string; phone?: string };
   items: ApiBorrowItem[];
+  returnIsClean?: boolean | null;
+  returnHasIssues?: boolean | null;
+  cleanNotes?: string | null;
+  damagedNotes?: string | null
 };
 
 export default function TrackBorrowsCardsSection() {
@@ -90,6 +94,10 @@ export default function TrackBorrowsCardsSection() {
         })),
         purpose: b.notes ?? "",
         adminNotes: "",
+        returnIsClean: b.returnIsClean ?? false,
+        returnHasIssues: b.returnHasIssues ?? false,
+        cleanNotes: b.cleanNotes ?? "",
+        damagedNotes: b.damagedNotes ?? "",
       }));
 
       setBorrows(formatted);
