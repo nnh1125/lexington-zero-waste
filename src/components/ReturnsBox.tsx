@@ -1,6 +1,7 @@
 import checkIcon from "@/assets/check.svg";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useMediaQuery } from 'react-responsive';
 
 
 type ItemType = {
@@ -42,6 +43,7 @@ export default function ReturnsBox({ borrowId, items, pickupAt, returnDueAt }: B
   const now = new Date();
   const router = useRouter();
   const isOverdue = isDateOverdue(returnDueAt);
+  const isMobile = useMediaQuery({ query: '(max-width: 768px)' });
 
   console.log("Return due date:", returnDueDate);
   console.log("Current date:", now);

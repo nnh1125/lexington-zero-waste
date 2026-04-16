@@ -20,23 +20,25 @@ export default async function UserLayout({ children }: { children: React.ReactNo
         headerColor="#FFF"
         homeHref="/user"
         rightContent={
-        <>
-          <nav className="flex gap-6 items-center flex-1 justify-center text-nav text-primary leading-none min-h-12">
-            <Link href="/user/borrow/dates" className="px-6 py-2 hover:text-secondary transition-colors">
+        <div className="flex w-full justify-between items-center gap-[1vw] min-w-0">
+          <nav className="hidden lg:flex gap-[6vw] items-center justify-self-start justify-center text-nav text-primary leading-none min-h-12 pl-[10vw]">
+            <Link href="/user/borrow/dates" className="py-2 hover:text-secondary transition-colors">
               Borrow
             </Link>
-            <Link href="/user/return" className="px-6 py-2 hover:text-secondary transition-colors">
+            <Link href="/user/return" className="py-2 hover:text-secondary transition-colors">
               Return
             </Link>
-            <Link href="/user/borrow-history" className="px-6 py-2 hover:text-secondary transition-colors">
+            <Link href="/user/borrow-history" className="py-2 hover:text-secondary transition-colors">
               History
             </Link>
-            <Link href="/user/information" className="px-6 py-2 hover:text-secondary transition-colors">
+            <Link href="/user/information" className="py-2 hover:text-secondary transition-colors">
               Information
             </Link>
           </nav>
-          <UserMenu userName={userName} initials={initials} />
-        </>
+          <div className="ml-auto whitespace-nowrap shrink-0">
+            <UserMenu userName={userName} initials={initials} />
+          </div>
+        </div>
               
         }
       />
