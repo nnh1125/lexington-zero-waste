@@ -63,13 +63,13 @@ const togglePasswordVisibility = (e?: React.MouseEvent) => {
           </Link>
         </p>
 
-
+        <div className="flex flex-col gap-4 w-full items-center">
           {/* Initializes sign in flow */}
           <SignIn.Root>
             {/* Defines first step of sign in process */}
             <SignIn.Step name="start">
               {/* Wrap all forms in flex column */}
-              <div className="flex flex-col gap-4 w-full items-center">
+              
                 
                 {/* Email field */}
                 <Clerk.Field
@@ -128,17 +128,20 @@ const togglePasswordVisibility = (e?: React.MouseEvent) => {
                 </SignIn.Action>
 
                 {/* Forgot passowrd link for future implementation */}
-                <SignIn.Action navigate="forgot-password">
-                  <Link
-                    href="/forgot-password"
-                    className = "underline text-[16px]">
-                    Forgot password
-                  </Link>
-                </SignIn.Action>
-
-              </div>
+                {/* <SignIn.Action navigate="forgot-password">
+                  
+                </SignIn.Action> */}
+              
             </SignIn.Step>
           </SignIn.Root>
+            <Link
+              href="/forgot-password"
+              className = "underline text-[16px]">
+              Forgot password
+            </Link>
+          </div>
+          
+          
         </div>
       </div>
 

@@ -8,7 +8,8 @@ const isPublicRoute = createRouteMatcher([
   '/sign-up(.*)',
   '/api/dishware(.*)', // Make dishware API public for testing as requested
   '/api/borrows(.*)',
-  '/dashboard'
+  '/dashboard',
+  '/forgot-password(.*)',
 ])
 
 export default clerkMiddleware(async (auth, req) => {
