@@ -17,6 +17,7 @@ export default function UserHome() {
     const dropdownRef = useRef<HTMLDivElement>(null);
     const router = useRouter();
     const isMobile = useMediaQuery({ query: '(max-width: 1050px)' });
+    const stackDates = useMediaQuery({ query: '(max-width: 475px)' });
 
     useEffect(() => {
         function handleClickOutside(e: MouseEvent) {
@@ -155,17 +156,17 @@ export default function UserHome() {
 
                                 <div className = { isMobile ? "flex flex-col justify-between w-[100%]" : "flex flex-row justify-between w-[100%]"}>
                                     
-                                    <div className = "grid w-[100%]">
+                                    <div className = {"flex flex-col w-[100%]"}>
                                         <p className="text-help mb-2">Pick Up</p>
-                                        <div className = { "flex flex-row justify-between w-[100%] max-w-[450px] min-w-[250px] items-end"}>
+                                        <div className = {stackDates ? "flex flex-col items-start w-[100%] max-w-[450px] min-w-[250px] items-end" : "flex flex-row justify-between w-[100%] max-w-[450px] min-w-[250px] items-end"}>
                                             <input type="date" min={getTodayString()} onChange={(e) => setPickupDate(e.target.value)} className = "text-sub border-2 border-gray-300 h-[100%] w-[50%] rounded-[10px] uppercase"></input>
                                             <p className="text-sub w-[45%] pb-2.5">after 12pm</p>
                                         </div>    
                                     </div>
                                     
-                                    <div className = "grid w-[100%]">
+                                    <div className = "flex flex-col w-[100%]">
                                         <p className="text-help mb-2">Return</p>
-                                        <div className ="flex flex-row gap-[10px] justify-between w-[100%] items-end">
+                                        <div className ={stackDates ? "flex flex-col gap-[10px] items-start w-[100%] items-end" : "flex flex-row gap-[10px] justify-between w-[100%] items-end"}>
                                             <div id="returnDate" className = "text-sub h-[100%] w-[50%] rounded-[10px]">{getReturnDate() || 'MM/DD/YYYY'}</div>
                                             <p className="text-sub w-[100%] pb-2.5">before 12pm</p>
                                         </div>    
@@ -177,7 +178,7 @@ export default function UserHome() {
                                 {(pickupDate != '') ? (
                                     <button
                                     onClick={handleSearchDetails}
-                                    className="flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-[var(--accent-1)] hover:bg-[var(--secondary-1)] hover:text-white"
+                                    className="flex py-4 px-4 w-[50%] min-w-[200px] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-[var(--accent-1)] hover:bg-[var(--secondary-1)] hover:text-white"
                                     style={{
                                         boxShadow: "5px 5px 0 var(--neutral-dark)" 
                                     }}
@@ -185,7 +186,7 @@ export default function UserHome() {
                                 
                                 Continue
                                 </button>) : (<button
-                                className="flex py-4 px-4 w-[50%] min-w-300px h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-[#E5E6E7]"
+                                className="flex py-4 px-4 w-[50%] min-w-[200px] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-[#E5E6E7]"
                                 style={{
                                     boxShadow: "5px 5px 0 var(--neutral-dark)" 
                                 }}
