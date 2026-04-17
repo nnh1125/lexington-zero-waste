@@ -192,12 +192,12 @@ const fetchCategories = useCallback(async () => {
                 : "Select dates"}
             </span>
           </div>
-          <div className="flex flex-row justify-items-center gap-1">
-              <Link href="/user/borrow/dates" className="text-white font-lexend text-[14px] underline pl-3 pr-1 py-2 mt-3 hover:no-underline">Change Dates</Link>
-              <svg className="mt-5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 19 19" fill="none">
+              <Link href="/user/borrow/dates" className="hidden md:flex flex-row justify-center gap-2 text-white font-lexend text-[14px] underline pl-3 pr-1 py-2 mt-3 hover:no-underline">
+                Change Dates
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 19 19" fill="none">
                   <path d="M2.375 13.6562V16.625H5.34375L14.0996 7.86915L11.1308 4.9004L2.375 13.6562ZM16.3954 5.57332C16.4688 5.50008 16.527 5.41308 16.5668 5.31731C16.6065 5.22154 16.6269 5.11887 16.6269 5.01519C16.6269 4.91151 16.6065 4.80884 16.5668 4.71307C16.527 4.6173 16.4688 4.53031 16.3954 4.45707L14.5429 2.60457C14.4697 2.53117 14.3827 2.47295 14.2869 2.43322C14.1911 2.3935 14.0885 2.37305 13.9848 2.37305C13.8811 2.37305 13.7784 2.3935 13.6827 2.43322C13.5869 2.47295 13.4999 2.53117 13.4267 2.60457L11.9779 4.05331L14.9467 7.02207L16.3954 5.57332Z" fill="white"/>
-              </svg>
-          </div>
+                </svg>
+              </Link>
         </div>
         <div className="flex items-center gap-4">
           {/* Cart thumbnails - show item pictures when they have one; otherwise just the count */}
@@ -207,7 +207,7 @@ const fetchCategories = useCallback(async () => {
               return null; // No pictures: "N Items" text is the only indicator
             }
             return (
-              <div className="flex items-center gap-2">
+              <div className="hidden md:flex items-center gap-2">
                 {itemsWithPics.length > 3 ? (
                   <span className="text-white font-bold text-sm bg-white/20 rounded-full w-8 h-8 flex items-center justify-center">+{totalItems}</span>
                 ) : (
@@ -226,7 +226,7 @@ const fetchCategories = useCallback(async () => {
               </div>
             );
           })()}
-          <span className="text-white text-lg font-medium">{totalItems} Items</span>
+          <span className="hidden lg:flex text-white text-lg font-medium">{totalItems} Item(s)</span>
           {/* <button
             className="bg-white text-secondary font-semibold px-4 py-2 rounded-full hover:bg-gray-100"
             onClick={() => router.push('/user/borrow/confirm')}
@@ -237,7 +237,8 @@ const fetchCategories = useCallback(async () => {
               onClick={() => router.push('/user/borrow/confirm')}
               className={`height-[50px] border-2 px-4 pt-3 pb-2 font-display rounded-[10px] border border-black transition-colors ${totalItems > 0 ? "bg-accent-1 border-primary shadow-[4px_4px_0_0_#08455A] text-black" : "bg-gray-200 text-black"}`}
           >
-              Confirm Borrow
+              <span className="sm:hidden">Confirm</span>
+              <span className="hidden sm:inline">Confirm Borrow</span>
           </button>
         </div>
       </div>

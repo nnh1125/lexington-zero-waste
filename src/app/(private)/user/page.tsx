@@ -8,6 +8,8 @@ import Image from "next/image";
 import Link from "next/link";
 import ReturnsBox from "@/components/ReturnsBox";
 
+import { useMediaQuery } from 'react-responsive';
+
 type ItemType = {
   dishwareId: string;
   dishware: {
@@ -34,6 +36,7 @@ export default function UserHome() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const confirmed = searchParams.get("confirmed");
+    const isMobile = useMediaQuery({ query: '(max-width: 768px)' });
 
     const closeBanner = () => {
         router.replace("/user"); // removes query param
@@ -112,7 +115,7 @@ export default function UserHome() {
                 </div>
 
                 {/* Tab Navigation */}
-                <div className="flex gap-8 mb-8 mt-2">
+                <div className={isMobile ? "flex flex-col gap-8 mb-8 mt-2" : "flex gap-8 mb-8 mt-2"}>
                     <Link
                       href="/user/borrow/dates"
                       className="flex-1 py-4 px-4 rounded-full border-2 bg-accent-1 border-primary text-btn text-primary bg-accent text-center max-h-[8vh]"
@@ -141,7 +144,7 @@ export default function UserHome() {
                     <div className="flex flex-col gap-6 w-full">
                         {data?.map((borrow) => (
                           new Date(borrow.returnDueAt) <= new Date() ? (
-                            <ReturnsBox 
+                            <ReturnsBox
                               key={borrow.id}
                               borrowId={borrow.id}
                               items={borrow.items}
@@ -155,9 +158,9 @@ export default function UserHome() {
                 )}
 
                 {/* Borrowed Items Section */}
-                <div className="flex flex-col">
+                <div className="flex flex-col p-0">
                     <div className="flex flex-row justify-between items-center">
-                      <h2 className="text-h1 text-primary">Recently Borrowed</h2>
+                      <h2 className="text-h1 text-primary ">Recently Borrowed</h2>
                         <Link
                           href="/user/borrow-history"
                           className="text-primary underline hover:text-secondary transition-colors"
@@ -187,6 +190,7 @@ export default function UserHome() {
                 ) : (
                   <div className="flex justify-center">
                     <Image
+                      className="min-w-[700px] w-[90vw] h-auto"
                       src="/burrow.png"
                       width={1528}
                       height={557}
