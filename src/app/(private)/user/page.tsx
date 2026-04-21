@@ -103,9 +103,9 @@ export default function UserHome() {
     return (
         <div className="w-screen min-h-screen flex flex-col bg-white pb-40">
             {confirmed === "true" && (
-                <div className="relative w-screen left-1/2 -translate-x-1/2 bg-secondary px-8 py-5 flex items-center justify-center gap-3 rounded-none">
-                    <span className="text-h1 font-semibold text-white">Your borrow has been confirmed.</span>
-                    <button onClick={closeBanner} className="text-h1 text-white hover:opacity-80 transition-opacity p-1" aria-label="Dismiss">✕</button>
+                <div className="relative w-screen left-1/2 -translate-x-1/2 bg-secondary px-8 pt-2 flex items-center justify-center gap-3 rounded-none">
+                    <span className="text-btn text-white">Your borrow has been confirmed.</span>
+                    <button onClick={closeBanner} className="text-btn text-white hover:opacity-80 transition-opacity p-1" aria-label="Dismiss">✕</button>
                 </div>
             )}
             <div className="px-[10%]">

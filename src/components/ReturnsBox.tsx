@@ -48,6 +48,8 @@ export default function ReturnsBox({ borrowId, items, pickupAt, returnDueAt }: B
   const pickupDate = new Date(pickupAt);
   const returnDueDate = new Date(returnDueAt);
 
+  const showCheckmark = status === "active";
+
   console.log("Return due date:", returnDueDate);
   console.log("Current date:", now);
   console.log("Is overdue:", isOverdue);
@@ -62,56 +64,57 @@ export default function ReturnsBox({ borrowId, items, pickupAt, returnDueAt }: B
         {/* Dates + Button */}
         <div className={isMobile ? "flex flex-col justify-between items-start" : "flex justify-between items-start mb-6"}>
           <div className={isMobile ? "w-full flex justify-between" : "grid grid-cols-2 gap-4 w-full"}>
-            {/* <div>
+            <div>
               <p className="text-sm text-gray-600 font-sans mb-1">Pick up after 12pm</p>
               <p className="text-2xl font-Rokkit font-semibold">
-                {pickupAt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                {pickupDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
                 {showCheckmark && (
                   <img src={checkIcon.src} alt="" className="ml-2 w-6 h-6 inline-block" />
                 )}
               </p>
-            </div> */}
-          </div>
-
-          <div>
-            <p>Return before 12pm</p>
-            <div className="flex flex-row gap-4">
-              <p className="font-display text-btn">{formatDate(returnDueAt)} </p>
-              <p className={`${isOverdue ? "text-red-500" : "text-black"} text-sub font-bold`}>{isOverdue ? "Overdue" : ""}</p>
+            </div>
+          
+            <div>
+              <p className="text-sm text-gray-600 font-sans mb-1">Return before 12pm</p>
+              <p className="text-2xl font-sans font-semibold">
+                {returnDueDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                {isOverdue && (
+                  <span className="ml-3 text-red-600 text-sm font-sans font-bold">Overdue</span>
+                )}
+              </p>
             </div>
           </div>
 
-          <button
-            className="px-8 pt-2 rounded-full border-2 border-primary text-btn text-white bg-[var(--secondary-1)] inline-flex items-center justify-center"
-            style={{ boxShadow: "5px 5px 0 var(--neutral-dark)" }}
-            onClick={() => router.push(`/user/return/confirm/${borrowId}`)}
-          >
-            Mark Returned
-          </button>
+          <div className={isMobile ? "w-full flex justify-center mt-6 mb-6" : "ml-6"}>
+            <button
+              className="inline-flex items-center justify-center text-white font-display h-[59px] w-[263px] rounded-[50px] bg-[#037C57] text-2xl hover:bg-[#1E4A21] transition-colors"
+              style={{ border: "2px solid #08455A", boxShadow: "4px 4px 0 0 #08455A" }}
+              onClick={() => router.push(`/user/return/confirm/${borrowId}`)}
+            >
+              Mark Returned
+            </button>
+          </div>
         </div>
 
-        <hr className="border-t border-gray-300" />
-
         {/* Items */}
-        {items?.map((item) => (
-          <div className="flex flex-col gap-3 text-black" key={item.dishwareId}>
-            <div className="flex flex-row gap-3 text-black underline items-center" key={item.dishwareId}>
-              {item.dishware.primaryImageUrl && (
-                <img
-                  className="w-auto max-h-[5vh] object-cover rounded-md"
-                  src={item.dishware.primaryImageUrl}
-                  alt={item.dishware.name}
-                />
-              )}
-             <Link
-                key={item.dishwareId}
+        <div className="flex flex-col space-y-4 pb-5 pt-5 border-t">
+          {items?.map((item) => (
+            <div key={item.dishwareId} className="flex items-center gap-4">
+              <img
+                src={item.dishware.primaryImageUrl || "/placeholder.png"}
+                alt={item.dishware.name}
+                className="w-[50px] h-[50px] object-cover rounded-[10px] border border-[#CCCECF] p-0.5"
+                style={{ boxShadow: "0px 0px 4px 0px rgba(17, 21, 22, 0.25)" }}
+              />
+              <Link
                 href={`/user/borrow/items/${item.dishwareId}`}
+                className="underline"
               >
                 {item.dishware.name} x {item.qtyRequested}
               </Link>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
 
       </div>
     </div>
