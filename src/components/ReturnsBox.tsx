@@ -39,26 +39,38 @@ function isDateOverdue(date: string) {
 }
 
 export default function ReturnsBox({ borrowId, items, pickupAt, returnDueAt }: BorrowsBoxProps) {
-  const returnDueDate = new Date(returnDueAt);
-  const now = new Date();
+  
   const router = useRouter();
   const isOverdue = isDateOverdue(returnDueAt);
   const isMobile = useMediaQuery({ query: '(max-width: 768px)' });
+
+  const now = new Date();
+  const pickupDate = new Date(pickupAt);
+  const returnDueDate = new Date(returnDueAt);
 
   console.log("Return due date:", returnDueDate);
   console.log("Current date:", now);
   console.log("Is overdue:", isOverdue);
   return (
     <div className="w-full">
-      <div className={`flex flex-col gap-4 py-4 px-8 border-2 ${isOverdue ? "border-red-500" : "border-gray-300"} rounded-lg`}>
+      <div 
+        className={`w-full text-black bg-white rounded-[20px] p-[20px] border mb-6 ${
+          isOverdue ? "border-red-600" : "border-gray-300"
+        }`}
+        style={{ boxShadow: "0 0 4px 0 #CCCECF" }}
+      >
         {/* Dates + Button */}
-        <div className="flex justify-between items-center text-black">
-          <div>
-            <p>Pick up after 12pm</p>
-            <div className="flex flex-row gap-2">
-              <p className="font-sans text-3xl text-gray-400">{formatDate(pickupAt)}</p>
-              <img src={checkIcon.src} alt="Check" />
-            </div>
+        <div className={isMobile ? "flex flex-col justify-between items-start" : "flex justify-between items-start mb-6"}>
+          <div className={isMobile ? "w-full flex justify-between" : "grid grid-cols-2 gap-4 w-full"}>
+            {/* <div>
+              <p className="text-sm text-gray-600 font-sans mb-1">Pick up after 12pm</p>
+              <p className="text-2xl font-Rokkit font-semibold">
+                {pickupAt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                {showCheckmark && (
+                  <img src={checkIcon.src} alt="" className="ml-2 w-6 h-6 inline-block" />
+                )}
+              </p>
+            </div> */}
           </div>
 
           <div>

@@ -89,6 +89,7 @@ export default function Page() {
             alert("Failed to connect to the server.");
         } finally {
             setLoading(false);
+            router.push("/user?confirmed=true"); 
         }
     };
 
