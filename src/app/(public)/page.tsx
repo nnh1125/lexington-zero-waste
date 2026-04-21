@@ -9,9 +9,9 @@ import AboutUs from '@/components/client/AboutUs';
 import { useMediaQuery } from 'react-responsive';
 
 export default function LandingPage() {
-
+  const smallScreen = useMediaQuery({ query: '(max-width: 440px)' });
   const isMobile = useMediaQuery({ query: '(max-width: 768px)' });
-  const isColumn = useMediaQuery({ query: '(max-width: 1000px)' });
+  const isColumn = useMediaQuery({ query: '(max-width: 890px)' });
 
   return (
     <main>
@@ -20,7 +20,9 @@ export default function LandingPage() {
           headerColor="var(--primary)"
           rightContent={
             <div className="flex gap-6 items-center ml-auto">
-              <AboutUs/>
+              <div className={smallScreen ? "hidden" : "block"}>
+                <AboutUs/>
+              </div>
               <Login/>
             </div>
           }
@@ -39,13 +41,13 @@ export default function LandingPage() {
             </p>
             {/* Link Create An Account button to the sign up page */}
             <Link href="/sign-up">
-            <button className="font-display text-center text-btn bg- text-primary bg-accent-1 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[300px] mb-[1.5vh]">
-              Create An Account
+            <button className="font-display text-center text-btn text-primary bg-accent-1 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[30vw] mb-[1.5vh] min-w-[230px]">
+              Create an Account
             </button>
             </Link>
             {/* Link the Log in button to the log in page */}
             <Link href="/sign-in">
-            <button className="font-display text-primary text-btn bg-accent-2 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[300px] hover:bg-orange-500 transition-colors duration-200">
+            <button className="font-display text-primary text-btn bg-accent-2 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[30vw] mb-[1.5vh] min-w-[230px]">
               Log in
             </button>
             </Link>
@@ -63,19 +65,21 @@ export default function LandingPage() {
 
         <div id="about-section" className={isColumn ? "flex-wrap flex-col flex items-center justify-between bg-primary px-[8vw] py-[8vh]" : "flex items-center justify-between bg-primary px-[8vw] py-[8vh]"}>
           <div className="mr-10px">
-            <h2 className="font-display text-title text-[var(--neutral-light)] text-[65px]">What is LexShareWare?</h2>
+            <h2 className={isColumn ? "font-display text-h1 text-center text-[var(--neutral-light)]" : "font-display text-h1 text-[var(--neutral-light)]"}>
+              What is LexShareWare?
+            </h2>
             <div className={isColumn ? "max-w-[90vw] mt-6" : "max-w-[50vw] mt-6"}>
-              <p className="font-sans text-white text-[18px] mb-8"> 
+              <p className="font-sans text-white mb-8"> 
                 In keeping with the mission of our organization to reduce the amount of waste produced by our community, Lexington Zero Waste Collaborative and LexCAN, in partnership with LPS Green Teams, maintains a lending library of durable, reusable tableware items for use by residents and local event organizers. 
               </p>
-              <p className="text-white font-sans text-[18px]">
+              <p className="text-white font-sans ">
                 This is a free service to the community. The LexShareWare library is staffed by a small number of volunteers handling a high volume of items for numerous events. As the borrower, you are expected to wash and dry all items before returning them in their containers and to notify us of any breakage or lost or malfunctioning items.
               </p>
-              <p className="text-white font-sans text-[18px] mb-8">
+              <p className="text-white font-sans mb-8">
                 We prefer to not purchase new items for the library, practicing our credo that reuse is better in creating less waste. In fact, many of our acquisitions have come from donations. 
                 Please contact us if you have any items you would like to donate.
               </p>        
-              <p className="text-white font-sans text-[18px]">
+              <p className="text-white font-sans">
                 Finally, we'd like to thank Brookhaven for providing a closet space for storing items for the community to share.
               </p>
             </div>
@@ -86,7 +90,7 @@ export default function LandingPage() {
         
 
         <div id="learnmore" className="flex-col bg-cover bg-center w-full flex items-center justify-center bg-secondary-light w-80vw px-[10vw] py-[10vh]">
-            <h1 className="font-display text-h1 text-primary mb-2">
+            <h1 className="font-display text-h1 text-primary mb-2 text-center">
               Curious to Learn More?</h1>
             <p className="font-sans text-base text-gray-700 w-[85vw] text-center">Learn about the Lexington Zero Waste Collaborative at lexzerowaste.com or contact us at example@lexzerowaste.org.</p>
           
