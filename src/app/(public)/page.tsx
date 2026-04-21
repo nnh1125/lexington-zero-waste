@@ -1,13 +1,17 @@
 import Link from "next/link";
 import bg from './home_bg.png';
 import exampleImg from './example_img.png';
-import Header from '@/components/Header'
-import Login from '@/components/client/Login'
-import AboutUs from '@/components/client/AboutUs'
+import Header from '@/components/Header';
+import Login from '@/components/client/Login';
+import AboutUs from '@/components/client/AboutUs';
+import { useMediaQuery } from 'react-responsive';
 
 export default function LandingPage() {
+
+  const isMobile = useMediaQuery({ query: '(max-width: 768px)' });
+
   return (
-    <main className="">
+    <main>
       <Header
           titleColor = "var(--neutral-light)"
           headerColor="var(--primary)"
