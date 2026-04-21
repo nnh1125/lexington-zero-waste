@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import bg from './home_bg.png';
 import exampleImg from './example_img.png';
@@ -9,6 +11,7 @@ import { useMediaQuery } from 'react-responsive';
 export default function LandingPage() {
 
   const isMobile = useMediaQuery({ query: '(max-width: 768px)' });
+  const isColumn = useMediaQuery({ query: '(max-width: 1000px)' });
 
   return (
     <main>
@@ -27,7 +30,7 @@ export default function LandingPage() {
         style={{ backgroundImage: `url(${bg.src})` }}
         >
           <div className="flex flex-col items-center">
-            <h1 className="font-display text-title font-medium leading-normal text-center text-secondary max-w-[30vw]">
+            <h1 className={isMobile ? "font-display text-title font-medium leading-normal text-center text-secondary max-w-[80vw]" : "font-display text-title font-medium leading-normal text-center text-secondary max-w-[40vw]"}>
             Welcome to LexShareWare</h1>
             <p className="font-sans text-sub text-primary text-center max-w-[50vw] mb-[3vh]">
               We are on a mission to provide reusable dishware to the entire
@@ -36,18 +39,18 @@ export default function LandingPage() {
             </p>
             {/* Link Create An Account button to the sign up page */}
             <Link href="/sign-up">
-            <button className="font-display text-center text-btn bg- text-primary bg-accent-1 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw] mb-[1.5vh]">
+            <button className="font-display text-center text-btn bg- text-primary bg-accent-1 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[300px] mb-[1.5vh]">
               Create An Account
             </button>
             </Link>
             {/* Link the Log in button to the log in page */}
             <Link href="/sign-in">
-            <button className="font-display text-primary text-btn bg-accent-2 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[25vw] hover:bg-orange-500 transition-colors duration-200">
+            <button className="font-display text-primary text-btn bg-accent-2 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[300px] hover:bg-orange-500 transition-colors duration-200">
               Log in
             </button>
             </Link>
             <div className="flex flex-col items-center mt-4 justify-center absolute bottom-[-3vh]">
-            <p className="font-display text-secondary text-p font-medium leading-normal ">Learn more about us.</p>
+            <p className="font-display text-secondary text-p font-medium leading-normal mb-[20px]">Learn more about us.</p>
             {/* Link arrow to id of the learn more section */}
             <a href='#learnmore' className="items-center">
               <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 38 38" fill="#037C57">
@@ -58,26 +61,26 @@ export default function LandingPage() {
           </div>
       </div>
 
-        <div id="about-section" className="flex-row flex-wrap flex items-center justify-between bg-primary px-[8vw] py-[8vh]">
+        <div id="about-section" className={isColumn ? "flex-wrap flex-col flex items-center justify-between bg-primary px-[8vw] py-[8vh]" : "flex items-center justify-between bg-primary px-[8vw] py-[8vh]"}>
           <div className="mr-10px">
             <h2 className="font-display text-title text-[var(--neutral-light)] text-[65px]">What is LexShareWare?</h2>
-            <div className="max-w-[50vw] mt-6">
-              <p className="max-w-[50vw] font-sans text-white text-[18px] mb-8"> 
+            <div className={isColumn ? "max-w-[90vw] mt-6" : "max-w-[50vw] mt-6"}>
+              <p className="font-sans text-white text-[18px] mb-8"> 
                 In keeping with the mission of our organization to reduce the amount of waste produced by our community, Lexington Zero Waste Collaborative and LexCAN, in partnership with LPS Green Teams, maintains a lending library of durable, reusable tableware items for use by residents and local event organizers. 
               </p>
-              <p className="text-white max-w-[50vw] font-sans text-[18px]">
+              <p className="text-white font-sans text-[18px]">
                 This is a free service to the community. The LexShareWare library is staffed by a small number of volunteers handling a high volume of items for numerous events. As the borrower, you are expected to wash and dry all items before returning them in their containers and to notify us of any breakage or lost or malfunctioning items.
               </p>
-              <p className="text-white max-w-[50vw] font-sans text-[18px] mb-8">
+              <p className="text-white font-sans text-[18px] mb-8">
                 We prefer to not purchase new items for the library, practicing our credo that reuse is better in creating less waste. In fact, many of our acquisitions have come from donations. 
                 Please contact us if you have any items you would like to donate.
               </p>        
-              <p className="text-white max-w-[50vw] font-sans text-[18px]">
-                Finally, we’d like to thank Brookhaven for providing a closet space for storing items for the community to share.
+              <p className="text-white font-sans text-[18px]">
+                Finally, we'd like to thank Brookhaven for providing a closet space for storing items for the community to share.
               </p>
             </div>
           </div>
-          <img className="w-[30vw] h-auto shadow-[4px_4px_0_0_#88D497] rounded-[20%/30%] border-[3px] border-secondary-light" src={exampleImg.src} alt="example" />
+          <img className={isColumn ? "w-[70vw] h-auto shadow-[4px_4px_0_0_#88D497] rounded-[20%/30%] border-[3px] border-secondary-light mt-[50px]" : "w-[30vw] h-auto shadow-[4px_4px_0_0_#88D497] rounded-[20%/30%] border-[3px] border-secondary-light"} src={exampleImg.src} alt="example" />
         </div>
 
         
