@@ -80,7 +80,7 @@ export default function LandingPage() {
                 Please contact us if you have any items you would like to donate.
               </p>        
               <p className="text-white font-sans">
-                Finally, we'd like to thank Brookhaven for providing a closet space for storing items for the community to share.
+                Finally, we&apos;d like to thank Brookhaven for providing a closet space for storing items for the community to share.
               </p>
             </div>
           </div>

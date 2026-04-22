@@ -157,11 +157,11 @@ export default function TrackBorrowsCardsSection() {
 
   return (
     <div
-      className="min-h-screen w-screen flex bg-cover bg-center items-center justify-center flex-col"
+      className="min-h-screen w-screen overflow-x-hidden flex bg-cover bg-center items-center justify-center flex-col"
       style={{ backgroundImage: `url(${bg.src})` }}
       >
       {borrows.length > 0 && (
-        <div className="flex flex-col w-[85vw]">
+        <div className="flex flex-col w-full px-4 sm:w-[85vw] sm:px-0">
           <h1 className="font-display text-2xl leading-normal text-black mt-[2vh]">
             Returns Pending Approval
           </h1>
@@ -169,7 +169,7 @@ export default function TrackBorrowsCardsSection() {
       )}
 
       {/* RETURN CARDS */}
-      <div className="flex flex-col mx-[8vw] mb-[4vh] gap-[2.2vh] w-full items-center justify-center">
+      <div className="flex flex-col px-4 sm:px-0 sm:w-[85vw] mb-[4vh] gap-[2.2vh] items-center justify-center">
         {borrows.length > 0 ? (
         borrows.map((b) => (
         <ReturnCard
@@ -185,8 +185,8 @@ export default function TrackBorrowsCardsSection() {
 
       {/* PAGINATION */}
       {borrows.length > 0 && (
-        <div className="font-sans mb-[5vh]">
-          <div className="flex items-center justify-center gap-6 text-lg">
+        <div className="font-sans mb-[5vh] px-4 sm:px-0">
+          <div className="flex items-center justify-center gap-2 sm:gap-6 text-lg flex-wrap">
             <button
               className="disabled:opacity-30 cursor-pointer font-bold hover:text-secondary transition-colors"
               disabled={currentPage === 1}
@@ -195,11 +195,11 @@ export default function TrackBorrowsCardsSection() {
               &lt; Previous
             </button>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1 sm:gap-3 flex-wrap justify-center">
               {numberOfPages.map((page) => (
                 <button
                   key={page}
-                  className={`px-4 py-2 rounded-md transition-all ${
+                  className={`px-3 sm:px-4 py-2 rounded-md transition-all ${
                     currentPage === page
                       ? "bg-black text-white scale-110 shadow-md"
                       : "text-black hover:bg-gray-200"
