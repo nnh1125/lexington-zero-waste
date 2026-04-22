@@ -88,7 +88,8 @@ export default function AddItemPage() {
       const qtyTotal = Number(fd.get("quantity-input"));
       const unit = Number(fd.get("unit-input")) || 1;
       const category = fd.get("type-input") as string;
-      const material = fd.get("material-input") as string;
+      const materialRaw = fd.get("material-input") as string;
+      const material = materialRaw?.trim().toLowerCase() || null;
       const location = fd.get("location-input") as string;
       const size = fd.get("size-input") ? fd.get("size-input") : null;
 
