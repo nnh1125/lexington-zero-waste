@@ -58,9 +58,9 @@ export default function Page() {
  
     return (
         <main 
-            className="min-h-screen min-w-screen p-8 bg-white flex flex-col pt-[50px] px-[100px] pb-[50px] gap-[30px]"
+            className="flex min-h-screen w-full flex-col gap-8 bg-white px-4 pb-10 pt-10 sm:px-6 md:px-10 lg:px-[100px] lg:pb-[50px] lg:pt-[50px]"
         >
-            <h1 className="mb-3 mt-[60px] text-[40px] font-display text-black font-Rokkit font-medium">
+            <h1 className="mb-3 mt-6 font-display text-[32px] font-medium text-black sm:mt-[60px] md:text-[40px]">
                 What are you returning?
             </h1>
 
@@ -76,15 +76,15 @@ export default function Page() {
                                 e.stopPropagation();
                                 selectBox(borrow.id);
                             }}
-                            className={`w-full text-black bg-white rounded-[20px] p-[20px] border-[2px] cursor-pointer transition-all duration-200 select-none
+                            className={`w-full select-none rounded-[20px] border-[2px] bg-white p-[20px] text-black transition-all duration-200
                             ${isBoxSelected(borrow.id) ? 'border-[3px] border-[var(--secondary-1)]' : 'border border-gray-300'}`}
                             style={{ boxShadow: isBoxSelected(borrow.id) ? '4px 4px 0 0 var(--secondary-1)' : '0 0 4px 0 #CCCECF' }}
                         >  
-                            <div className="grid grid-cols-2 gap-4 mb-6">  
+                            <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">  
                                 <div>
                                     <p className="text-sm text-gray font-sans mb-1">Pick up after 12pm</p>
                                     <div className="flex flex-row items-center gap-2">
-                                        <p className="text-2xl font-Rokkit">
+                                        <p className="text-xl font-Rokkit sm:text-2xl">
                                             {new Date(borrow.pickupAt).toLocaleDateString('en-US', { 
                                                 month: 'long', 
                                                 day: 'numeric', 
@@ -96,7 +96,7 @@ export default function Page() {
                                 </div>   
                                 <div>
                                     <p className="text-sm text-gray font-sans mb-1">Return before 12pm</p>
-                                    <p className="text-2xl font-sans">
+                                    <p className="text-xl font-sans sm:text-2xl">
                                         {new Date(borrow.returnDueAt).toLocaleDateString('en-US', { 
                                             month: 'long', 
                                             day: 'numeric', 
@@ -117,7 +117,7 @@ export default function Page() {
                                             style={{ boxShadow: '0px 0px 4px 0px rgba(17, 21, 22, 0.25)' }} 
                                         />
                                         <div>
-                                            <h3 className="font-sans underline text-[23px] pb-2 w-fit">
+                                            <h3 className="w-fit pb-2 font-sans text-[18px] underline sm:text-[23px]">
                                                 {item.dishware?.name || 'Item'} x {item.qtyRequested}
                                             </h3>
                                         </div>
@@ -129,7 +129,7 @@ export default function Page() {
                 </>
             )}
 
-            <div className="flex justify-end gap-10 mt-8 font-rokkitt font-medium text-2xl">
+            <div className="mt-8 flex justify-stretch sm:justify-end">
                 <button
                     onClick={(e) => {
                         e.stopPropagation();
@@ -137,7 +137,7 @@ export default function Page() {
                     }}
                     disabled={!hasSelectedBox}
 
-                    className={`items-center gap-2 rounded-[50px] border-[3px] max-w-[450px] w-full p-[15px] cursor-pointer transition-colors
+                    className={`w-full max-w-[450px] rounded-[50px] border-[3px] p-[15px] text-xl transition-colors sm:text-2xl
                     ${hasSelectedBox 
                         ? 'bg-accent-1 border-primary text-primary' 
                         : 'bg-ink-200 border-ink-500 text-ink-500 opacity-50 cursor-not-allowed'

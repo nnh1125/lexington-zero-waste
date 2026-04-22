@@ -3,9 +3,9 @@ export default async function PrivateLayout({ children }: { children: React.Reac
   return (
     <div className="min-h-screen grid grid-rows-[auto_1fr]">
       {/* <AppTopbar /> */}
-      <div className="grid grid-cols-[240px_1fr]">
+      <div className="min-w-0">
         {/* <AppSidebar /> */}
-        <main>{children}</main>
+        <main className="min-w-0">{children}</main>
       </div>
     </div>
   );

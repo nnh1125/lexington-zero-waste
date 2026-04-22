@@ -31,10 +31,10 @@ export default function UserMenu({ userName, initials, role }: UserMenuProps) {
   }, [isOpen]);
 
   return (
-    <div className="relative" ref={menuRef}>
-      <div className="flex items-center gap-3">
-        <div className="text-right">
-          <div className="font-semibold text-neutral-dark">{userName}</div>
+    <div className={`relative shrink-0 ${isOpen ? "z-[120]" : ""}`} ref={menuRef}>
+      <div className="flex items-center justify-end gap-3">
+        <div className="min-w-0 text-right">
+          <div className="max-w-[72px] break-words text-[14px] font-semibold leading-tight text-neutral-dark sm:max-w-[120px] sm:text-base">{userName}</div>
           {role && <div className="text-sm text-ink-500">{role}</div>}
         </div>
         <button
@@ -47,7 +47,7 @@ export default function UserMenu({ userName, initials, role }: UserMenuProps) {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-ink-200 py-2 z-50">
+        <div className="absolute right-0 top-full z-[140] mt-2 w-48 rounded-lg border border-ink-200 bg-white py-2 shadow-lg">
           <div className="px-4 py-2 border-b border-ink-200">
             <div className="font-semibold text-neutral-dark text-sm">{userName}</div>
             {role && <div className="text-xs text-ink-500">{role}</div>}
