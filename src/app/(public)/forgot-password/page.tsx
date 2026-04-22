@@ -37,7 +37,7 @@ export default function Page() {
           Forgot Your Password?
         </h1>
         <p className="text-center text-primary mt-0 pb-[20px] text-[23px] font-sans">
-          Enter your email or phone number and we'll send you a reset code
+          Enter your email and we'll send you a reset code
         </p>
           <ForgotPassword></ForgotPassword>
         </div>

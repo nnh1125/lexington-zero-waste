@@ -10,6 +10,7 @@ export default function ForgotPassword() {
   const [emailAddress, setEmailAddress] = React.useState('')
   const [code, setCode] = React.useState('')
   const [password, setPassword] = React.useState('')
+  const [confirm, setConfirm] = React.useState('')
   const [codeSent, setCodeSent] = React.useState(false)
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [loading, setLoading] = React.useState(false)
@@ -85,50 +86,70 @@ export default function ForgotPassword() {
 
   return (
     <div>
-      <h1>Forgot Password?</h1>
-
       {errors.general && <p style={{ color: 'red' }}>{errors.general}</p>}
 
       {!codeSent && (
-        <form onSubmit={sendCode}>
-          <label htmlFor="emailAddress">Provide your email address</label>
+        <form onSubmit={sendCode}
+          className='flex flex-col'>
+          <label htmlFor="emailAddress" className='font-display'>Email address</label>
           <input
             id="emailAddress"
             type="email"
             placeholder="e.g john@doe.com"
             value={emailAddress}
             onChange={(e) => setEmailAddress(e.target.value)}
+            className='rounded-md border-(--primary) border-2'
           />
           {errors.email_address && <p>{errors.email_address}</p>}
           {errors.identifier && <p>{errors.identifier}</p>}
-          <button type="submit" disabled={loading}>
-            Send password reset code
+          <button type="submit" disabled={loading}
+            className='text-[32px] w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px] mt-4'
+            style={{ boxShadow: "4px 4px 0px 0px #08455A"}}>
+            Send code
           </button>
         </form>
       )}
 
       {codeSent && signIn?.status !== 'needs_new_password' && (
-        <form onSubmit={verifyCode}>
-          <label htmlFor="code">Enter the password reset code sent to your email</label>
-          <input id="code" type="text" value={code} onChange={(e) => setCode(e.target.value)} />
+        <form onSubmit={verifyCode}
+          className='flex flex-col'>
+          <label htmlFor="code" className='font-display'>Enter the password reset code sent to your email</label>
+          <input id="code" type="text" value={code} onChange={(e) => setCode(e.target.value)}
+            className='rounded-md border-(--primary) border-2'/>
           {errors.code && <p>{errors.code}</p>}
-          <button type="submit" disabled={loading}>
+          <button type="submit" disabled={loading}
+            className='text-[32px] w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px] mt-4'
+            style={{ boxShadow: "4px 4px 0px 0px #08455A"}}>
             Verify code
           </button>
         </form>
       )}
 
       {signIn?.status === 'needs_new_password' && (
-        <form onSubmit={submitNewPassword}>
-          <label htmlFor="password">Enter your new password</label>
+        <form onSubmit={submitNewPassword}
+          className='flex flex-col'>
+          <label htmlFor="password" className='font-display'>Enter your new password</label>
           <input
             id="password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            className='rounded-md border-(--primary) border-2 mb-2'
           />
+
+          <label htmlFor="confirm" className='font-display'>Confirm your new password</label>
+          <input
+            id="confirm"
+            type="password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            className='rounded-md border-(--primary) border-2'
+          />
+
           {errors.password && <p>{errors.password}</p>}
-          <button type="submit" disabled={loading}>
+          <button type="submit" disabled={loading || password != confirm}
+            className='text-[32px] w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px] mt-4'
+            style={{ boxShadow: "4px 4px 0px 0px #08455A"}}>
             Set new password
           </button>
         </form>
