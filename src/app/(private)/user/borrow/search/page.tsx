@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -22,11 +22,19 @@ type DishItem = {
   qtyBorrowed: number;
 };
 
+/**
+ * Helper to format date strings "YYYY-MM-DD" into "Month Day, Year"
+ */
 function formatDateRange(start: string, end: string): string {
+  if (!start || !end || !start.includes("-")) return "Select dates";
+  
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   try {
     const [sy, sm, sd] = start.split("-").map(Number);
     const [ey, em, ed] = end.split("-").map(Number);
+    
+    if (isNaN(sm) || isNaN(em)) return "Select dates";
+    
     return `${months[sm - 1] || ""} ${sd}, ${sy} - ${months[em - 1] || ""} ${ed}, ${ey}`;
   } catch {
     return "Select dates";
@@ -36,292 +44,234 @@ function formatDateRange(start: string, end: string): string {
 export default function Page() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  
+  // 1. SAFE PARAM EXTRACTION (Fixes the crash)
+  const startDate = searchParams.get("start") || "";
+  const endDate = searchParams.get("end") || "";
+
+  // Cart Store
   const items = useBorrowCart((s) => s.items);
   const setDates = useBorrowCart((s) => s.setDates);
-  const totalItems = Object.entries(items).filter(([, qty]) => qty > 0).length;
-  const cartItemIds = Object.entries(items)
-    .filter(([, qty]) => qty > 0)
-    .map(([id]) => id);
 
+  // Component State
+  const [dishware, setDishware] = useState<DishItem[]>([]);
   const [cartThumbnails, setCartThumbnails] = useState<{ id: string; name: string; primaryImageUrl: string | null }[]>([]);
-  const unitsPerPage = 5;
   const [nameFilter, setNameFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
-  const [amountAvailable, setAmountAvailable] = useState("");
-  const [dishware, setDishware] = useState<Record<string, unknown>[]>([]);
-  const [materials, setMaterials] = useState<string[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [materialsList, setMaterialsList] = useState<string[]>([]);
-  const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
-  const [startDate, setStartDate] = useState(searchParams.get("start") || "");
-  const [endDate, setEndDate] = useState(searchParams.get("end") || "");
+  const unitsPerPage = 5;
 
-const fetchCategories = useCallback(async () => {
+  // 2. REACTIVE FILTERING (Fixes the Fork disappearing problem)
+  // This calculates "visibleItems" on every render based on what's in the cart
+  const visibleItems = useMemo(() => {
+  return dishware.filter((item) => {
+    // 1. Force everything to numbers to prevent string-math errors
+    const totalAvailable = Number(item.qtyAvailableForDates ?? 0);
+    const inCartQty = Number(items[item.id] || 0);
+    
+    // 2. Calculate what's left
+    const remaining = totalAvailable - inCartQty;
+
+    // 3. Logic: Only show if there is actually stock left AND it's not in the cart at max capacity
+    // This catches items that are 0 from the start AND items that become 0 via the cart.
+    return remaining > 0;
+  });
+}, [dishware, items]);
+
+  const totalPages = Math.ceil(visibleItems.length / unitsPerPage);
+  const totalItemsCount = Object.entries(items).filter(([, qty]) => qty > 0).length;
+
+  // 3. DATA FETCHING
+  const fetchDishware = useCallback(async () => {
+    if (!startDate || !endDate) return;
+
+    const params = new URLSearchParams({
+      startDate,
+      endDate,
+      ...(nameFilter.trim() && { q: nameFilter.trim() }),
+      ...(categoryFilter && categoryFilter !== "All" && { category: categoryFilter }),
+    });
+
     try {
-      const res = await fetch('/api/dishware');
-      if (!res.ok) {
-        console.error('Failed to fetch categories:', res.status);
-        return;
-      }
-      const data = await res.json() as Array<Record<string, unknown>>;
-      if (!Array.isArray(data)) {
-        console.error('Expected array but got:', typeof data, data);
-        return;
-      }
-      const uniqueCategories = [...new Set(data.map((item: Record<string, unknown>) => item.category).filter(Boolean))];
-      setCategories(uniqueCategories as string[]);
+      const res = await fetch(`/api/dishware/availability?${params.toString()}`);
+      if (!res.ok) throw new Error("Failed to fetch");
+      const data = await res.json();
+      setDishware(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.error('Error in fetchCategories:', error);
+      console.error("Fetch error:", error);
+      setDishware([]);
     }
-  }, []);
+  }, [startDate, endDate, nameFilter, categoryFilter]);
 
-  const fetchMaterials = useCallback(async () => {
-    try {
-      const res = await fetch('/api/dishware');
-      if (!res.ok) {
-        console.error('Failed to fetch materials:', res.status);
-        return;
-      }
-      const data = await res.json() as Array<Record<string, unknown>>;
-      if (!Array.isArray(data)) {
-        console.error('Expected array but got:', typeof data, data);
-        return;
-      }
-      const uniqueMaterials = [
-        ...new Set(
-          data
-            .map((item: Record<string, unknown>) => item.material)
-            .flat()
-            .filter(Boolean)
-        ),
-      ];
-      setMaterialsList(uniqueMaterials as string[]);
-    } catch (error) {
-      console.error('Error in fetchMaterials:', error);
+  // Sync dates to store and fetch data on mount or param change
+  useEffect(() => {
+    if (startDate && endDate) {
+      setDates(startDate, endDate);
+      fetchDishware();
     }
-  }, []);
-  // Sync dates from URL to cart
-  useEffect(() => {
-    const start = searchParams.get("start");
-    const end = searchParams.get("end");
-    if (start && end) setDates(start, end);
-  }, [searchParams, setDates]);
+  }, [startDate, endDate, fetchDishware, setDates]);
 
-  // Fetch cart items for thumbnails (only when cart has items with qty > 0)
+  // Fetch cart thumbnails when items change
   useEffect(() => {
-    if (cartItemIds.length === 0) {
+    const cartIds = Object.entries(items).filter(([, qty]) => qty > 0).map(([id]) => id);
+    if (cartIds.length === 0) {
       setCartThumbnails([]);
       return;
     }
-    fetch(`/api/dishware?ids=${cartItemIds.join(",")}`)
+
+    fetch(`/api/dishware?ids=${cartIds.join(",")}`)
       .then((r) => r.json())
-      .then((data) => setCartThumbnails(Array.isArray(data) ? data.map((d: Record<string, unknown>) => ({ id: d.id as string, name: d.name as string, primaryImageUrl: (d.primaryImageUrl as string | null) ?? null })) : []))
-      .catch(() => setCartThumbnails([]));
-  }, [cartItemIds.join(",")]);
-
-  // an array of buttons for page selection
-  const numberOfPages = Array.from({ length: totalPages || 1 }, (_, index) => index + 1);
-
-  const fetchDishware = useCallback(async () => {
-    const params = new URLSearchParams();
-    const start = searchParams.get("start");
-    const end = searchParams.get("end");
-    if (!start || !end) return;
-
-    params.set("startDate", start);
-    params.set("endDate", end);
-    if (nameFilter.trim()) params.set("q", nameFilter.trim());
-    if (categoryFilter && categoryFilter !== "All") params.set("category", categoryFilter);
-    if (amountAvailable) params.set("amountAvailable", amountAvailable);
-    if (materials.length > 0) params.set("material", materials[0]);
-
-    const url = `/api/dishware/availability?${params.toString()}`;
-    const res = await fetch(url);
-    const data = await res.json() as Array<Record<string, unknown>>;
-    console.log(data);
-    setDishware(data);
-    setTotalPages(Math.ceil(data.length / unitsPerPage));
-    console.log("total pages:", Math.ceil(data.length / unitsPerPage));
-  }, [nameFilter, categoryFilter, amountAvailable, materials, searchParams]);
-
-    useEffect(() => {
-    const initializeFilters = async () => {
-        await fetchCategories();
-        await fetchMaterials();
-        
-        // Apply filters from query parameters
-        const category = searchParams.get("category");
-        if (category) {
-        setCategoryFilter(category);
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setCartThumbnails(data.map((d) => ({
+            id: d.id,
+            name: d.name,
+            primaryImageUrl: d.primaryImageUrl ?? null
+          })));
         }
-    };
-    
-    initializeFilters();
-    }, [searchParams, fetchCategories, fetchMaterials]);
+      })
+      .catch(() => setCartThumbnails([]));
+  }, [items]);
 
-    useEffect(() => {
-      const start = searchParams.get("start");
-      const end = searchParams.get("end");
-      if (start && end) fetchDishware();
-    }, [searchParams, fetchDishware]); 
+  // 4. PAGINATION LOGIC
   const startIndex = (currentPage - 1) * unitsPerPage;
-
-  const currentUnits = ((Array.isArray(dishware) ? dishware : []) as DishItem[])
+  const currentUnits = visibleItems
     .slice(startIndex, startIndex + unitsPerPage)
     .map((dish) => (
       <InventoryItems 
         key={dish.id} 
         dish={dish}
-        startDate={searchParams.get("start")}
-        endDate={searchParams.get("end")}
+        startDate={startDate}
+        endDate={endDate}
       />
     ));
-  
+
   return (
-    <main className="min-h-screen min-w-screen text-black flex flex-col"
-    style={{ backgroundImage: `url(${"/blueutensils.svg"})` }}>
-      {/* Green Banner */}
+    <main 
+      className="min-h-screen min-w-screen text-black flex flex-col"
+      style={{ backgroundImage: `url("/blueutensils.svg")`, backgroundAttachment: 'fixed' }}
+    >
+      {/* Banner */}
       <div className="bg-secondary px-8 py-4 flex items-center justify-between">
         <div className="flex items-center gap-6">
           <div>
             <p className="text-white text-xs">Borrowing</p>
             <span className="text-white text-lg font-medium">
-              {searchParams.get("start") && searchParams.get("end")
-                ? formatDateRange(searchParams.get("start")!, searchParams.get("end")!)
-                : "Select dates"}
+              {startDate && endDate ? formatDateRange(startDate, endDate) : "Select dates"}
             </span>
           </div>
-          <div className="flex flex-row justify-items-center gap-1">
-              <Link href="/user/borrow/dates" className="text-white font-lexend text-[14px] underline pl-3 pr-1 py-2 mt-3 hover:no-underline">Change Dates</Link>
-              <svg className="mt-5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 19 19" fill="none">
-                  <path d="M2.375 13.6562V16.625H5.34375L14.0996 7.86915L11.1308 4.9004L2.375 13.6562ZM16.3954 5.57332C16.4688 5.50008 16.527 5.41308 16.5668 5.31731C16.6065 5.22154 16.6269 5.11887 16.6269 5.01519C16.6269 4.91151 16.6065 4.80884 16.5668 4.71307C16.527 4.6173 16.4688 4.53031 16.3954 4.45707L14.5429 2.60457C14.4697 2.53117 14.3827 2.47295 14.2869 2.43322C14.1911 2.3935 14.0885 2.37305 13.9848 2.37305C13.8811 2.37305 13.7784 2.3935 13.6827 2.43322C13.5869 2.47295 13.4999 2.53117 13.4267 2.60457L11.9779 4.05331L14.9467 7.02207L16.3954 5.57332Z" fill="white"/>
-              </svg>
-          </div>
+          <Link href="/user/borrow/dates" className="hidden md:flex flex-row justify-center gap-2 text-white font-lexend text-[14px] underline pl-3 pr-1 py-2 mt-3 hover:no-underline">
+            Change Dates
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 19 19" fill="none">
+              <path d="M2.375 13.6562V16.625H5.34375L14.0996 7.86915L11.1308 4.9004L2.375 13.6562ZM16.3954 5.57332C16.4688 5.50008 16.527 5.41308 16.5668 5.31731C16.6065 5.22154 16.6269 5.11887 16.6269 5.01519C16.6269 4.91151 16.6065 4.80884 16.5668 4.71307C16.527 4.6173 16.4688 4.53031 16.3954 4.45707L14.5429 2.60457C14.4697 2.53117 14.3827 2.47295 14.2869 2.43322C14.1911 2.3935 14.0885 2.37305 13.9848 2.37305C13.8811 2.37305 13.7784 2.3935 13.6827 2.43322C13.5869 2.47295 13.4999 2.53117 13.4267 2.60457L11.9779 4.05331L14.9467 7.02207L16.3954 5.57332Z" fill="white"/>
+            </svg>
+          </Link>
         </div>
+
         <div className="flex items-center gap-4">
-          {/* Cart thumbnails - show item pictures when they have one; otherwise just the count */}
-          {totalItems > 0 && (() => {
-            const itemsWithPics = cartThumbnails.filter((d) => d.primaryImageUrl);
-            if (itemsWithPics.length === 0) {
-              return null; // No pictures: "N Items" text is the only indicator
-            }
-            return (
-              <div className="flex items-center gap-2">
-                {itemsWithPics.length > 3 ? (
-                  <span className="text-white font-bold text-sm bg-white/20 rounded-full w-8 h-8 flex items-center justify-center">+{totalItems}</span>
-                ) : (
-                  itemsWithPics.slice(0, 3).map((d) => (
-                    <Image
-                      key={d.id}
-                      src={d.primaryImageUrl!}
-                      alt={d.name}
-                      width={32}
-                      height={32}
-                      unoptimized
-                      className="w-8 h-8 object-cover rounded border border-white/50"
-                    />
-                  ))
-                )}
-              </div>
-            );
-          })()}
-          <span className="text-white text-lg font-medium">{totalItems} Items</span>
-          {/* <button
-            className="bg-white text-secondary font-semibold px-4 py-2 rounded-full hover:bg-gray-100"
-            onClick={() => router.push('/user/borrow/confirm')}
-          >
-            Confirm Borrow
-          </button> */}
+          <div className="hidden md:flex items-center gap-2">
+            {cartThumbnails.slice(0, 3).map((d) => (
+              <Image
+                key={d.id}
+                src={d.primaryImageUrl || "/placeholder.png"}
+                alt={d.name}
+                width={32}
+                height={32}
+                unoptimized
+                className="w-8 h-8 object-cover rounded border border-white/50"
+              />
+            ))}
+            {totalItemsCount > 3 && (
+              <span className="text-white font-bold text-sm bg-white/20 rounded-full w-8 h-8 flex items-center justify-center">+{totalItemsCount}</span>
+            )}
+          </div>
+          <span className="hidden lg:flex text-white text-lg font-medium">{totalItemsCount} Item(s)</span>
           <button
               onClick={() => router.push('/user/borrow/confirm')}
-              className={`height-[50px] border-2 px-4 pt-3 pb-2 font-display rounded-[10px] border border-black transition-colors ${totalItems > 0 ? "bg-accent-1 border-primary shadow-[4px_4px_0_0_#08455A] text-black" : "bg-gray-200 text-black"}`}
+              disabled={totalItemsCount === 0}
+              className={`h-[50px] border-2 px-4 pt-1 font-display rounded-[10px] transition-colors ${
+                totalItemsCount > 0 
+                ? "bg-accent-1 border-primary shadow-[4px_4px_0_0_#08455A] text-black" 
+                : "bg-gray-200 text-gray-500 border-gray-300 cursor-not-allowed"
+              }`}
           >
               Confirm Borrow
           </button>
         </div>
       </div>
-      {/* Search bar */}
-      <div className="px-[5vw] py-[4vh]" >
-        <div className="mb-8 mx-auto mx-w-xl w-full text-center">
-          <h1 className="font-display text-h1 text-black mb-6">Search Dishware</h1>
-          <div className="relative w-full">
-            <div className="flex items-center justify-center gap-4 mb-4">
-              <div className="relative w-1/2">
 
-                <input
-                  className="w-full px-6 py-4 pr-14 rounded-full border-2 border-gray-800 bg-white text-lg !shadow-[4px_4px_0_0_var(--primary)]"
-                  type="text"
-                  placeholder="Search dishware"
-                  value={nameFilter}
-                  onChange={(e) => setNameFilter(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      fetchDishware();
-                    }
-                  }}
-                />
-                <div className=" absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-accent-2 item-white rounded-full flex items-center justify-center shadow-[1px_1px_0_2px_#9E510B]"></div> 
-                <svg 
-                  xmlns="http://www.w3.org/2000/svg" 
-                  width="25" 
-                  height="25" 
-                  viewBox="0 0 24 24" 
-                  fill="none"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer"
-                  onClick={fetchDishware}
-                >
-                  <path d="M9.5 16C7.68333 16 6.146 15.3707 4.888 14.112C3.63 12.8533 3.00067 11.316 3 9.5C2.99933 7.684 3.62867 6.14667 4.888 4.888C6.14733 3.62933 7.68467 3 9.5 3C11.3153 3 12.853 3.62933 14.113 4.888C15.373 6.14667 16.002 7.684 16 9.5C16 10.2333 15.8833 10.925 15.65 11.575C15.4167 12.225 15.1 12.8 14.7 13.3L20.3 18.9C20.4833 19.0833 20.575 19.3167 20.575 19.6C20.575 19.8833 20.4833 20.1167 20.3 20.3C20.1167 20.4833 19.8833 20.575 19.6 20.575C19.3167 20.575 19.0833 20.4833 18.9 20.3L13.3 14.7C12.8 15.1 12.225 15.4167 11.575 15.65C10.925 15.8833 10.2333 16 9.5 16ZM9.5 14C10.75 14 11.8127 13.5627 12.688 12.688C13.5633 11.8133 14.0007 10.7507 14 9.5C13.9993 8.24933 13.562 7.187 12.688 6.313C11.814 5.439 10.7513 5.00133 9.5 5C8.24867 4.99867 7.18633 5.43633 6.313 6.313C5.43967 7.18967 5.002 8.252 5 9.5C4.998 10.748 5.43567 11.8107 6.313 12.688C7.19033 13.5653 8.25267 14.0027 9.5 14Z" fill="white"/>
-                </svg>
-              </div>
-            </div>
+      {/* Search Section */}
+      <div className="px-[5vw] py-[4vh]" >
+        <div className="mb-8 mx-auto w-full text-center max-w-2xl">
+          <h1 className="font-display text-5xl text-black mb-6">Search Dishware</h1>
+          <div className="relative">
+            <input
+              className="w-full px-6 py-4 pr-14 rounded-full border-2 border-gray-800 bg-white text-lg shadow-[4px_4px_0_0_#08455A]"
+              type="text"
+              placeholder="Search dishware"
+              value={nameFilter}
+              onChange={(e) => setNameFilter(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && fetchDishware()}
+            />
+            <button 
+              onClick={fetchDishware}
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-accent-2 rounded-full flex items-center justify-center shadow-[1px_1px_0_2px_#9E510B]"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            </button>
           </div>
         </div>
-        </div>
-
-      {/* Inventory items table */}
-      <div className="flex flex-col mx-[8vw] mb-[4vh] gap-[0.5vh]">
-        {currentUnits}
       </div>
 
-      {/* pagination */}
-      <div className="font-sans mb-[2vh] mt-[-3vh]">
-        <div className="flex items-start justify-center gap-4 text-lg select-none">
+      {/* Item List */}
+      <div className="flex flex-col mx-[8vw] mb-[4vh] gap-[2vh] min-h-[400px]">
+        {currentUnits.length > 0 ? currentUnits : (
+          <div className="text-center py-20 text-gray-500 font-medium">
+            No items available for these dates or matching your search.
+          </div>
+        )}
+      </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-6 pb-10">
           <button 
-            className="flex flex-col items-center gap-1 text-gray-400 hover:text-black disabled:text-gray-300 py-[0.6vh]" 
             disabled={currentPage === 1}
-            onClick={() => setCurrentPage(currentPage - 1)}
+            onClick={() => setCurrentPage(prev => prev - 1)}
+            className="flex flex-col items-center text-black disabled:text-gray-300 group"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
             </svg>
-            <span className="font-medium">Previous</span>
+            <span className="text-xs font-bold">PREV</span>
           </button>
 
-          <div className="flex items-center gap-3">
-            {numberOfPages.map((page) => (
+          <div className="flex gap-2">
+            {Array.from({ length: totalPages }, (_, i) => (
               <button 
-                key={page}
-                className={`px-3 py-1 rounded-md ${currentPage === page ? 'bg-black text-white' : 'text-black hover:underline'}`}
-                onClick={() => setCurrentPage(page)}
+                key={i + 1}
+                onClick={() => setCurrentPage(i + 1)}
+                className={`w-8 h-8 rounded-lg font-bold transition-colors ${currentPage === i + 1 ? 'bg-black text-white' : 'hover:bg-gray-200 text-black'}`}
               >
-                {page}
+                {i + 1}
               </button>
             ))}
           </div>
 
           <button 
-            className="flex flex-col items-center gap-1 text-black hover:underline disabled:text-gray-300 py-[0.6vh]"
             disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage(currentPage + 1)}
+            onClick={() => setCurrentPage(prev => prev + 1)}
+            className="flex flex-col items-center text-black disabled:text-gray-300 group"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
             </svg>
-            <span className="font-medium">Next</span>
+            <span className="text-xs font-bold">NEXT</span>
           </button>
         </div>
-      </div>
+      )}
     </main>
   );
 }

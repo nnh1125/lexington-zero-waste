@@ -13,6 +13,7 @@ type CartItemDetails = {
   quantity: number;
   unit: number;
   maxQuantity: number;
+  maxDisplayQuantity: number;
 };
 
 function formatDate(dateStr: string): string {
@@ -38,6 +39,7 @@ export default function ConfirmBorrowDetailsCard() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<CartItemDetails | null>(null);
+  
 
   const cartItemIds = Object.entries(items)
     .filter(([, qty]) => qty > 0)
@@ -77,9 +79,10 @@ export default function ConfirmBorrowDetailsCard() {
             quantity: items[d.id] ?? 0,
             unit: d.unit ?? 1,
             maxQuantity: Math.max(
-              1,
+              0,
               Math.floor((d.qtyAvailableForDates ?? 0) / (d.unit ?? 1))
             ),
+            maxDisplayQuantity: d.qtyAvailableForDates ?? 0,
           }))
         );
       })
@@ -129,18 +132,25 @@ export default function ConfirmBorrowDetailsCard() {
       alert(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
       setSubmitting(false);
-      router.push("../../user?confirmed=true");
+      router.push("/user?confirmed=borrow");
     }
   };
 
   const handleQuantityChange = (itemId: string, nextQuantity: number) => {
     const currentItem = cartItems.find((item) => item.id === itemId);
     const maxQuantity = currentItem?.maxQuantity ?? 1;
-    const clampedQuantity = Math.min(nextQuantity, maxQuantity);
+    const maxDisplayQuantity = currentItem?.maxDisplayQuantity ?? maxQuantity;
+    const unit = currentItem?.unit ?? 1;
+    const safeMaxQuantity = Math.floor(maxDisplayQuantity / unit);
+    const clampedQuantity = Math.min(nextQuantity, maxQuantity, safeMaxQuantity);
 
     if (nextQuantity <= 0) {
       removeItem(itemId);
       setCartItems((prev) => prev.filter((item) => item.id !== itemId));
+      return;
+    }
+
+    if (clampedQuantity <= 0) {
       return;
     }
 
@@ -153,12 +163,16 @@ export default function ConfirmBorrowDetailsCard() {
   };
 
   return (
-    <div className="min-h-screen w-screen flex bg-cover bg-center px-[100px] py-[50px] items-center justify-center"
-      style={{ backgroundImage: `url(${bg.src})` }}
+    <div
+      className="flex min-h-screen w-full overflow-x-hidden items-start justify-center bg-no-repeat px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10"
+      style={{
+        backgroundImage: `url(${bg.src})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center top",
+      }}
     >
-      <div className="font-sans text-ink-600 flex flex-col self-center w-[70vw] min-h-[60%] bg-white border-[2px] border-[#CCCECF] rounded-lg
-        shadow-[0_0_4px_0_rgba(17,21,22,0.25)] py-[3%] px-[7%] box-border gap-[15px]">
-        <h1 className="font-display text-btn text-[32px] leading-normal text-primary ">
+      <div className="mt-2 flex w-full min-w-0 max-w-[1180px] flex-col gap-4 rounded-lg border-[2px] border-[#CCCECF] bg-white px-5 py-6 font-sans text-ink-600 shadow-[0_0_4px_0_rgba(17,21,22,0.25)] sm:px-8 sm:py-8 lg:px-[7%] lg:py-[3%]">
+        <h1 className="font-display text-[28px] leading-tight text-primary sm:text-[32px]">
           Confirm Borrow Details
         </h1>
 
@@ -169,14 +183,14 @@ export default function ConfirmBorrowDetailsCard() {
         ) : cartItems.length === 0 ? (
           <p className="text-[#666A6C]">Your cart is empty. Add items to borrow.</p>
         ) : (
-          <div className="flex flex-col gap-[20px] w-full font-sans text-black text-[23px]">
+          <div className="flex w-full flex-col gap-4 font-sans text-[20px] text-black sm:gap-5 sm:text-[23px]">
             {cartItems.map((item) => (
               <ItemRow
                 key={item.id}
                 name={item.name}
                 qty={item.quantity * item.unit}
                 imgSrc={item.primaryImageUrl || ceramicplates.src}
-                canIncrement={item.quantity < item.maxQuantity}
+                canIncrement={(item.quantity * item.unit) < item.maxDisplayQuantity}
                 canDecrement={item.quantity > 1}
                 onIncrement={() => handleQuantityChange(item.id, item.quantity + 1)}
                 onDecrement={() => handleQuantityChange(item.id, item.quantity - 1)}
@@ -190,16 +204,16 @@ export default function ConfirmBorrowDetailsCard() {
 
         {startDate && endDate && (
           <>
-            <div className="flex flex-row justify-between w-full">
+            <div className="flex w-full flex-col gap-4 sm:flex-row sm:justify-between sm:gap-6">
               <div className="flex flex-col gap-[6px]">
                 <p className="font-sans text-[15px] text-[#666A6C] leading-none">Pick up</p>
-                <p className="font-sans font-normal text-[23px] text-blacks leading-none font-normal">
+                <p className="font-sans text-[18px] leading-tight text-black sm:text-[23px]">
                   {formatDate(startDate)} after 12:00 pm
                 </p>
               </div>
               <div className="flex flex-col gap-[6px]">
                 <p className="font-sans text-[15px] text-[#666A6C] leading-none">Return</p>
-                <p className="font-sans font-normal text-[23px] text-blacks leading-none font-normal">
+                <p className="font-sans text-[18px] leading-tight text-black sm:text-[23px]">
                   {formatDate(endDate)} before 12:00 pm
                 </p>
               </div>
@@ -211,7 +225,7 @@ export default function ConfirmBorrowDetailsCard() {
         {/* Delete confirmation modal */}
         {pendingDelete && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-            <div className="bg-white rounded-2xl shadow-xl flex flex-col items-center gap-6 px-12 py-10 min-w-[340px]">
+            <div className="mx-4 flex min-w-0 max-w-[92vw] flex-col items-center gap-6 rounded-2xl bg-white px-8 py-8 shadow-xl sm:min-w-[340px] sm:px-12 sm:py-10">
               <p className="font-display text-[22px] text-black font-semibold">Remove this item?</p>
               <img
                 src={pendingDelete.primaryImageUrl || ceramicplates.src}
@@ -241,17 +255,17 @@ export default function ConfirmBorrowDetailsCard() {
           </div>
         )}
 
-        <div className="mt-[1.5vh] flex flex-col gap-[3.2vh] w-full h-[865px]">
+        <div className="mt-2 flex w-full flex-col gap-8">
           <section className="flex flex-col gap-[0.8vh]">
-            <h3 className="text-[32px] leading-none font-display text-primary font-medium">
+            <h3 className="font-display text-[24px] font-medium leading-tight text-primary sm:text-[28px] lg:text-[32px]">
               Borrower Responsibilities
             </h3>
-            <p className="text-[23px] leading-[1.2] font-sans font-normal text-black">
+            <p className="font-sans text-[17px] font-normal leading-[1.3] text-black sm:text-[20px] lg:text-[23px]">
               Every Borrower is responsible for the safekeeping, cleanliness, and
               timely return of all borrowed items. To that end, every borrower
               shall:
             </p>
-            <ol className="list-decimal space-y-[0.2vh] pl-[1.35vw] text-[23px] leading-[1.2] font-sans">
+            <ol className="list-decimal space-y-1 pl-6 font-sans text-[17px] leading-[1.3] text-black sm:text-[20px] lg:text-[23px]">
               <li>Handle all items carefully to avoid damage or loss.</li>
               <li>
                 Pick up and return each item borrowed in the allotted timeframe.
@@ -275,11 +289,11 @@ export default function ConfirmBorrowDetailsCard() {
           </section>
 
           <section className="flex flex-col gap-[0.35vh]">
-            <h3  className="text-[32px] leading-none font-display text-primary font-medium">
+            <h3  className="font-display text-[24px] font-medium leading-tight text-primary sm:text-[28px] lg:text-[32px]">
               Handling and Use of LexShareWare Items
             </h3>
-            <p className="text-[23px] leading-[1.2] font-sans font-normal text-black">The Borrower shall:</p>
-            <ol  className="list-decimal space-y-[0.2vh] pl-[1.35vw] text-[23px] leading-[1.2] font-sans text-black">
+            <p className="font-sans text-[17px] font-normal leading-[1.3] text-black sm:text-[20px] lg:text-[23px]">The Borrower shall:</p>
+            <ol  className="list-decimal space-y-1 pl-6 font-sans text-[17px] leading-[1.3] text-black sm:text-[20px] lg:text-[23px]">
               <li>Handle all items carefully to avoid chips, cracks, or loss.</li>
               <li>
                 Not leave borrowed items unattended or mix with personal or other
@@ -297,11 +311,11 @@ export default function ConfirmBorrowDetailsCard() {
 
 
           <section className="flex flex-col gap-[0.35vh]">
-            <h3 className="text-[32px] leading-none font-display text-primary font-medium">
+            <h3 className="font-display text-[24px] font-medium leading-tight text-primary sm:text-[28px] lg:text-[32px]">
               Cleaning and Returning of LexShareWare Items
             </h3>
-            <p className="text-[23px] leading-[1.2] font-sans font-normal text-black">The Borrower shall:</p>
-            <ol  className="list-decimal space-y-[0.2vh] pl-[1.35vw] text-[23px] leading-[1.2] font-sans text-black">
+            <p className="font-sans text-[17px] font-normal leading-[1.3] text-black sm:text-[20px] lg:text-[23px]">The Borrower shall:</p>
+            <ol  className="list-decimal space-y-1 pl-6 font-sans text-[17px] leading-[1.3] text-black sm:text-[20px] lg:text-[23px]">
               <li>Wash and dry all dishware and utensils in a dishwasher.</li>
               <li>
                 Wash other items in a sink or washing machine as appropriate.
@@ -317,17 +331,17 @@ export default function ConfirmBorrowDetailsCard() {
         </div>
        <div className="w-full h-[1px] bg-[#CCCECF]" />
 
-        <div className="flex flex-row gap-[1vw] self-end">
+        <div className="flex w-full flex-col-reverse gap-3 sm:self-end sm:w-auto sm:flex-row sm:gap-4">
           <button
             onClick={() => router.push(startHref)}
-            className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-primary rounded-[50px] bg-white border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[3vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
+            className="flex min-h-[52px] w-full items-center justify-center rounded-[50px] border-[2px] border-primary bg-white px-8 py-3 text-center font-display text-[1rem] text-primary shadow-[4px_4px_0_0_#08455A] disabled:opacity-50 sm:min-w-[180px] sm:w-auto"
           >
             Back
           </button>
           <button
             onClick={handleConfirm}
             disabled={submitting || cartItems.length === 0 || !startDate || !endDate}
-            className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-primary rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[3vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
+            className="flex min-h-[52px] w-full items-center justify-center rounded-[50px] border-[2px] border-primary bg-accent-1 px-8 py-3 text-center font-display text-[1rem] text-primary shadow-[4px_4px_0_0_#08455A] disabled:opacity-50 sm:min-w-[180px] sm:w-auto"
           >
             {submitting ? "Submitting..." : "Confirm"}
           </button>
@@ -357,24 +371,24 @@ function ItemRow({
   onDelete: () => void;
 }) {
   return (
-    <div className="flex flex-row items-center justify-between gap-[20px] px-[10px]">
+    <div className="flex flex-col gap-3 px-2 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-[10px]">
       {/* left part (image and name) */}
-      <div className="flex flex-row items-center gap-[16px]">
+      <div className="flex min-w-0 flex-row items-center gap-4">
         <img
-          className="w-[3vw] h-[3vw] border border-[#CCCECF] rounded-[8px] shadow-[0_0_4px_0_#CCCECF] object-cover"
+          className="h-16 w-16 rounded-[8px] border border-[#CCCECF] object-cover shadow-[0_0_4px_0_#CCCECF] sm:h-[3vw] sm:w-[3vw] sm:min-h-[48px] sm:min-w-[48px]"
           src={imgSrc}
           alt={name}
         />
-        <p className="flex font-sans text-[23px] text-black justify-self-center"> {name} </p>
+        <p className="min-w-0 font-sans text-[20px] text-black sm:text-[23px]">{name}</p>
       </div>
       {/* Right part (quantity and delete) */}
-      <div className="flex flex-row justify-center items-center gap-[15px]">
+      <div className="flex flex-row items-center justify-end gap-4">
         <div className="flex h-[49px] items-center gap-[10px] rounded-[10px] border-[2px] border-[#CCCECF] px-[10px]">
           <button
             type="button"
             onClick={onDecrement}
             disabled={!canDecrement}
-            className="font-sans text-[23px] leading-none text-[#808587] hover:opacity-70 transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
+            className="font-sans text-[23px] leading-none text-[#808587] transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
             aria-label={`Decrease quantity of ${name}`}
           >
             -
@@ -384,7 +398,7 @@ function ItemRow({
             type="button"
             onClick={onIncrement}
             disabled={!canIncrement}
-            className="font-sans text-[28px] leading-none text-black hover:opacity-70 transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
+            className="font-sans text-[28px] leading-none text-black transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
             aria-label={`Increase quantity of ${name}`}
           >
             +

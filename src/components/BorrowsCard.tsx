@@ -4,8 +4,8 @@ import React from "react";
 import Link from "next/link";
 
 export type BorrowItem = {
-  id: string;        // The ID of the join record (BorrowItem)
-  dishwareId: string; // The ID of the actual Dishware item for the URL
+  id: string;
+  dishwareId: string;
   name: string;
   qty: number;
   imageUrl?: string;
@@ -22,6 +22,11 @@ export type BorrowRecord = {
   items: BorrowItem[];
   purpose: string;
   adminNotes: string;
+  // --- NEW FIELDS ---
+  returnIsClean: boolean;
+  returnHasIssues: boolean;
+  cleanNotes: string;
+  damagedNotes: string;
 };
 
 type Props = {
@@ -43,56 +48,46 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
       className="
         flex flex-col items-start
         mx-auto
-        w-[85vw] min-h-[25vh]
-        bg-white border-[0.1vw] border-black rounded-[1vw]
-        px-[1.8vw] py-[2vh] gap-[0.6vw] box-border
-        
+        w-full sm:w-[85vw] min-h-[25vh]
+        bg-white border border-black rounded-xl sm:rounded-[1vw]
+        px-4 sm:px-[1.8vw] py-[2vh] gap-2 sm:gap-[0.6vw] box-border
       "
     >
       {/* TOP ROW */}
-      <div className="flex flex-row items-start justify-between w-full">
-        {/* Left: name + status + dates */}
-        <div className="flex flex-col gap-[0.3vw]">
-          <div className="flex flex-row items-center gap-[0.7vw]">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between w-full gap-3 sm:gap-0">
+        <div className="flex flex-col gap-1 sm:gap-[0.3vw]">
+          <div className="flex flex-row items-center gap-2 sm:gap-[0.7vw] flex-wrap">
             <h2 className="font-display text-[28px] leading-none text-black">
               {borrow.borrowerName}
             </h2>
-            <span className={`font-lexend text-[14px] px-[1vw] py-[0.5vh] rounded-[40vw] ${pill}`}>
+            <span className={`font-lexend text-[14px] px-3 sm:px-[1vw] py-[0.5vh] rounded-full ${pill}`}>
               {{ active: "Active", approved: "Approved", returned: "Returned", completed: "Completed" }[borrow.status]}
             </span>
           </div>
 
-          <div className="flex flex-row gap-[0.9vw] font-lexend text-[14px] text-[#2C3538]">
-            <p>
-              Borrowed: <span className="font-normal">{borrow.borrowedDateText}</span>
-            </p>
-            <p>
-              Returned: <span className="font-normal">{borrow.returnedDateText}</span>
-            </p>
+          <div className="flex flex-row gap-3 sm:gap-[0.9vw] font-lexend text-[14px] text-[#2C3538] flex-wrap">
+            <p>Borrowed: <span className="font-normal">{borrow.borrowedDateText}</span></p>
+            <p>Returned: <span className="font-normal">{borrow.returnedDateText}</span></p>
           </div>
         </div>
 
-        {/* Middle: email */}
-        <div className="flex flex-col items-center mt-[0.1vw]">
-          <p className="font-lexend text-[12px] text-[#666A6C] leading-none">Email (preferred)</p>
-          <p className="font-lexend font-semibold text-[14px] text-black mt-[0.4vh]">
-            {borrow.email}
-          </p>
+        {/* Email + Phone: side-by-side on mobile, separate items on desktop */}
+        <div className="flex flex-row gap-6 sm:contents">
+          <div className="flex flex-col items-start sm:items-center sm:mt-[0.1vw]">
+            <p className="font-lexend text-[12px] text-[#666A6C] leading-none">Email (preferred)</p>
+            <p className="font-lexend font-semibold text-[14px] text-black mt-[0.4vh] break-all">{borrow.email}</p>
+          </div>
+
+          <div className="flex flex-col items-start sm:items-center sm:mt-[0.1vh]">
+            <p className="font-lexend text-[12px] text-[#666A6C] leading-none">Phone</p>
+            <p className="font-lexend font-semibold text-[14px] text-black mt-[0.4vh]">{borrow.phone || '—'}</p>
+          </div>
         </div>
 
-        {/* Middle: phone */}
-        <div className="flex flex-col items-center mt-[0.1vh]">
-          <p className="font-lexend text-[12px] text-[#666A6C] leading-none">Phone</p>
-          <p className="font-lexend font-semibold text-[14px] text-black mt-[0.4vh]">
-            {borrow.phone || '—'}
-          </p>
-        </div>
-
-        {/* Right: edit */}
         <button
           type="button"
           onClick={() => onEdit?.(borrow)}
-          className="flex flex-row items-center gap-[0.5vw] border-[0.1vw] border-secondary text-secondary rounded-[100vw] px-[1.1vw] py-[0.9vh] shadow-[2px_2px_0_0_#0B6B57] hover:bg-[#F3FAF8] transition-colors"
+          className="self-start flex flex-row items-center gap-2 sm:gap-[0.5vw] border border-secondary text-secondary rounded-full px-4 sm:px-[1.1vw] py-[0.9vh] shadow-[2px_2px_0_0_#0B6B57] hover:bg-[#F3FAF8] transition-colors"
         >
           <span className="font-lexend font-normal text-[16px]">Edit</span>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -101,24 +96,17 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
         </button>
       </div>
 
-      {/* Divider */}
       <div className="w-full h-[1px] bg-[#CCCECF] my-[1vh]" />
 
       {/* BOTTOM ROW */}
-      <div className="flex flex-row w-full flex-grow">
+      <div className="flex flex-col sm:flex-row w-full flex-grow gap-3 sm:gap-0">
         {/* Left: items */}
-        <div className="flex flex-col gap-[1vw] w-[48%] pr-[2vw]">
+        <div className="flex flex-col gap-3 sm:gap-[1vw] w-full sm:w-[48%] sm:pr-[2vw]">
           {borrow.items.map((it) => (
-            <div key={it.id} className="flex flex-row items-center gap-[12px]">
-              <div className="w-[1.8vw] h-[3.2vh] min-w-[32px] min-h-[32px] rounded-[6px] border border-[#CCCECF] overflow-hidden bg-white">
-                <img
-                  src={it.imageUrl || "/ceramic_plates.png"}
-                  alt={it.name}
-                  className="w-full h-full object-cover"
-                />
+            <div key={it.id} className="flex flex-row items-center gap-3">
+              <div className="w-8 h-8 min-w-[32px] min-h-[32px] rounded-[6px] border border-[#CCCECF] overflow-hidden bg-white shrink-0">
+                <img src={it.imageUrl || "/ceramic_plates.png"} alt={it.name} className="w-full h-full object-cover" />
               </div>
-
-              {/* CLICKABLE LINK TO ITEM VIEW */}
               <Link
                 href={`/admin/inventory/${it.dishwareId}/view`}
                 className="font-lexend text-[18px] text-black hover:text-secondary hover:underline transition-all"
@@ -129,22 +117,32 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
           ))}
         </div>
 
-        {/* Vertical divider */}
-        <div className="w-[1px] bg-[#CCCECF]" />
+        {/* Horizontal divider on mobile */}
+        <div className="block sm:hidden w-full h-[1px] bg-[#CCCECF]" />
+        {/* Vertical divider on desktop */}
+        <div className="hidden sm:block w-[1px] bg-[#CCCECF]" />
 
-        {/* Right: purpose + admin notes */}
-        <div className="flex flex-col gap-[0.9vw] w-[52%] pl-[1.5vw]">
+        {/* Right: purpose + admin notes + clean/damage notes */}
+        <div className="grid grid-cols-2 gap-x-4 sm:gap-x-[1.5vw] gap-y-3 sm:gap-y-[0.9vw] w-full sm:w-[52%] sm:pl-[1.5vw]">
           <div>
             <p className="font-lexend text-[12px] text-[#666A6C]">Purpose</p>
-            <p className="font-lexend font-semibold text-[14px] text-black mt-[0.3vw]">
-              {borrow.purpose || "—"}
-            </p>
+            <p className="font-lexend font-semibold text-[14px] text-black mt-1">{borrow.purpose || "—"}</p>
           </div>
 
           <div>
             <p className="font-lexend text-[12px] text-[#666A6C]">Admin notes</p>
-            <p className="font-lexend font-semibold text-[14px] text-black mt-[0.3vw]">
-              {borrow.adminNotes || "—"}
+            <p className="font-lexend font-semibold text-[14px] text-black mt-1">{borrow.adminNotes || "—"}</p>
+          </div>
+
+          <div>
+            <p className="font-lexend text-[12px] text-[#666A6C]">Cleanliness Notes</p>
+            <p className="font-lexend font-semibold text-[14px] text-black mt-1">{borrow.cleanNotes || "—"}</p>
+          </div>
+
+          <div>
+            <p className="font-lexend text-[12px] text-[#666A6C]">Damage Notes</p>
+            <p className={`font-lexend font-semibold text-[14px] mt-1 ${borrow.damagedNotes && borrow.damagedNotes !== "—" ? "text-red-500" : "text-black"}`}>
+              {borrow.damagedNotes || "—"}
             </p>
           </div>
         </div>

@@ -76,11 +76,11 @@ export async function GET(req: NextRequest) {
       })
     );
 
-    let filtered = results;
+    let filtered = results.filter((r) => (r.qtyAvailableForDates ?? 0) > 0);
     if (amountAvailableStr) {
       const minAmount = parseInt(amountAvailableStr, 10);
       if (!isNaN(minAmount)) {
-        filtered = results.filter((r) => (r.qtyAvailableForDates ?? 0) >= minAmount);
+        filtered = filtered.filter((r) => (r.qtyAvailableForDates ?? 0) >= minAmount);
       }
     }
 

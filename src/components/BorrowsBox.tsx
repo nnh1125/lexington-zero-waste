@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import checkIcon from "@/assets/check.svg";
+import { useMediaQuery } from 'react-responsive';
 
 type ItemType = {
   dishwareId: string;
@@ -35,6 +36,8 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, sta
   const isOverdue = returnDueDate < now && status === "active";
   const showCheckmark = status === "active";
 
+  const isMobile = useMediaQuery({ query: '(max-width: 768px)' });
+
   async function cancelBorrow() {
     try {
       const res = await fetch(`/api/borrows/${borrowId}/cancel`, { method: "POST" });
@@ -57,8 +60,8 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, sta
         style={{ boxShadow: "0 0 4px 0 #CCCECF" }}
       >
         {/* DATES + BUTTON SECTION */}
-        <div className="flex justify-between items-start mb-6">
-          <div className="grid grid-cols-2 gap-4 w-full">
+        <div className={isMobile ? "flex flex-col justify-between items-start" : "flex justify-between items-start mb-6"}>
+          <div className={isMobile ? "w-full flex justify-between" : "grid grid-cols-2 gap-4 w-full"}>
             <div>
               <p className="text-sm text-gray-600 font-sans mb-1">Pick up after 12pm</p>
               <p className="text-2xl font-Rokkit font-semibold">
@@ -80,7 +83,7 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, sta
             </div>
           </div>
 
-          <div className="ml-6">
+          <div className={isMobile ? "w-full flex justify-center mt-6 mb-6" : "ml-6"}>
             {status === "active" ? (
               <button
                 onClick={() => router.push(`/user/return/confirm/${borrowId}`)}

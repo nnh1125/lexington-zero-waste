@@ -89,6 +89,7 @@ export default function Page() {
             alert("Failed to connect to the server.");
         } finally {
             setLoading(false);
+            router.push("/user?confirmed=return"); 
         }
     };
 
@@ -96,20 +97,20 @@ export default function Page() {
 
     return (
         <main
-            className="min-h-screen min-w-screen items-center justify-center p-8 text-black flex flex-col px-[6vw] py-[4vh]"
+            className="flex min-h-screen w-full items-center justify-center px-4 py-6 text-black sm:px-6 sm:py-8 lg:px-[6vw] lg:py-[4vh]"
             style={{
                 backgroundImage: `url(${bg.src})`,
-                backgroundSize: "auto 110%",
+                backgroundSize: "cover",
                 backgroundPosition: "center",
                 backgroundRepeat: "no-repeat",
             }}
         >
-            <div className="bg-white rounded-3xl shadow-lg max-w-6xl w-full p-12">
-                <h1 className="text-3xl text-secondary font-display">
+            <div className="w-full max-w-6xl rounded-3xl bg-white p-6 shadow-lg sm:p-8 lg:p-12">
+                <h1 className="font-display text-[30px] text-secondary sm:text-3xl">
                     Confirm Return
                 </h1>
 
-                <p className="text-black mb-8 font-sans">
+                <p className="mb-8 font-sans text-black">
                     Please complete this form after you have returned your items in person.
                 </p>
 
@@ -138,11 +139,11 @@ export default function Page() {
 
                 {/* Question 1 */}
                 <div className="mb-8">
-                    <label className="text-lg font-bold mb-4 block">
+                    <label className="mb-4 block text-lg font-bold">
                         Are any items missing or damaged?
                         <span className="text-red-500">*</span>
                     </label>
-                    <div className="flex-col space-x-4">
+                    <div className="flex flex-col gap-3">
                         <label className="flex items-center gap-3 cursor-pointer">
                             <input
                                 type="radio"
@@ -157,7 +158,7 @@ export default function Page() {
                                 value={issuesDescription}
                                 onChange={(e) => setIssuesDescription(e.target.value)}
                                 placeholder="Add description"
-                                className="w-[19vw] h-[8vh] rounded-[0.5vw] border-2 border-gray-300 mt-[0.5vh] p-3 resize-none"
+                                className="mt-1 min-h-[110px] w-full max-w-[420px] rounded-xl border-2 border-gray-300 p-3 resize-none"
                             />
                         )}
                         <label className="flex items-center gap-3 cursor-pointer">
@@ -174,11 +175,11 @@ export default function Page() {
 
                 {/* Question 2 */}
                 <div className="mb-10">
-                    <label className="text-lg font-bold mb-4 block">
+                    <label className="mb-4 block text-lg font-bold">
                         Have you thoroughly cleaned all items and are they ready for their next use?
                         <span className="text-red-500">*</span>
                     </label>
-                    <div className="flex-col space-x-4">
+                    <div className="flex flex-col gap-3">
                         <label className="flex items-center gap-3 cursor-pointer">
                             <input
                                 type="radio"
@@ -202,17 +203,17 @@ export default function Page() {
                                 value={cleaningDescription}
                                 onChange={(e) => setCleaningDescription(e.target.value)}
                                 placeholder="Add description"
-                                className="w-[19vw] h-[8vh] rounded-[0.5vw] border-2 border-gray-300 p-3 mt-[0.5vh] resize-none"
+                                className="mt-1 min-h-[110px] w-full max-w-[420px] rounded-xl border-2 border-gray-300 p-3 resize-none"
                             />
                         )}
                     </div>
                 </div>
 
                 {/* Buttons */}
-                <div className="flex justify-end gap-10 mt-8 text-2xl">
+                <div className="mt-8 flex flex-col-reverse gap-4 text-2xl sm:flex-row sm:justify-end sm:gap-6">
                     <button
                         onClick={() => router.back()}
-                        className="bg-white font-display text-primary rounded-[50px] border-[3px] max-w-[250px] w-full p-[15px] border-[4px_4px_0_0_#2C3538] cursor-pointer shadow-[4px_4px_0_0_#2C3538]"
+                        className="w-full rounded-[50px] border-[3px] bg-white p-[15px] font-display text-primary shadow-[4px_4px_0_0_#2C3538] sm:max-w-[250px]"
                     >
                         Back
                     </button>
@@ -220,7 +221,7 @@ export default function Page() {
                     <button
                         onClick={handleSubmit}
                         disabled={loading}
-                        className="bg-accent-1 items-center gap-2 font-display text-primary rounded-[50px] border-[2px] border-[3px] max-w-[250px] w-full border-[4px_4px_0_0_#2C3538] shadow-[4px_4px_0_0_#2C3538] cursor-pointer transition-colors"
+                        className="w-full rounded-[50px] border-[3px] bg-accent-1 font-display text-primary shadow-[4px_4px_0_0_#2C3538] transition-colors sm:max-w-[250px]"
                     >
                         {loading ? "Submitting..." : "Confirm"}
                     </button>

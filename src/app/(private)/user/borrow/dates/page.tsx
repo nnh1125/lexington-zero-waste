@@ -5,6 +5,7 @@ import { useEffect, useState, useRef } from "react";
 import { ChevronDown } from "lucide-react";
 import bg from '../../../../(public)/home_bg.png';
 import { useRouter } from "next/navigation";
+import { useMediaQuery } from "react-responsive";
 
 const DURATION_OPTIONS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 
@@ -15,6 +16,8 @@ export default function UserHome() {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const router = useRouter();
+    const isMobile = useMediaQuery({ query: '(max-width: 1050px)' });
+    const stackDates = useMediaQuery({ query: '(max-width: 475px)' });
 
     useEffect(() => {
         function handleClickOutside(e: MouseEvent) {
@@ -107,7 +110,7 @@ export default function UserHome() {
                 <div
                     className="flex flex-col justify-around gap-[20px] min-h-screen bg-neutral-light text-primary bg-cover items-center"
                     style={{ backgroundImage: `url(${bg.src})` }}>
-                    <div className="bg-white rounded-2xl shadow-xl p-10 flex flex-col items-center w-[1228px]"
+                    <div className="bg-white rounded-2xl shadow-xl p-10 flex flex-col items-center w-[80%]"
                         style={{ boxShadow: "0px 0px 4px 0px rgba(0,0,0,0.25)" }}>
                         <div className="flex flex-col justify-around px-[10%] items-center gap-4 w-[100%] m-0 p-0">
                             <div className="w-[100%]">
@@ -118,7 +121,7 @@ export default function UserHome() {
                                 <div className = "text-help w-[50%] mb-4">
                                     <div className = "grid w-[257px] max-w-[100%]">
                                         <p className="text-help w-[50%] mb-2">Duration</p>
-                                        <div className="flex flex-row gap-2 items-center">
+                                        <div className={"flex flex-row gap-2 items-center"}>
                                             <div className="relative" ref={dropdownRef}>
                                                 <button
                                                     type="button"
@@ -151,19 +154,19 @@ export default function UserHome() {
                                     </div>
                                 </div>
 
-                                <div className ="flex flex-row justify-between w-[100%]">
+                                <div className = { isMobile ? "flex flex-col justify-between w-[100%]" : "flex flex-row justify-between w-[100%]"}>
                                     
-                                    <div className = "grid w-[50%]">
+                                    <div className = {"flex flex-col w-[100%]"}>
                                         <p className="text-help mb-2">Pick Up</p>
-                                        <div className ="flex flex-row justify-between w-[100%] items-end">
+                                        <div className = {stackDates ? "flex flex-col items-start w-[100%] max-w-[450px] min-w-[250px] items-end" : "flex flex-row justify-between w-[100%] max-w-[450px] min-w-[250px] items-end"}>
                                             <input type="date" min={getTodayString()} onChange={(e) => setPickupDate(e.target.value)} className = "text-sub border-2 border-gray-300 h-[100%] w-[50%] rounded-[10px] uppercase"></input>
                                             <p className="text-sub w-[45%] pb-2.5">after 12pm</p>
                                         </div>    
                                     </div>
                                     
-                                    <div className = "grid w-[50%]">
+                                    <div className = "flex flex-col w-[100%]">
                                         <p className="text-help mb-2">Return</p>
-                                        <div className ="flex flex-row gap-[10px] justify-between w-[100%] items-end">
+                                        <div className ={stackDates ? "flex flex-col gap-[10px] items-start w-[100%] items-end" : "flex flex-row gap-[10px] justify-between w-[100%] items-end"}>
                                             <div id="returnDate" className = "text-sub h-[100%] w-[50%] rounded-[10px]">{getReturnDate() || 'MM/DD/YYYY'}</div>
                                             <p className="text-sub w-[100%] pb-2.5">before 12pm</p>
                                         </div>    
@@ -171,11 +174,11 @@ export default function UserHome() {
                                 </div>
                             </div>
                             
-                            <div className="flex flex-col w-[100%] items-end">
+                            <div className= {isMobile ? "flex flex-col w-[100%] items-center" : "flex flex-col w-[100%] items-end"}>
                                 {(pickupDate != '') ? (
                                     <button
                                     onClick={handleSearchDetails}
-                                    className="flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-[var(--accent-1)] hover:bg-[var(--secondary-1)] hover:text-white"
+                                    className="flex py-4 px-4 w-[50%] min-w-[200px] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-[var(--accent-1)] hover:bg-[var(--secondary-1)] hover:text-white"
                                     style={{
                                         boxShadow: "5px 5px 0 var(--neutral-dark)" 
                                     }}
@@ -183,7 +186,7 @@ export default function UserHome() {
                                 
                                 Continue
                                 </button>) : (<button
-                                className="flex py-4 px-4 w-[50%] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-[#E5E6E7]"
+                                className="flex py-4 px-4 w-[50%] min-w-[200px] h-[69px] justify-center rounded-full border-2 border-primary text-btn text-primary bg-[#E5E6E7]"
                                 style={{
                                     boxShadow: "5px 5px 0 var(--neutral-dark)" 
                                 }}
