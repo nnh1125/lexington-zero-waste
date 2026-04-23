@@ -14,24 +14,28 @@ export default async function UserLayout({ children }: { children: React.ReactNo
     : user?.username?.[0]?.toUpperCase() || "U";
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
       <Header 
         titleColor='var(--secondary-1)' 
         headerColor="#FFF"
         homeHref="/user"
         rightContent={
-        <div className="flex w-full justify-between items-center gap-[1vw] min-w-0">
-          <nav className="hidden lg:flex gap-[6vw] items-center justify-self-start justify-center text-nav text-primary leading-none min-h-12 pl-[10vw]">
-            <Link href="/user/borrow/dates" className="py-2 hover:text-secondary transition-colors">
+          <div className="shrink-0">
+            <UserMenu userName={userName} initials={initials} />
+          </div>
+        }
+        bottomContent={
+          <nav className="flex w-full min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-2 text-nav text-primary leading-none md:w-auto md:flex-nowrap md:gap-x-4 lg:gap-6">
+            <Link href="/user/borrow/dates" className="px-2 py-1 text-center transition-colors hover:text-secondary sm:px-3 sm:py-2 lg:px-6">
               Borrow
             </Link>
-            <Link href="/user/return" className="py-2 hover:text-secondary transition-colors">
+            <Link href="/user/return" className="px-2 py-1 text-center transition-colors hover:text-secondary sm:px-3 sm:py-2 lg:px-6">
               Return
             </Link>
-            <Link href="/user/borrow-history" className="py-2 hover:text-secondary transition-colors">
+            <Link href="/user/borrow-history" className="px-2 py-1 text-center transition-colors hover:text-secondary sm:px-3 sm:py-2 lg:px-6">
               History
             </Link>
-            <Link href="/user/information" className="py-2 hover:text-secondary transition-colors">
+            <Link href="/user/information" className="px-2 py-1 text-center transition-colors hover:text-secondary sm:px-3 sm:py-2 lg:px-6">
               Information
             </Link>
           </nav>
@@ -42,7 +46,7 @@ export default async function UserLayout({ children }: { children: React.ReactNo
               
         }
       />
-      <div className="space-y-4">{children}</div>
+      <div className="relative z-0 space-y-4 overflow-x-hidden">{children}</div>
     </div>
   );
 }

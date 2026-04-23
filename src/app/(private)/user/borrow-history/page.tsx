@@ -47,10 +47,10 @@ export default async function Page() {
   );
 
   return (
-    <main className="min-h-screen min-w-screen p-8 bg-white flex flex-col pt-[50px] px-[100px] pb-[50px] gap-[30px]">
+    <main className="flex min-h-screen w-full flex-col gap-8 bg-white px-4 pb-10 pt-10 sm:px-6 md:px-10 lg:px-[100px] lg:pb-[50px] lg:pt-[50px]">
 
       {/* ================= CURRENT BORROWS ================= */}
-      <h1 className="mb-3 text-[40px] font-display text-primary font-Rokkit font-medium text-center md:text-left">
+      <h1 className="mb-3 text-center font-display text-[32px] font-medium text-primary md:text-left md:text-[40px]">
         Currently Borrowed
       </h1>
 
@@ -65,7 +65,7 @@ export default async function Page() {
       <div className="w-full border-t border-gray-300 my-1" />
 
       {/* ================= PAST BORROWS ================= */}
-      <h1 className="mb-3 text-[40px] font-display text-primary font-Rokkit font-medium text-center md:text-left">
+      <h1 className="mb-3 text-center font-display text-[32px] font-medium text-primary md:text-left md:text-[40px]">
         Previously Borrowed
       </h1>
 
@@ -102,15 +102,15 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
     >
       {/* ================= CURRENT BORROW LAYOUT ================= */}
       {isCurrent ? (
-        <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-6 gap-4">
+        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           
           {/* LEFT SIDE */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+          <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <p className="text-sm text-gray-600 font-sans mb-1">
                 Pick up after 12pm
               </p>
-              <p className="text-2xl font-Rokkit font-semibold">
+              <p className="text-xl font-Rokkit font-semibold sm:text-2xl">
                 {pickupDate.toLocaleDateString("en-US", {
                   month: "long",
                   day: "numeric",
@@ -127,7 +127,7 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
               <p className="text-sm text-gray font-sans mb-1">
                 Return before 12pm
               </p>
-              <p className="text-2xl font-sans font-semibold">
+              <p className="text-xl font-sans font-semibold sm:text-2xl">
                 {returnDueDate.toLocaleDateString("en-US", {
                   month: "long",
                   day: "numeric",
@@ -144,11 +144,11 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
           </div>
 
           {/* RIGHT SIDE BUTTON — STATUS ONLY */}
-          <div className="ml-0 md:ml-6">
+          <div className="ml-0 w-full md:ml-6 md:w-auto">
             {borrow.status === "active" && (
               <Link
                 href={`/user/return/confirm/${borrow.id}`}
-                className="inline-flex items-center justify-center text-white font-display h-[59px] w-full md:w-[263px] rounded-[50px] bg-[#037C57] text-2xl hover:bg-[#1E4A21] transition-colors"
+                className="inline-flex h-[59px] w-full items-center justify-center rounded-[50px] bg-[#037C57] text-center font-display text-xl text-white transition-colors hover:bg-[#1E4A21] md:w-[263px] md:text-2xl"
                 style={{
                   border: "2px solid #08455A",
                   boxShadow: "4px 4px 0 0 #08455A",
@@ -166,7 +166,7 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
       ) : (
         /* ================= PAST BORROW ================= */
         <div className="mb-6">
-          <p className="text-2xl font-sans font-semibold">
+          <p className="text-xl font-sans font-semibold sm:text-2xl">
             {pickupDate.toLocaleDateString("en-US", {
               month: "long",
               day: "numeric",
@@ -205,7 +205,7 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
                 <Link
                     key={item.dishwareId}
                     href={`/user/borrow/items/${item.dishwareId}`}
-                    className="font-sans font-semibold underline text-[23px] pb-2 w-fit"
+                    className="w-fit pb-2 font-sans text-[18px] font-semibold underline sm:text-[23px]"
                   >
                      {item.dishware?.name || "Item"} x {item.qtyRequested}
                 </Link>

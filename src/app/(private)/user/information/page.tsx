@@ -182,12 +182,12 @@ function ContentList({
 export default function Information() {
   return (
     <main
-      className="flex min-h-screen w-screen flex-col items-center bg-cover bg-center py-[4vh]"
+      className="flex min-h-screen w-full flex-col items-center bg-cover bg-center px-4 py-6 sm:px-6 sm:py-[4vh]"
       style={{ backgroundImage: `url(${bg.src})` }}
     >
-      <div className="w-[88%] max-w-[1120px] rounded-[20px] border border-[#C7D3CC] bg-white px-[4vw] py-[4vh] shadow-[0_0_4px_rgba(17,21,22,0.18)]">
-        <section className="rounded-[18px] border border-[#D6DED8] bg-white px-6 py-5 shadow-[0_0_3px_rgba(17,21,22,0.08)]">
-          <h1 className="font-display text-[34px] leading-none text-secondary">Contents</h1>
+      <div className="w-full max-w-[1120px] rounded-[20px] border border-[#C7D3CC] bg-white px-4 py-5 shadow-[0_0_4px_rgba(17,21,22,0.18)] sm:px-6 sm:py-6 md:px-[4vw] md:py-[4vh]">
+        <section className="rounded-[18px] border border-[#D6DED8] bg-white px-4 py-5 shadow-[0_0_3px_rgba(17,21,22,0.08)] sm:px-6">
+          <h1 className="font-display text-[30px] leading-none text-secondary sm:text-[34px]">Contents</h1>
           <div className="mt-4 space-y-4">
             {contents.map((group) => (
               <div key={group.heading}>
@@ -202,7 +202,7 @@ export default function Information() {
                     <Link
                       key={link.id}
                       href={`#${link.id}`}
-                      className="w-fit font-sans text-[14px] font-semibold leading-none text-primary underline hover:text-secondary"
+                    className="w-fit font-sans text-[14px] font-semibold leading-tight text-primary underline hover:text-secondary"
                     >
                       {link.label}
                     </Link>
@@ -213,7 +213,7 @@ export default function Information() {
           </div>
         </section>
 
-        <div className="mt-8 space-y-8 rounded-[18px] border border-[#D6DED8] bg-white px-6 py-7 shadow-[0_0_3px_rgba(17,21,22,0.08)]">
+        <div className="mt-8 space-y-8 rounded-[18px] border border-[#D6DED8] bg-white px-4 py-6 shadow-[0_0_3px_rgba(17,21,22,0.08)] sm:px-6 sm:py-7">
           <div id="faqs" className="scroll-mt-28">
             <ContentList title="FAQs: What You Can Expect" sections={faqSections} ordered />
           </div>
