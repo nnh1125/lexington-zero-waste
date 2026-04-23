@@ -39,6 +39,7 @@ export default function ConfirmBorrowDetailsCard() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<CartItemDetails | null>(null);
+  
 
   const cartItemIds = Object.entries(items)
     .filter(([, qty]) => qty > 0)
@@ -131,7 +132,7 @@ export default function ConfirmBorrowDetailsCard() {
       alert(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
       setSubmitting(false);
-      router.push("../../user?confirmed=true");
+      router.push("/user?confirmed=borrow");
     }
   };
 

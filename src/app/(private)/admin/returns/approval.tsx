@@ -22,6 +22,16 @@ export default function ApproveModal({
         document.body.style.overflow = "auto";
     };
 }, []);
+
+const formatStatus = (value: boolean, notes?: string) => {
+  const status = value ? "Yes" : "No";
+  return notes ? `${status}: ${notes}` : status;
+};
+
+console.log("borrow object:", borrow); 
+console.log("clean:", borrow.returnIsClean); 
+console.log("issues:", borrow.returnHasIssues);
+
   return (
     <div className="fixed inset-0 bg-[#00000040] flex items-center justify-center z-50">
 
@@ -64,6 +74,31 @@ export default function ApproveModal({
             <p className=" font-bold font-sans">{borrow.returnedDateText}</p>
           </div>
         </div>
+
+        <hr className="border-[#CCCECF] " />
+
+        <div className="flex flex-col gap-[10px]">
+          <div className="flex flex-col gap-[5px]">
+            <p className="font-sans font-bold">Are any items missing or damaged?
+              <span className="text-red-500 ml-1">*</span>
+            </p>
+            <p className="font-sans">
+              {formatStatus(borrow.returnHasIssues, borrow.damagedNotes)}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-[5px]">
+            <p className="font-sans font-bold">
+              Have you thoroughly cleaned all items and are they ready for their next use?
+              <span className="text-red-500 ml-1">*</span>
+              </p>
+            <p className="font-sans">
+              {formatStatus(borrow.returnIsClean, borrow.cleanNotes)}
+            </p>
+          </div>
+        </div>
+
+        <hr className="border-[#CCCECF] " />
 
         <div className="flex gap-[20px] w-[548px] h-[45px]">
 

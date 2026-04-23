@@ -39,6 +39,10 @@ export default async function UserLayout({ children }: { children: React.ReactNo
               Information
             </Link>
           </nav>
+          <div className="ml-auto whitespace-nowrap shrink-0">
+            <UserMenu userName={userName} initials={initials} />
+          </div>
+        </div>
               
         }
       />
