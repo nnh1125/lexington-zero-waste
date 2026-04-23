@@ -20,10 +20,11 @@ export default function ForgotPassword() {
       err &&
       typeof err === 'object' &&
       'errors' in err &&
-      Array.isArray((err as any).errors)
+      Array.isArray((err as { errors: unknown[] }).errors)
     ) {
+      const entries = (err as { errors: { meta?: { paramName?: string }; longMessage?: string; message?: string }[] }).errors
       return Object.fromEntries(
-        (err as any).errors.map((e: any) => [e.meta?.paramName ?? 'general', e.longMessage ?? e.message])
+        entries.map((e) => [e.meta?.paramName ?? 'general', e.longMessage ?? e.message ?? ''])
       )
     }
     return { general: String(err) }
