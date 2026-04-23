@@ -38,9 +38,19 @@ export default function Page() {
             </Link>
           </p>
 
+<<<<<<< HEAD
+        <div className="flex flex-col gap-4 w-full items-center">
+          {/* Initializes sign in flow */}
+=======
+>>>>>>> main
           <SignIn.Root>
             <SignIn.Step name="start">
+<<<<<<< HEAD
+              {/* Wrap all forms in flex column */}
+              
+=======
               <div className="flex flex-col gap-4 w-full items-center">
+>>>>>>> main
                 
                 {/* Email field */}
                 <Clerk.Field name="identifier" className="text-nav font-display flex flex-col gap-0">
@@ -107,14 +117,30 @@ export default function Page() {
                   Log In
                 </SignIn.Action>
 
+<<<<<<< HEAD
+                {/* Forgot passowrd link for future implementation */}
+                {/* <SignIn.Action navigate="forgot-password">
+                  
+                </SignIn.Action> */}
+              
+=======
                 <SignIn.Action navigate="forgot-password">
                   <Link href="/forgot-password" rural-none="true" className="underline text-[16px]">
                     Forgot password
                   </Link>
                 </SignIn.Action>
               </div>
+>>>>>>> main
             </SignIn.Step>
           </SignIn.Root>
+            <Link
+              href="/forgot-password"
+              className = "underline text-[16px]">
+              Forgot password
+            </Link>
+          </div>
+          
+          
         </div>
       </div>
 
