@@ -42,8 +42,8 @@ export default function Page() {
             <SignIn.Root>
               <SignIn.Step name="start">
                 <div className="flex flex-col gap-4 w-full items-center">
-                {/* Email field */}
-                <Clerk.Field name="identifier" className="text-nav font-display flex flex-col gap-0">
+                  {/* Email field */}
+                  <Clerk.Field name="identifier" className="text-nav font-display flex flex-col gap-0">
                   <Clerk.Label className="mb-0 text-black text-[20px]">
                     Email Address<span className="text-danger">*</span>
                   </Clerk.Label>
@@ -99,23 +99,20 @@ export default function Page() {
                   </Clerk.FieldError>
                 </Clerk.Field>
                 
-                <SignIn.Action 
-                  submit 
+                <SignIn.Action
+                  submit
                   className="text-[32px] w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px] mt-4 cursor-pointer"
-                  style={{ boxShadow: "4px 4px 0px 0px #08455A"}}
+                  style={{ boxShadow: "4px 4px 0px 0px #08455A" }}
                 >
                   Log In
                 </SignIn.Action>
-
-                <SignIn.Action navigate="forgot-password">
-                  <Link href="/forgot-password" className="underline text-[16px]">
-                    Forgot password
-                  </Link>
-                </SignIn.Action>
-                </div>
-              </SignIn.Step>
-            </SignIn.Root>
-          </div>
+              </div>
+            </SignIn.Step>
+          </SignIn.Root>
+          <Link href="/forgot-password" className="underline text-[16px]">
+            Forgot password
+          </Link>
+        </div>
         </div>
       </div>
 
