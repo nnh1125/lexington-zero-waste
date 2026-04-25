@@ -49,7 +49,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
     const [material, setMaterial] = useState("");
     const [size, setSize] = useState<string | null>(null);
     const [location, setLocation] = useState("");
-    const [unit, setUnit] = useState(1);
+    const [unit, setUnit] = useState<number | null>(1);
 
     useEffect(() => {
         if (!id) return;
@@ -108,6 +108,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                     material: material.trim() || null,
                     size: size || null,
                     location: location.trim() || null,
+                    unit: unit ?? 1,
                 }),
             });
 
@@ -362,7 +363,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                                     placeholder="10"
                                     min="1"
                                     value={unit || ""}
-                                    onChange={(e) => setUnit(parseInt(e.target.value) || 1)}
+                                    onChange={(e) => setUnit(e.target.value === "" ? null : parseInt(e.target.value))}
                                 />
                             </div>
                         </div>

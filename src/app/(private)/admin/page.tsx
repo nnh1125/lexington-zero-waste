@@ -258,7 +258,7 @@ export default function Page() {
       <div className="font-sans">
         <div className="flex items-start justify-center gap-4 text-lg select-none">
           <button 
-            className="flex flex-col items-center gap-1 text-gray-400 hover:text-black disabled:text-gray-300 py-[0.6vh]" 
+            className="flex flex-col items-center gap-1 text-black hover:underline disabled:text-gray-300 py-[0.6vh]"
             disabled={currentPage === 1}
             onClick={() => setCurrentPage(currentPage - 1)}
           >

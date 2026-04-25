@@ -133,14 +133,10 @@ export default function Page() {
             
             {/* Header matching sign-in and other pages */}
             <Header
-                title="LexWareShare"
+                title="LexShareWare"
                 titleColor="white"
                 headerColor="#08455A"
-                rightContent={
-                    <SignedIn>
-                        <UserButton />
-                    </SignedIn>
-                }
+                homeHref="/"
             />
 
             {/* Show message when already signed in */}
@@ -581,11 +577,6 @@ export default function Page() {
                 </div>
             )}
 
-            {/* Styled footer */}
-            <footer className="bg-primary text-yellow-400 text-center text-sm p-4">
-                © 2025 Lexington Zero Waste<br />
-                <span>lexzerowaste.org | Facebook</span>
-            </footer>
         </div>
     );
 }
