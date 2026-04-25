@@ -156,6 +156,7 @@ export default function TrackBorrowsCardsSection() {
                   type="date"
                   className="border-2 border-s-black rounded-md px-2 sm:px-3 py-2 h-[6vh] flex-1 min-w-0 sm:flex-none"
                   value={borrowEndDate}
+                  min={borrowStartDate}
                   onChange={(e) => handleFilterChange(setBorrowEndDate, e.target.value)}
                 />
               </div>

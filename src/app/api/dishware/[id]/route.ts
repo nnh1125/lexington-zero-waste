@@ -78,7 +78,7 @@ export async function PATCH(
 
   try {
     const body = await req.json();
-    const { name, description, primaryImageUrl, imageUrls, category, material, size, location, qtyTotal } = body;
+    const { name, description, primaryImageUrl, imageUrls, category, material, size, location, qtyTotal, unit } = body;
 
     // === Validation ===
     const updates: Record<string, unknown> = {};
@@ -182,6 +182,16 @@ export async function PATCH(
         );
       }
       updates.qtyTotal = qtyTotal;
+    }
+
+    if (unit !== undefined) {
+      if (!Number.isInteger(unit) || unit < 1) {
+        return NextResponse.json(
+          { error: "VALIDATION_ERROR", details: { unit: "Must be a positive integer" } },
+          { status: 422 }
+        );
+      }
+      updates.unit = unit;
     }
 
     // === Check if dishware exists ===

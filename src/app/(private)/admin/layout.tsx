@@ -62,20 +62,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         titleColor='var(--secondary-1)'
         headerColor="#FFF"
         homeHref="/admin"
-        rightContent={
+        bottomContent={
           <>
             {/* Desktop nav */}
-            <nav className="hidden sm:flex gap-6 items-center flex-1 justify-center">
+            <nav className="hidden sm:flex gap-6 items-center flex-1 justify-center"> 
               <Link href="/admin" className={getLinkStyle("/admin")}>
                 Track Inventory
               </Link>
               <Link href="/admin/borrows" className={getLinkStyle("/admin/borrows")}>
                 Track Borrows
               </Link>
-              <Link href="/admin/information" className="text-primary text-nav hover:text-secondary transition">
-                Manage Information
+              <Link href="/admin/returns" className={getLinkStyle("/admin/returns")}>
+                Approve Returns
               </Link>
             </nav>
+          </>
+        }
+        rightContent={
+          <>
 
             <UserMenu userName={userName} initials={initials} />
 

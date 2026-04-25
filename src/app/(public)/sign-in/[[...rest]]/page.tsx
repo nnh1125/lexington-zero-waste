@@ -23,7 +23,13 @@ export default function Page() {
       className="flex flex-col justify-between min-h-screen bg-neutral-light text-primary bg-cover"
       style={{ backgroundImage: `url(${bg.src})` }}
     >
-      <Header titleColor="white" headerColor="#08455A" />
+      {/* Header matching sign-in and other pages */}
+                  <Header
+                      title="LexShareWare"
+                      titleColor="white"
+                      headerColor="#08455A"
+                      homeHref="/"
+                  />
 
       <div className="flex flex-col items-center mt-8 mb-8 gap-4">
         <div className="bg-white rounded-2xl shadow-xl p-10 flex flex-col items-center w-[750px] max-w-[90%]"
@@ -116,10 +122,6 @@ export default function Page() {
         </div>
       </div>
 
-      <footer className="bg-primary text-yellow-400 text-center text-sm p-4">
-        © 2025 Lexington Zero Waste<br />
-        <span>lexzerowaste.org | Facebook</span>
-      </footer>
     </div>
   );
 }

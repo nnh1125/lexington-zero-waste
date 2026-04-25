@@ -101,7 +101,7 @@ export default function AddItemPage() {
       }
 
       if (!qtyTotal || qtyTotal < 0) {
-        setError("Total quantity must be a non-negative number");
+        setError("Total quantity must be a positive number");
         setSubmitting(false);
         return;
       }
