@@ -35,9 +35,8 @@ export default function LandingPage() {
             <h1 className={isMobile ? "font-display text-title font-medium leading-normal text-center text-secondary max-w-[80vw]" : "font-display text-title font-medium leading-normal text-center text-secondary max-w-[40vw]"}>
             Welcome to LexShareWare</h1>
             <p className="font-sans text-sub text-primary text-center max-w-[50vw] mb-[3vh]">
-              We are on a mission to provide reusable dishware to the entire
-              Lexington, MA community. Sign up to access our extensive lending
-              library of materials.
+            We are on a mission to provide reusable dishware to the entire Lexington, MA community. Sign up to access our lending library of materials.
+
             </p>
             {/* Link Create An Account button to the sign up page */}
             <Link href="/sign-up">
@@ -92,7 +91,7 @@ export default function LandingPage() {
         <div id="learnmore" className="flex-col bg-cover bg-center w-full flex items-center justify-center bg-secondary-light w-80vw px-[10vw] py-[10vh]">
             <h1 className="font-display text-h1 text-primary mb-2 text-center">
               Curious to Learn More?</h1>
-            <p className="font-sans text-base text-gray-700 w-[85vw] text-center">Learn about the Lexington Zero Waste Collaborative at lexzerowaste.com or contact us at example@lexzerowaste.org.</p>
+            <p className="font-sans text-base text-gray-700 w-[85vw] text-center">Learn about the Lexington Zero Waste Collaborative at lexzerowaste.com or contact us at lexshareadmin@lexzerowaste.org.</p>
           
         </div>
       </div>    
