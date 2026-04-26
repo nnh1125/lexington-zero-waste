@@ -108,21 +108,12 @@ export default function EditBorrowPopup({ borrow, onClose, onSaved }: Props) {
           ))}
         </div>
 
-        {/* Purpose */}
+        {/* Admin Notes */}
         <div>
-          <label className="text-sm">Purpose</label>
+          <label className="text-sm">Admin notes</label>
           <input
             defaultValue={purpose}
             onChange={(e) => setPurpose(e.target.value)}
-            className="w-full border rounded-md px-3 py-2"
-          />
-        </div>
-
-        {/* Admin Notes */}
-        <div>
-          <label className="text-sm">Admin Notes</label>
-          <textarea
-            defaultValue={borrow.adminNotes}
             className="w-full border rounded-md px-3 py-2"
           />
         </div>

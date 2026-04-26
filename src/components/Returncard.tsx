@@ -108,13 +108,10 @@ export default function ReturnCard({
 
         <hr className="block sm:hidden border-[#CCCECF]" />
 
-        {/* Purpose / Notes */}
+        {/* Admin notes */}
         <div className="w-full sm:w-1/3 text-sm">
-          <p className="text-gray-500">Purpose</p>
-          <p className="font-semibold mb-2">{purpose}</p>
-
           <p className="text-gray-500">Admin notes</p>
-          <p>{adminNotes}</p>
+          <p className="font-semibold mb-2">{purpose}</p>
         </div>
 
       </div>

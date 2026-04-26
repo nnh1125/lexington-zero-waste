@@ -122,16 +122,11 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
         {/* Vertical divider on desktop */}
         <div className="hidden sm:block w-[1px] bg-[#CCCECF]" />
 
-        {/* Right: purpose + admin notes + clean/damage notes */}
+        {/* Right: admin notes + clean/damage notes */}
         <div className="grid grid-cols-2 gap-x-4 sm:gap-x-[1.5vw] gap-y-3 sm:gap-y-[0.9vw] w-full sm:w-[52%] sm:pl-[1.5vw]">
-          <div>
-            <p className="font-lexend text-[12px] text-[#666A6C]">Purpose</p>
-            <p className="font-lexend font-semibold text-[14px] text-black mt-1">{borrow.purpose || "—"}</p>
-          </div>
-
-          <div>
+          <div className="col-span-2">
             <p className="font-lexend text-[12px] text-[#666A6C]">Admin notes</p>
-            <p className="font-lexend font-semibold text-[14px] text-black mt-1">{borrow.adminNotes || "—"}</p>
+            <p className="font-lexend font-semibold text-[14px] text-black mt-1">{borrow.purpose || "—"}</p>
           </div>
 
           <div>

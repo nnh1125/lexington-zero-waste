@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
+import { BorrowStatus } from "@/generated/prisma";
 
 // Helper to check if an id is a valid non-empty string
 function isValidId(id: string) {
@@ -36,13 +37,33 @@ export async function GET(
   }
 
   try {
-    const dishware = await prisma.dishware.findUnique({ where: { id } });
+    const dishware = await prisma.dishware.findUnique({
+      where: { id },
+      include: {
+        borrowItems: {
+          where: {
+            borrow: {
+              status: {
+                in: [BorrowStatus.active],
+              },
+            },
+          },
+          select: { qtyRequested: true },
+        },
+      },
+    });
 
     if (!dishware) {
       return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
     }
 
-    return NextResponse.json(dishware, { status: 200 });
+    const qtyBorrowed = dishware.borrowItems.reduce(
+      (sum, item) => sum + item.qtyRequested,
+      0
+    );
+    const { borrowItems, ...rest } = dishware;
+
+    return NextResponse.json({ ...rest, qtyBorrowed }, { status: 200 });
   } catch (error) {
     console.error("Error fetching dishware by id:", error);
     return NextResponse.json(

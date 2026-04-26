@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { BorrowStatus } from "@/generated/prisma";
 
 /**
  * GET /api/dishware
@@ -40,13 +41,34 @@ export async function GET(req: NextRequest) {
     const dishware = await prisma.dishware.findMany({
       where,
       orderBy: { createdAt: "desc" },
+      include: {
+        borrowItems: {
+          where: {
+            borrow: {
+              status: {
+                in: [BorrowStatus.active],
+              },
+            },
+          },
+          select: { qtyRequested: true },
+        },
+      },
+    });
+
+    const dishwareWithCurrentBorrowedQty = dishware.map((item) => {
+      const qtyBorrowed = item.borrowItems.reduce(
+        (sum, borrowItem) => sum + borrowItem.qtyRequested,
+        0
+      );
+      const { borrowItems, ...rest } = item;
+      return { ...rest, qtyBorrowed };
     });
 
     // Apply amountAvailable filter in JS based on (Total - Currently Borrowed)
-    let filtered = dishware;
+    let filtered = dishwareWithCurrentBorrowedQty;
     if (amountAvailable) {
       const amount = parseInt(amountAvailable, 10);
-      filtered = dishware.filter(
+      filtered = dishwareWithCurrentBorrowedQty.filter(
         (d) => d.qtyTotal - d.qtyBorrowed >= amount
       );
     }
