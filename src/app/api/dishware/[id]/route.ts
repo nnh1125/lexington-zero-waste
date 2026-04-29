@@ -275,11 +275,12 @@ export async function DELETE(
       return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
     }
 
-    // Check if there are any borrow items associated with this dishware
+    // Deletion is blocked when this dishware has any borrow history because
+    // BorrowItem -> Dishware relation does not cascade on delete.
     if (existing.borrowItems && existing.borrowItems.length > 0) {
       return NextResponse.json(
         { 
-          error: "Cannot delete dishware item that has associated borrow records. Please remove or complete all borrows first." 
+          error: "Cannot delete this item because it has borrow history. Keep the item for record integrity, or archive it instead of deleting."
         },
         { status: 409 } // Conflict
       );

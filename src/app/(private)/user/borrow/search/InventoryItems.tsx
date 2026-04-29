@@ -44,8 +44,8 @@ export default function InventoryItems({ dish, startDate, endDate }: DishProps) 
   };
 
   return (
-    <div className="overflow-x-auto font-display text-black min-h-[40vh] bg-white border border-s-black rounded-lg p-6 mb-8 shadow-[0_0_4px_0_#CCCECF]">
-      <div className="flex justify-between content-center items-center">
+    <div className="font-display text-black bg-white border border-s-black rounded-lg p-4 sm:p-6 mb-8 shadow-[0_0_4px_0_#CCCECF]">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <h1 className="font-display text-btn">{dish.name}</h1>
         <div className="flex justify-center gap-4">
           <button 
@@ -60,16 +60,19 @@ export default function InventoryItems({ dish, startDate, endDate }: DishProps) 
 
       <hr className="my-4 border-gray-300" />
 
-      <div className={isMdDown ? "max-w-full flex flex-col gap-[2vh] font-sans justify-between h-auto" : "flex flex-row font-sans justify-between h-auto"}>
+      <div className="max-w-full flex flex-col gap-6 font-sans lg:flex-row lg:items-start">
         {dish.primaryImageUrl && (
-          <img
-            className={isMdDown ? "w-100% h-auto object-cover rounded-md w-min-300 max-h-[30vh]" : "w-[35vw] h-auto object-cover rounded-md w-min-300 max-h-[30vh]"}
-            src={dish.primaryImageUrl}
-            alt={dish.name}
-          />
+          <div className="w-full max-w-md lg:w-[35vw] aspect-[4/3] lg:max-h-[30vh] shrink-0">
+            <img
+              className="w-full h-full object-cover rounded-md"
+              src={dish.primaryImageUrl}
+              alt={dish.name}
+            />
+          </div>
         )}
-        <div className="flex flex-row font-sans justify-between h-auto">
-          <div className={isMdDown ? "w-[30vw] flex flex-col gap-5 p-[1vh] items-start ml-[2vw]" : "w-[15vw] flex flex-col gap-5 p-[1vh] items-start ml-[2vw]"}>
+
+        <div className="flex flex-col sm:flex-row gap-6 lg:gap-8 w-full min-w-0">
+          <div className="w-full sm:w-[30vw] lg:w-[15vw] flex flex-col gap-5 p-[1vh] items-start">
             <div>
               <p>Item Type</p>
               <p className="font-bold">{dish.category}</p> 
@@ -84,7 +87,7 @@ export default function InventoryItems({ dish, startDate, endDate }: DishProps) 
             </div>
           </div>
 
-          <div className={isMdDown ? "w-[30vw] min-w-flex flex-col gap-[20px] p-[1vh] items-start" : "w-[15vw] min-w-flex flex-col gap-[20px] p-[1vh] items-start"}>
+          <div className="w-full sm:w-[30vw] lg:w-[15vw] flex flex-col gap-[20px] p-[1vh] items-start">
             <div>
               <p>Material</p>
               <p className="font-bold">{dish.material ?? "Unknown"}</p>
@@ -99,9 +102,9 @@ export default function InventoryItems({ dish, startDate, endDate }: DishProps) 
             </div>
           </div>
 
-          <div className={isMdDown ? "hidden sm:flex w-[30vw] flex-col gap-[20px] p-[1vh] items-start mr-[3vw]" : "hidden md:flex w-[25%] flex flex-col gap-[20px] p-[1vh] items-start mr-[3vw]"}>
+          <div className={`${isMdDown ? "hidden sm:flex" : "hidden md:flex"} w-full lg:flex-1 flex-col gap-[20px] p-[1vh] items-start`}>
             <p className="mb-[1vh]">Description</p>
-            <p>{dish.description ?? "No description provided."}</p>
+            <p className="break-words">{dish.description ?? "No description provided."}</p>
           </div>
         </div>
       </div>
