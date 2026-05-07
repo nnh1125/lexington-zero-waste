@@ -70,7 +70,7 @@ export async function PATCH(
 
     // 1. Authentication
     const authResult = await auth();
-    let clerkId = authResult.userId;
+    const clerkId = authResult.userId;
 
     if (!clerkId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
