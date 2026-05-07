@@ -47,12 +47,6 @@ export default function ReturnsBox({ borrowId, items, pickupAt, returnDueAt }: B
   const now = new Date();
   const pickupDate = new Date(pickupAt);
   const returnDueDate = new Date(returnDueAt);
-
-  const showCheckmark = status === "active";
-
-  console.log("Return due date:", returnDueDate);
-  console.log("Current date:", now);
-  console.log("Is overdue:", isOverdue);
   return (
     <div className="w-full">
       <div 
@@ -68,9 +62,6 @@ export default function ReturnsBox({ borrowId, items, pickupAt, returnDueAt }: B
               <p className="text-sm text-gray-600 font-sans mb-1">Pick up after 12pm</p>
               <p className="text-2xl font-Rokkit font-semibold">
                 {pickupDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
-                {showCheckmark && (
-                  <img src={checkIcon.src} alt="" className="ml-2 w-6 h-6 inline-block" />
-                )}
               </p>
             </div>
           

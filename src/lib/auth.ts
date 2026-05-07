@@ -1,16 +1,11 @@
 import { headers } from 'next/headers';
 
-/** Flip this to true when Clerk is wired */
 const enabled = process.env.ENABLE_AUTH === 'true';
 
 type Role = 'admin' | 'user';
 
 export async function requireSignedIn() {
   if (!enabled) return { userId: 'mock-user' }; // no-op
-  // TODO: switch to Clerk:
-  // const { userId } = auth();
-  // if (!userId) throw new Error('UNAUTHENTICATED');
-  // return { userId };
   return { userId: 'mock-user' };
 }
 
@@ -24,7 +19,5 @@ export async function requireRole(allowed: Role[]) {
     return { userId: 'mock-user', role };
   }
 
-  // TODO: replace with real lookup (Clerk userId -> DB role)
-  // const { userId } = auth(); ...
   return { userId: 'mock-user', role: 'user' as Role };
 }

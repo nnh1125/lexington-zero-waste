@@ -29,7 +29,6 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'No users found' }, { status: 404 });
     }
 
-    console.log(users);
     return NextResponse.json({ items: users, page, limit, total }, { status: 200 });
   }
   catch (err) {
@@ -46,7 +45,6 @@ export async function GET(req: NextRequest) {
 // 200: returns created row
 // 400,... error codes
 export async function POST(req: NextRequest) {
-  console.log("POST log");
   try {
     const body = await req.json();
     const {

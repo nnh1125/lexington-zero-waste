@@ -39,8 +39,7 @@ export async function POST(
       return await tx.borrow.update({
         where: { id: borrowId },
         data: {
-          status: "returned", // Ensure "returned" is in your prisma enum!
-          // Only include these if they are in your schema.prisma:
+          status: "returned", 
           returnedAt: new Date(),
           returnHasIssues: hasIssues,
           returnIsClean: isClean,
@@ -52,7 +51,6 @@ export async function POST(
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {
-    // THIS LOGS THE REAL ERROR TO YOUR TERMINAL
     console.error("DETAILED_BACKEND_ERROR:", error);
     const msg = error instanceof Error ? error.message : String(error);
     return NextResponse.json({ error: msg }, { status: 500 });
@@ -73,11 +71,6 @@ export async function PATCH(
     // 1. Authentication
     const authResult = await auth();
     let clerkId = authResult.userId;
-
-    // DEV FALLBACK: Allows testing via CURL if x-test-admin-id header is present
-    if (!clerkId && process.env.NODE_ENV === "development") {
-      clerkId = req.headers.get("x-test-admin-id");
-    }
 
     if (!clerkId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

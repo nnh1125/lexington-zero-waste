@@ -22,8 +22,6 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
     }
     
     const userRole = ((authResult.sessionClaims as Record<string, Record<string, unknown>>)?.metadata as Record<string, unknown>)?.role || ((authResult.sessionClaims as Record<string, Record<string, unknown>>)?.publicMetadata as Record<string, unknown>)?.role;
-    console.log('User role:', userRole);
-    console.log('Session claims:', authResult.sessionClaims);
     
     if (userRole !== 'admin') {
       return NextResponse.json(

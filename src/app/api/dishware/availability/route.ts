@@ -4,7 +4,6 @@ import { BorrowStatus } from "@/generated/prisma";
 
 export async function GET(req: NextRequest) {
   try {
-    console.log("HELLO");
     const { searchParams } = new URL(req.url);
     const startStr = searchParams.get("startDate");
     const endStr = searchParams.get("endDate");
@@ -36,7 +35,6 @@ export async function GET(req: NextRequest) {
         orderBy: { createdAt: "desc" },
         });
 
-    // DEBUG STAGE 2: Calculating dynamic availability
     const results = await Promise.all(
       dishware.map(async (item) => {
         // Find bookings in BorrowItem that link to Borrows within the date range
@@ -87,13 +85,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(filtered);
 
   } catch (error: unknown) {
-    // Detailed error logging for incremental debugging
-    console.error("DEBUG_LOG:", error);
+    console.error(error);
     return NextResponse.json(
       { 
         error: "Internal Error", 
         message: error instanceof Error ? error.message : String(error),
-        hint: "If error mentions 'Unknown argument category', check your schema.prisma and run npx prisma generate" 
       },
       { status: 500 }
     );

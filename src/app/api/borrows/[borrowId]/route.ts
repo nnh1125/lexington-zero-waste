@@ -53,10 +53,7 @@ export async function PATCH(
     // 1. Auth check
     const { userId: clerkIdFromAuth } = await auth();
     const body = await req.json();
-    const { userId: bodyClerkId } = body;
-
-    // Use Clerk ID from Auth, or fall back to body for testing
-    const clerkId = clerkIdFromAuth || bodyClerkId;
+    const clerkId = clerkIdFromAuth;
 
     if (!clerkId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

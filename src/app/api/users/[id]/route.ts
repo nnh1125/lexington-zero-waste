@@ -35,7 +35,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         { status: 404 });
     }
 
-    console.log(user);
     return NextResponse.json({ user }, { status: 200 });
   }
   catch (err) {
@@ -57,12 +56,6 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const body = await req.json();
     const { role } = body;
     
-    /*
-    "We gonna use clerk auth to check for this one! Right now we gonna just keep
-    it this way since we haven't had the frontend for this yet but the correct
-    way is to get the user id from clerk then query to our database and check
-    for the role of that user." - Ha
-    */
     if (role && role != "admin") {
       return NextResponse.json(
         { error: 'Insufficient role' },
