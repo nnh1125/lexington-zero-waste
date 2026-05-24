@@ -163,12 +163,7 @@ export default function UserHome() {
                       <h2 className="text-h1 text-primary ">Recently Borrowed</h2>
                         <Link
                           href="/user/borrow-history"
-                          className="text-primary underline hover:text-secondary transition-colors"
-                          style={{
-                            fontFamily: "var(--font-display)",
-                            fontSize: "var(--fs-help)",
-                            fontWeight: "var(--weight-regular)",
-                          }}
+                          className="text-p text-primary underline hover:text-secondary transition-colors"
                         >
                           View Borrow History
                         </Link>

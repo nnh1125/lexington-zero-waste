@@ -189,7 +189,7 @@ export default function Page() {
           <button
               onClick={() => router.push('/user/borrow/confirm')}
               disabled={totalItemsCount === 0}
-              className={`h-[50px] border-2 px-4 pt-1 font-display rounded-[10px] transition-colors ${
+              className={`h-[50px] border-2 px-4 text-btn rounded-[10px] transition-colors ${
                 totalItemsCount > 0 
                 ? "bg-accent-1 border-primary shadow-[4px_4px_0_0_#08455A] text-black" 
                 : "bg-gray-200 text-gray-500 border-gray-300 cursor-not-allowed"
@@ -203,7 +203,7 @@ export default function Page() {
       {/* Search Section */}
       <div className="px-[5vw] py-[4vh]" >
         <div className="mb-8 mx-auto w-full text-center max-w-2xl">
-          <h1 className="font-display text-5xl text-black mb-6">Search Dishware</h1>
+          <h1 className="text-h1 text-black mb-6">Search Dishware</h1>
           <div className="relative">
             <input
               className="w-full px-6 py-4 pr-14 rounded-full border-2 border-gray-800 bg-white text-lg shadow-[4px_4px_0_0_#08455A]"

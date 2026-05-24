@@ -51,7 +51,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const getMobileLinkStyle = (href: string) => {
     if (pathname == href) {
-      return `block px-4 py-3 text-nav font-semibold text-secondary border-l-4 border-secondary bg-secondary/5`;
+      return `block px-4 py-3 text-nav text-secondary border-l-4 border-secondary bg-secondary/5`;
     }
     return `block px-4 py-3 text-nav text-primary hover:text-secondary hover:bg-ink-100 transition-colors`;
   };

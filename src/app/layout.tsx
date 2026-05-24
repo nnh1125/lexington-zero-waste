@@ -2,7 +2,7 @@ import { type Metadata } from 'next'
 import {
   ClerkProvider,
 } from '@clerk/nextjs'
-import { Geist, Geist_Mono, Lexend } from 'next/font/google'
+import { Geist, Geist_Mono, Lexend, Rokkitt } from 'next/font/google'
 import './styles/globals.css'
 import Footer from '@/components/Footer'
 
@@ -14,6 +14,14 @@ const geistSans = Geist({
 const lexend = Lexend({
   subsets: ["latin"],
   variable: "--font-lexend",
+  weight: ["300", "400", "700"],
+  display: "swap",
+});
+
+const rokkitt = Rokkitt({
+  subsets: ["latin"],
+  variable: "--font-rokkitt",
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -38,7 +46,7 @@ export default function RootLayout({
         cssLayerName: 'clerk',
       }}>
       <html lang="en">
-        <body className={`${geistSans.variable} ${geistMono.variable} ${lexend.variable} antialiased`}>
+        <body className={`${geistSans.variable} ${geistMono.variable} ${lexend.variable} ${rokkitt.variable} antialiased`}>
           <div className="flex flex-col min-h-screen">
             <main className="flex-grow">
               {children}

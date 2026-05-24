@@ -66,7 +66,7 @@ export default function ReturnCard({
           {/* Approve button */}
           <button
             onClick={onApprove}
-            className="self-start sm:self-auto bg-secondary border-primary shadow-[0_4px_0_0_theme(colors.primary)] text-white px-6 py-2 rounded-full font-display hover:opacity-90 transition">
+            className="self-start sm:self-auto bg-secondary border-primary shadow-[0_4px_0_0_theme(colors.primary)] text-white px-6 py-2 rounded-full text-btn hover:opacity-90 transition">
             Approve
           </button>
 

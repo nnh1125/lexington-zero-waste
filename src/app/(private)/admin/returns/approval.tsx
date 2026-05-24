@@ -106,7 +106,7 @@ console.log("issues:", borrow.returnHasIssues);
             type="button"
             disabled={isApproving}
             onClick={onClose}
-            className="border-2 font-display border-primary shadow-[0_4px_0_0_theme(colors.primary)] disabled:cursor-not-allowed
+            className="border-2 text-btn border-primary shadow-[0_4px_0_0_theme(colors.primary)] disabled:cursor-not-allowed
             px-6 py-2 rounded-full w-full hover:bg-gray-200 transition"
           >
             Cancel
@@ -117,7 +117,7 @@ console.log("issues:", borrow.returnHasIssues);
             disabled={isApproving}
             onClick={onConfirm}
             className="bg-accent-1 text-black px-6 py-2 border-2 border-primary shadow-[0_4px_0_0_theme(colors.primary)]
-            rounded-full w-full font-display hover:bg-secondary transition"
+            rounded-full w-full text-btn hover:bg-secondary transition"
           >
             {isApproving ? "Approving..." : "Approve"}
           </button>

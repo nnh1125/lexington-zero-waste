@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import { activeDishwareWhere, isActiveDishware } from "@/lib/dishware";
 import { NextRequest, NextResponse } from "next/server";
-import { BorrowStatus } from "@/generated/prisma";
+import { BorrowStatus, DishwareStatus } from "@/generated/prisma";
 
 // Helper to check if an id is a valid non-empty string
 function isValidId(id: string) {
@@ -37,8 +38,8 @@ export async function GET(
   }
 
   try {
-    const dishware = await prisma.dishware.findUnique({
-      where: { id },
+    const dishware = await prisma.dishware.findFirst({
+      where: { id, ...activeDishwareWhere },
       include: {
         borrowItems: {
           where: {
@@ -216,7 +217,9 @@ export async function PATCH(
     }
 
     // === Check if dishware exists ===
-    const existing = await prisma.dishware.findUnique({ where: { id } });
+    const existing = await prisma.dishware.findFirst({
+      where: { id, ...activeDishwareWhere },
+    });
     if (!existing) {
       return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
     }
@@ -240,12 +243,13 @@ export async function PATCH(
 
 /**
  * DELETE /api/dishware/:id
- * Deletes a dishware item by ID.
+ * Soft-deletes a dishware item by ID (sets status to deleted).
  * Params: id (UUID)
  * 
  * Responses:
  * 204: successfully deleted
  * 404: { error: "NOT_FOUND" }
+ * 409: open borrows still reference this item
  * 422: { error: "VALIDATION_ERROR", details: { id: "Invalid ID" } }
  */
 export async function DELETE(
@@ -263,31 +267,38 @@ export async function DELETE(
   }
 
   try {
-    // Check if dishware exists
-    const existing = await prisma.dishware.findUnique({ 
-      where: { id },
-      include: {
-        borrowItems: true,
-      }
-    });
-    
-    if (!existing) {
+    const existing = await prisma.dishware.findUnique({ where: { id } });
+
+    if (!existing || !isActiveDishware(existing.status)) {
       return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
     }
 
-    // Deletion is blocked when this dishware has any borrow history because
-    // BorrowItem -> Dishware relation does not cascade on delete.
-    if (existing.borrowItems && existing.borrowItems.length > 0) {
-      return NextResponse.json(
-        { 
-          error: "Cannot delete this item because it has borrow history. Keep the item for record integrity, or archive it instead of deleting."
+    const openBorrow = await prisma.borrowItem.findFirst({
+      where: {
+        dishwareId: id,
+        borrow: {
+          status: {
+            in: [BorrowStatus.approved, BorrowStatus.active, BorrowStatus.returned],
+          },
         },
-        { status: 409 } // Conflict
+      },
+      select: { id: true },
+    });
+
+    if (openBorrow) {
+      return NextResponse.json(
+        {
+          error:
+            "Cannot delete this item while it has open borrows (reserved, checked out, or awaiting return confirmation).",
+        },
+        { status: 409 }
       );
     }
 
-    // Delete the dishware item
-    await prisma.dishware.delete({ where: { id } });
+    await prisma.dishware.update({
+      where: { id },
+      data: { status: DishwareStatus.deleted },
+    });
 
     return new NextResponse(null, { status: 204 });
   } catch (error) {

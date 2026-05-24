@@ -347,7 +347,7 @@ export default function Page() {
                                         />
                                         <button
                                         type="button"
-                                        className="bg-secondary text-surface px-4 rounded-lg text-[15px] hover:bg-[#026445]"
+                                        className="bg-secondary text-surface px-4 rounded-lg text-btn hover:bg-[#026445]"
                                         style={{ boxShadow: "4px 4px 0px 0px var(--color-primary)" }}
                                         onClick={() => {
                                             if (newOrg.trim().length > 0) {
@@ -463,7 +463,7 @@ export default function Page() {
                                         submit 
                                         onClick={handleCreateAccountClick}
                                         disabled={!agreementChecked}
-                                        className="w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-secondary"
+                                        className="w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-secondary"
                                         style={{ boxShadow: "4px 4px 0px 0px var(--color-primary)" }}
                                     >
                                         Create My Account
@@ -499,7 +499,7 @@ export default function Page() {
                                         {/* No onClick handler - let Clerk handle verification */}
                                         <SignUp.Action
                                             submit
-                                            className="w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px]"
+                                            className="w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn"
                                             style={{ boxShadow: "4px 4px 0px 0px var(--color-primary)" }}
                                             
                                         >
@@ -568,7 +568,7 @@ export default function Page() {
                         <button
                             type="button"
                             onClick={handleAgreementAccept}
-                            className="mt-8 h-[60px] w-full rounded-lg bg-secondary text-btn font-display text-surface hover:bg-[#026445]"
+                            className="mt-8 h-[60px] w-full rounded-lg bg-secondary text-btn text-surface hover:bg-[#026445]"
                             style={{ boxShadow: "4px 4px 0px 0px var(--color-primary)" }}
                         >
                             I accept these responsibilities

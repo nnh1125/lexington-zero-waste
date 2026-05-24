@@ -239,7 +239,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                     <div className="text-white font-bold text-[18px]">{totalItems} Items</div>
                     <button
                         onClick={() => router.push('/user/borrow/confirm')}
-                        className={`height-[50px] border-2 px-4 pt-3 pb-2 font-display rounded-[10px] border border-black transition-colors ${totalItems > 0 ? "bg-accent-1 border-primary shadow-[4px_4px_0_0_#08455A] text-black" : "bg-gray-200 text-black"}`}
+                        className={`height-[50px] border-2 px-4 text-btn rounded-[10px] border border-black transition-colors ${totalItems > 0 ? "bg-accent-1 border-primary shadow-[4px_4px_0_0_#08455A] text-black" : "bg-gray-200 text-black"}`}
                     >
                         Confirm Borrow
                     </button>
@@ -283,7 +283,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                 </div>
 
                 <div className="flex flex-col justify-between max-w-[90vw] opacity-100 mt-[1vh] mb-[3vh]">
-                    <h1 className="font-display w-[55vw] h-[5vh] opacity-100 text-h1 text-blacks mr-4 min-w-100 mt-[1vh]">{item.name}</h1>
+                    <h1 className="w-[55vw] h-[5vh] opacity-100 text-h1 text-blacks mr-4 min-w-100 mt-[1vh]">{item.name}</h1>
                     <div className= {isColumn ? "flex flex-col justify-between max-w-[90vw] opacity-100 mt-[1vh] mb-[3vh]" : "flex flex-row justify-between max-w-[90vw] opacity-100 mt-[1vh] mb-[3vh]"}>
                         {/* left panel */}
                         <div className={isColumn ? "flex flex-col w- gap-[5vh] opacity-100" : "flex flex-col w-[55vw] gap-[5vh] opacity-100"}>
@@ -357,20 +357,7 @@ export default function BorrowedItemPage({ params }: { params: Promise<{ id : st
                                     <button
     onClick={() => addItem(item.id, Math.floor(selectedQty / unitSize))}
     disabled={quantityOptions.length === 0}
-    className="
-        flex items-center justify-center text-center
-        w-[100%] h-[69px]
-        text-btn text-[var(--primary)] 
-        rounded-[50px] border-[3px] border-primary 
-        bg-accent-1 
-        shadow-[4px_4px_0_0_var(--primary)] 
-        pb-[18px]
-        pt-[25px]
-        transition-all duration-200
-        hover:bg-secondary hover:text-white
-        active:translate-x-[2px] active:translate-y-[2px] active:shadow-none
-        disabled:opacity-50 mt-[2vh]
-    "
+    className="grid place-items-center w-full h-[69px] text-btn text-[var(--primary)] rounded-[50px] border-[3px] border-primary bg-accent-1 shadow-[4px_4px_0_0_var(--primary)] transition-all duration-200 hover:bg-secondary hover:text-white active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50 mt-[2vh]"
 >
     {isInCart ? "Add Again" : "Add to Borrow"}
 </button>

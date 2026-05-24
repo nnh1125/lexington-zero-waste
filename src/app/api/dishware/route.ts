@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { activeDishwareWhere } from "@/lib/dishware";
 import { BorrowStatus } from "@/generated/prisma";
 
 /**
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
     const name = searchParams.get("name");
     const idsParam = searchParams.get("ids"); // comma-separated ids
 
-    const where: Record<string, unknown> = {};
+    const where: Record<string, unknown> = { ...activeDishwareWhere };
 
     if (idsParam) {
       const ids = idsParam.split(",").map((s) => s.trim()).filter(Boolean);

@@ -210,10 +210,10 @@ export default function Page() {
                 </div>
 
                 {/* Buttons */}
-                <div className="mt-8 flex flex-col-reverse gap-4 text-2xl sm:flex-row sm:justify-end sm:gap-6">
+                <div className="mt-8 flex flex-col-reverse gap-4 sm:flex-row sm:justify-end sm:gap-6">
                     <button
                         onClick={() => router.back()}
-                        className="w-full rounded-[50px] border-[3px] bg-white p-[15px] font-display text-primary shadow-[4px_4px_0_0_#2C3538] sm:max-w-[250px]"
+                        className="w-full rounded-[50px] border-[3px] bg-white p-[15px] text-btn text-primary shadow-[4px_4px_0_0_#2C3538] sm:max-w-[250px]"
                     >
                         Back
                     </button>
@@ -221,7 +221,7 @@ export default function Page() {
                     <button
                         onClick={handleSubmit}
                         disabled={loading}
-                        className="w-full rounded-[50px] border-[3px] bg-accent-1 font-display text-primary shadow-[4px_4px_0_0_#2C3538] transition-colors sm:max-w-[250px]"
+                        className="w-full rounded-[50px] border-[3px] bg-accent-1 text-btn text-primary shadow-[4px_4px_0_0_#2C3538] transition-colors sm:max-w-[250px]"
                     >
                         {loading ? "Submitting..." : "Confirm"}
                     </button>

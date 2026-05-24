@@ -122,14 +122,14 @@ export default function EditBorrowPopup({ borrow, onClose, onSaved }: Props) {
         <div className="flex justify-between mt-2">
           <button
             onClick={onClose}
-            className="border px-6 py-2 rounded-full"
+            className="border px-6 py-2 rounded-full text-btn"
           >
             Cancel
           </button>
 
         <button
             onClick={handleSave}
-            className="bg-yellow-400 px-6 py-2 rounded-full font-semibold"
+            className="bg-yellow-400 px-6 py-2 rounded-full text-btn"
         >
             Save Changes
         </button>

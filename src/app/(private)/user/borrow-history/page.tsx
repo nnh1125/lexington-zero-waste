@@ -148,7 +148,7 @@ function BorrowCard({ borrow, isCurrent }: { borrow: BorrowWithItems; isCurrent:
             {borrow.status === "active" && (
               <Link
                 href={`/user/return/confirm/${borrow.id}`}
-                className="inline-flex h-[59px] w-full items-center justify-center rounded-[50px] bg-[#037C57] text-center font-display text-xl text-white transition-colors hover:bg-[#1E4A21] md:w-[263px] md:text-2xl"
+                className="inline-flex h-[59px] w-full items-center justify-center rounded-[50px] bg-[#037C57] text-center text-btn text-white transition-colors hover:bg-[#1E4A21] md:w-[263px]"
                 style={{
                   border: "2px solid #08455A",
                   boxShadow: "4px 4px 0 0 #08455A",

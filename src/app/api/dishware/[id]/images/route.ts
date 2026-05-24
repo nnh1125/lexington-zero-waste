@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server'; 
 import { prisma } from '@/lib/prisma';
+import { activeDishwareWhere } from '@/lib/dishware';
 import { getSupabaseClient } from '@/lib/supabase-storage';
 
 // Type for route parameters
@@ -83,8 +84,8 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
 
   try {
     // Check if dishware exists
-    const dishware = await prisma.dishware.findUnique({
-      where: { id: dishwareId },
+    const dishware = await prisma.dishware.findFirst({
+      where: { id: dishwareId, ...activeDishwareWhere },
       select: { imageUrls: true, primaryImageUrl: true },
     });
     
@@ -224,8 +225,8 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
     }
 
     // Fetch current dishware
-    const dishware = await prisma.dishware.findUnique({
-      where: { id: dishwareId },
+    const dishware = await prisma.dishware.findFirst({
+      where: { id: dishwareId, ...activeDishwareWhere },
       select: { imageUrls: true, primaryImageUrl: true },
     });
 

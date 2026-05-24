@@ -45,7 +45,7 @@ export default function CancelBorrowButton({ borrow }: { borrow: CancelBorrowBut
       <button
         type="button"
         onClick={() => setShowPopup(true)}
-        className="text-[#08455A] font-display h-[59px] w-[263px] rounded-[50px] bg-white text-2xl cursor-pointer transition-colors"
+        className="text-[#08455A] text-btn h-[59px] w-[263px] rounded-[50px] bg-white cursor-pointer transition-colors"
         style={{
           border: "2px solid #08455A",
           boxShadow: "4px 4px 0 0 #08455A",
@@ -96,7 +96,7 @@ export default function CancelBorrowButton({ borrow }: { borrow: CancelBorrowBut
 
               <button
                 onClick={() => setShowPopup(false)}
-                className="flex font-display text-xl items-center justify-center cursor-pointer text-primary 
+                className="flex text-btn items-center justify-center cursor-pointer text-primary 
                 w-[250px] h-[69px]
                 rounded-[50px] bg-white border-[3px] border-primary
                 shadow-[4px_4px_0_0_#08455A]"
@@ -106,7 +106,7 @@ export default function CancelBorrowButton({ borrow }: { borrow: CancelBorrowBut
 
               <button
                 onClick={cancelBorrow}
-                className="flex font-display text-xl items-center justify-center cursor-pointer text-primary
+                className="flex text-btn items-center justify-center cursor-pointer text-primary
                 w-[250px] h-[69px]
                 rounded-[50px] bg-accent-1 border-[3px] border-primary
                 shadow-[4px_4px_0_0_#08455A]"

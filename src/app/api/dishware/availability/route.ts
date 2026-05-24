@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { activeDishwareWhere } from "@/lib/dishware";
 import { BorrowStatus } from "@/generated/prisma";
 
 export async function GET(req: NextRequest) {
@@ -21,6 +22,7 @@ export async function GET(req: NextRequest) {
 
     const dishware = await prisma.dishware.findMany({
         where: {
+            ...activeDishwareWhere,
             ...(category && { category }),
             ...(material && { material }),
             ...(q && {

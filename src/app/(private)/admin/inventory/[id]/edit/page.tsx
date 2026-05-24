@@ -265,10 +265,10 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
             <div className="font-sans flex flex-col">
                 <div className="font-display flex flex-row justify-between items-center">
                     <div className="flex flex-row justify-between items-center mb-4 content-center"> 
-                        <h2 className="font-display text-h1 text-blacks mr-4 mt-[1vh]">Edit Item</h2>
+                        <h2 className="text-h1 text-blacks mr-4 mt-[1vh]">Edit Item</h2>
                         <button 
                             onClick={handleDelete}
-                            className="flex items-center gap-2 justify-center text-center text-[1rem] text-[#CC3D30] rounded-[50px] border-[2px] border-[#CC3D30] shadow-[2px_2px_0_0_#CC3D30] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw]"
+                            className="flex items-center gap-2 justify-center text-center text-btn-sm text-[#CC3D30] rounded-[50px] border-[2px] border-[#CC3D30] shadow-[2px_2px_0_0_#CC3D30] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw]"
                         >
                             Delete Item
                         </button>
@@ -276,14 +276,14 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                     <div className="flex flex-row justify-between items-center mb-4">
                         <button 
                             onClick={handleCancel}
-                            className="flex items-center justify-center text-center text-[1rem] text-(--primary) rounded-[50px] bg-accent-orange border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw] active:bg-(--primary) active:text-(--neutral-light)"
+                            className="flex items-center justify-center text-center text-btn-sm text-(--primary) rounded-[50px] bg-accent-orange border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw] active:bg-(--primary) active:text-(--neutral-light)"
                         >
                             Cancel
                         </button>
                         <button 
                             onClick={handleSave}
                             disabled={saving}
-                            className="flex items-center justify-center text-center text-[1rem] text-(--primary) rounded-[50px] bg-accent border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw] disabled:opacity-50 active:bg-(--primary) active:text-(--neutral-light)"
+                            className="flex items-center justify-center text-center text-btn-sm text-(--primary) rounded-[50px] bg-accent border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw] disabled:opacity-50 active:bg-(--primary) active:text-(--neutral-light)"
                         >
                             {saving ? "Saving..." : "Save Changes"}
                         </button>

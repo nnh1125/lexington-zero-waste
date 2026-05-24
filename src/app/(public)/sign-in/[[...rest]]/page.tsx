@@ -107,7 +107,7 @@ export default function Page() {
                 
                 <SignIn.Action
                   submit
-                  className="text-[32px] w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px] mt-4 cursor-pointer"
+                  className="w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn mt-4 cursor-pointer"
                   style={{ boxShadow: "4px 4px 0px 0px #08455A" }}
                 >
                   Log In

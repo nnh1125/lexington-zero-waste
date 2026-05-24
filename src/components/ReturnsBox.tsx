@@ -78,7 +78,7 @@ export default function ReturnsBox({ borrowId, items, pickupAt, returnDueAt }: B
 
           <div className={isMobile ? "w-full flex justify-center mt-6 mb-6" : "ml-6"}>
             <button
-              className="inline-flex items-center justify-center text-white font-display h-[59px] w-[263px] rounded-[50px] bg-[#037C57] text-2xl hover:bg-[#1E4A21] transition-colors"
+              className="inline-flex items-center justify-center text-white text-btn h-[59px] w-[263px] rounded-[50px] bg-[#037C57] hover:bg-[#1E4A21] transition-colors"
               style={{ border: "2px solid #08455A", boxShadow: "4px 4px 0 0 #08455A" }}
               onClick={() => router.push(`/user/return/confirm/${borrowId}`)}
             >

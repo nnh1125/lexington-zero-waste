@@ -189,7 +189,7 @@ export default function ForgotPassword({ onCodeSent }: ForgotPasswordProps) {
           <button
             type="submit"
             disabled={loading}
-            className='text-[32px] w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px] mt-4'
+            className='w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn mt-4'
             style={{ boxShadow: "4px 4px 0px 0px #08455A" }}
           >
             Send code
@@ -271,7 +271,7 @@ export default function ForgotPassword({ onCodeSent }: ForgotPasswordProps) {
           <button
             type="submit"
             disabled={loading}
-            className='text-[32px] w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn font-display pt-[8px] mt-4'
+            className='w-[650px] h-[60px] bg-secondary text-surface rounded-lg hover:bg-[#026445] text-btn mt-4'
             style={{ boxShadow: "4px 4px 0px 0px #08455A" }}
           >
             Reset password

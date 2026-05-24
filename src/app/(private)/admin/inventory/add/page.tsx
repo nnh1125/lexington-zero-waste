@@ -188,14 +188,14 @@ export default function AddItemPage() {
                         <button 
                             type="button"
                             onClick={handleCancel}
-                            className="flex items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent-orange border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw]"
+                            className="flex items-center justify-center text-center text-btn-sm text-black rounded-[50px] bg-accent-orange border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw]"
                         >
                             Cancel
                         </button>
                         <button 
                             type="submit" 
                             disabled={submitting}
-                            className="flex items-center justify-center text-center text-[1rem] text-black rounded-[50px] bg-accent border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw] disabled:opacity-50"
+                            className="flex items-center justify-center text-center text-btn-sm text-black rounded-[50px] bg-accent border-[2px] border-primary shadow-[2px_2px_0_0_#08455A] px-[1.5vw] py-[0.5vh] pt-[1vh] mr-[0.5vw] disabled:opacity-50"
                         >
                             {submitting ? "Saving..." : "Save Changes"}
                         </button>

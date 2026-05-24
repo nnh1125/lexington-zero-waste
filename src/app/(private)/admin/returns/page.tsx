@@ -162,7 +162,7 @@ export default function TrackBorrowsCardsSection() {
       >
       {borrows.length > 0 && (
         <div className="flex flex-col w-full px-4 sm:w-[85vw] sm:px-0">
-          <h1 className="font-display text-2xl leading-normal text-black mt-[2vh]">
+          <h1 className="text-h1 text-black mt-[2vh]">
             Returns Pending Approval
           </h1>
         </div>

@@ -166,14 +166,14 @@ export default function ConfirmBorrowDetailsCard() {
         <div className="flex flex-row gap-[1vw] self-end">
           <button
             onClick={() => router.push(startHref)}
-            className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-primary rounded-[50px] bg-white border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[3vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
+            className="flex text-btn items-center justify-center text-center text-primary rounded-[50px] bg-white border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[3vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
           >
             Back
           </button>
           <button
             onClick={handleConfirm}
             disabled={submitting || cartItems.length === 0 || !startDate || !endDate}
-            className="flex font-display text-btn items-center justify-center text-center text-[1rem] text-primary rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[3vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
+            className="flex text-btn items-center justify-center text-center text-primary rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-[3vw] py-[0.5vh] pt-[2vh] mr-[0.5vw] disabled:opacity-50 mt-[2vh]"
           >
             {submitting ? "Submitting..." : "Confirm"}
           </button>

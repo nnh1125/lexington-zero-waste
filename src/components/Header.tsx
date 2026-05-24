@@ -12,9 +12,9 @@ interface HeaderProps {
 
 export default function Header({title, titleColor, headerColor, rightContent, bottomContent, homeHref}: HeaderProps) {
   const titleContent = (
-    <div className="text-[34px] leading-none sm:text-h1" style={{ color: titleColor }}>
+    <h1 className="text-h1" style={{ color: titleColor }}>
       {title || "LexShareWare"}
-    </div>
+    </h1>
   );
 
   return (

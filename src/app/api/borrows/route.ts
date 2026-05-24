@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
-import { BorrowStatus } from "@/generated/prisma";
+import { BorrowStatus, DishwareStatus } from "@/generated/prisma";
 import type { Prisma } from "@/generated/prisma";
 import { transitionApprovedBorrowsToActive } from "@/lib/borrows";
 import { sendEmail } from "@/lib/email";
@@ -169,9 +169,9 @@ export async function POST(req: NextRequest) {
         for (const item of items) {
           const { dishwareId, qtyRequested } = item;
 
-          const dish = await tx.dishware.findUnique({
-            where: { id: dishwareId },
-            select: { name: true, qtyTotal: true }
+          const dish = await tx.dishware.findFirst({
+            where: { id: dishwareId, status: DishwareStatus.active },
+            select: { name: true, qtyTotal: true },
           });
           if (!dish) throw new Error(`Dishware ${dishwareId} not found.`);
 

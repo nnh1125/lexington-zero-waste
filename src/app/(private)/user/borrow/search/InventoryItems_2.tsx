@@ -39,7 +39,7 @@ export default function InventoryItems({ dish, startDate, endDate }: DishProps) 
         <div className="flex justify-center gap-4">
           <button 
             onClick={handleViewDetails}
-            className="flex items-center gap-2 text-[1rem] text-secondary rounded-[50px] border-[2px] border-secondary shadow-[2px_2px_0_0_#2C3538] pt-2 px-[1vw] py-[0.5vh] cursor-pointer hover:bg-secondary hover:text-white transition-colors"
+            className="flex items-center gap-2 text-btn-sm text-secondary rounded-[50px] border-[2px] border-secondary shadow-[2px_2px_0_0_#2C3538] pt-2 px-[1vw] py-[0.5vh] cursor-pointer hover:bg-secondary hover:text-white transition-colors"
           >
             View Details
           </button>

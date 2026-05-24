@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server'; 
 import { prisma } from '@/lib/prisma';
+import { activeDishwareWhere } from '@/lib/dishware';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -46,8 +47,8 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
 
   try {
     // 3. FETCH CURRENT DISHWARE DATA
-    const currentDishware = await prisma.dishware.findUnique({
-      where: { id: dishwareId },
+    const currentDishware = await prisma.dishware.findFirst({
+      where: { id: dishwareId, ...activeDishwareWhere },
       select: { imageUrls: true, primaryImageUrl: true },
     });
     

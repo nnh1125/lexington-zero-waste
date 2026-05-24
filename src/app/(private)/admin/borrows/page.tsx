@@ -115,7 +115,7 @@ export default function TrackBorrowsCardsSection() {
       style={{ backgroundImage: `url(${bg.src})` }}
     >
       <div className="flex flex-col w-full px-4 sm:w-[85vw] sm:px-0">
-        <h1 className="font-display text-h1 leading-normal text-black mt-[2vh]">
+        <h1 className="text-h1 text-black mt-[2vh]">
           Track Borrows
         </h1>
 
@@ -135,7 +135,7 @@ export default function TrackBorrowsCardsSection() {
             </div>
             <button
               type="submit"
-              className="flex items-center justify-center bg-secondary text-white font-display text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-4 sm:w-[10vw] h-[6vh] mb-[0.5vh] cursor-pointer hover:bg-primary transition-colors duration-300 shrink-0"
+              className="flex items-center justify-center bg-secondary text-white text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-4 sm:w-[10vw] h-[6vh] mb-[0.5vh] cursor-pointer hover:bg-primary transition-colors duration-300 shrink-0"
             >
               Search
             </button>

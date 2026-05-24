@@ -236,7 +236,7 @@ export default function ConfirmBorrowDetailsCard() {
               <div className="flex flex-row gap-4">
                 <button
                   onClick={() => setPendingDelete(null)}
-                  className="font-display text-primary rounded-[50px] bg-white border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-8 py-3"
+                  className="text-btn text-primary rounded-[50px] bg-white border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-8 py-3"
                 >
                   Cancel
                 </button>
@@ -246,7 +246,7 @@ export default function ConfirmBorrowDetailsCard() {
                     setCartItems((prev) => prev.filter((i) => i.id !== pendingDelete.id));
                     setPendingDelete(null);
                   }}
-                  className="font-display text-primary rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-8 py-3"
+                  className="text-btn text-primary rounded-[50px] bg-accent-1 border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] px-8 py-3"
                 >
                   Remove
                 </button>
@@ -334,14 +334,14 @@ export default function ConfirmBorrowDetailsCard() {
         <div className="flex w-full flex-col-reverse gap-3 sm:self-end sm:w-auto sm:flex-row sm:gap-4">
           <button
             onClick={() => router.push(startHref)}
-            className="flex min-h-[52px] w-full items-center justify-center rounded-[50px] border-[2px] border-primary bg-white px-8 py-3 text-center font-display text-[1rem] text-primary shadow-[4px_4px_0_0_#08455A] disabled:opacity-50 sm:min-w-[180px] sm:w-auto"
+            className="flex min-h-[52px] w-full items-center justify-center rounded-[50px] border-[2px] border-primary bg-white px-8 py-3 text-center text-btn text-primary shadow-[4px_4px_0_0_#08455A] disabled:opacity-50 sm:min-w-[180px] sm:w-auto"
           >
             Back
           </button>
           <button
             onClick={handleConfirm}
             disabled={submitting || cartItems.length === 0 || !startDate || !endDate}
-            className="flex min-h-[52px] w-full items-center justify-center rounded-[50px] border-[2px] border-primary bg-accent-1 px-8 py-3 text-center font-display text-[1rem] text-primary shadow-[4px_4px_0_0_#08455A] disabled:opacity-50 sm:min-w-[180px] sm:w-auto"
+            className="flex min-h-[52px] w-full items-center justify-center rounded-[50px] border-[2px] border-primary bg-accent-1 px-8 py-3 text-center text-btn text-primary shadow-[4px_4px_0_0_#08455A] disabled:opacity-50 sm:min-w-[180px] sm:w-auto"
           >
             {submitting ? "Submitting..." : "Confirm"}
           </button>

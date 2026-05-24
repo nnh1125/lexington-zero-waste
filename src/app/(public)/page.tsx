@@ -40,13 +40,13 @@ export default function LandingPage() {
             </p>
             {/* Link Create An Account button to the sign up page */}
             <Link href="/sign-up">
-            <button className="font-display text-center text-btn text-primary bg-accent-1 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[30vw] mb-[1.5vh] min-w-[230px]">
+            <button className="text-center text-btn text-primary bg-accent-1 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[30vw] mb-[1.5vh] min-w-[230px]">
               Create an Account
             </button>
             </Link>
             {/* Link the Log in button to the log in page */}
             <Link href="/sign-in">
-            <button className="font-display text-primary text-btn bg-accent-2 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[30vw] mb-[1.5vh] min-w-[230px]">
+            <button className="text-btn text-primary bg-accent-2 py-[1vh] pt-[1.6vh] rounded-[50px] border-[3px] border-primary shadow-[4px_4px_0_0_#08455A] w-[30vw] mb-[1.5vh] min-w-[230px]">
               Log in
             </button>
             </Link>

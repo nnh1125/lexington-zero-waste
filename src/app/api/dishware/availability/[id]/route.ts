@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { activeDishwareWhere } from "@/lib/dishware";
 
 export async function GET(
   req: NextRequest,
@@ -22,8 +23,8 @@ export async function GET(
     const endDate = new Date(endStr);
 
     // 1. Fetch the specific dishware item
-    const item = await prisma.dishware.findUnique({
-      where: { id },
+    const item = await prisma.dishware.findFirst({
+      where: { id, ...activeDishwareWhere },
     });
 
     if (!item) {

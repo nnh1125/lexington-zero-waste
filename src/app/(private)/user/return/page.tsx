@@ -137,7 +137,7 @@ export default function Page() {
                     }}
                     disabled={!hasSelectedBox}
 
-                    className={`w-full max-w-[450px] rounded-[50px] border-[3px] p-[15px] text-xl transition-colors sm:text-2xl
+                    className={`w-full max-w-[450px] rounded-[50px] border-[3px] p-[15px] text-btn transition-colors
                     ${hasSelectedBox 
                         ? 'bg-accent-1 border-primary text-primary' 
                         : 'bg-ink-200 border-ink-500 text-ink-500 opacity-50 cursor-not-allowed'

@@ -87,7 +87,7 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, sta
             {status === "active" ? (
               <button
                 onClick={() => router.push(`/user/return/confirm/${borrowId}`)}
-                className="inline-flex items-center justify-center text-white font-display h-[59px] w-[263px] rounded-[50px] bg-[#037C57] text-2xl hover:bg-[#1E4A21] transition-colors"
+                className="inline-flex items-center justify-center text-white text-btn h-[59px] w-[263px] rounded-[50px] bg-[#037C57] hover:bg-[#1E4A21] transition-colors"
                 style={{ border: "2px solid #08455A", boxShadow: "4px 4px 0 0 #08455A" }}
               >
                 Mark Returned
@@ -95,7 +95,7 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, sta
             ) : (
               <button
                 onClick={() => setShowPopup(true)}
-                className="inline-flex items-center justify-center text-[#08455A] font-display h-[59px] w-[263px] rounded-[50px] bg-white text-2xl hover:bg-gray-50 transition-colors"
+                className="inline-flex items-center justify-center text-[#08455A] text-btn h-[59px] w-[263px] rounded-[50px] bg-white hover:bg-gray-50 transition-colors"
                 style={{ border: "2px solid #08455A", boxShadow: "4px 4px 0 0 #08455A" }}
               >
                 Cancel Borrow
@@ -156,13 +156,13 @@ export default function BorrowsBox({ borrowId, items, pickupAt, returnDueAt, sta
             <div className="flex justify-center gap-4 mt-4">
               <button
                 onClick={() => setShowPopup(false)}
-                className="flex-1 font-display text-xl h-[60px] rounded-[50px] bg-white border-2 border-[#08455A] text-[#08455A] shadow-[4px_4px_0_0_#08455A]"
+                className="flex-1 text-btn h-[60px] rounded-[50px] bg-white border-2 border-[#08455A] text-[#08455A] shadow-[4px_4px_0_0_#08455A]"
               >
                 No, Keep it
               </button>
               <button
                 onClick={cancelBorrow}
-                className="flex-1 font-display text-xl h-[60px] rounded-[50px] bg-red-500 border-2 border-[#08455A] text-white shadow-[4px_4px_0_0_#08455A]"
+                className="flex-1 text-btn h-[60px] rounded-[50px] bg-red-500 border-2 border-[#08455A] text-white shadow-[4px_4px_0_0_#08455A]"
               >
                 Yes, Cancel
               </button>

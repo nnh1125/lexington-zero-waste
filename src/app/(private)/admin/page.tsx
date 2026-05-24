@@ -56,7 +56,6 @@ export default function Page() {
     const data = await res.json() as Array<Record<string, unknown>>;
     setDishware(data);
     setTotalPages(Math.ceil(data.length / unitsPerPage));
-    console.log("total pages:", Math.ceil(data.length / unitsPerPage));
   }, [nameFilter, categoryFilter, amountAvailable, materials, unitsPerPage]);
 
   useEffect(() => {
@@ -94,14 +93,17 @@ export default function Page() {
         ));
 
   return (
-    <main className="bg-white min-h-screen min-w-screen p-8 text-black flex flex-col px-[5vw] py-[4vh]">
-      <div className="mb-8">
-        <h1 className="font-display text-h1 text-black mb-4">Track Inventory</h1>
-        <div className="flex justify-between font-sans mt-[-2vh] items-end">
-          <div className="flex gap-6 items-end">
+    <div
+      className="min-h-screen min-w-screen overflow-x-hidden text-black flex flex-col"
+      style={{ backgroundImage: `url("/blueutensils.svg")`, backgroundAttachment: "fixed" }}
+    >
+      <div className="flex flex-col w-full px-4 pt-10 pb-8 sm:mx-auto sm:w-[85vw] sm:px-0 md:pt-12">
+        <h1 className="text-h1 text-black">Track Inventory</h1>
+        <div className="flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-end font-sans mb-8">
+          <div className="flex flex-wrap gap-4 items-end flex-1 min-w-0">
 
             {/* Search bar */}
-            <div className="border-2 border-s-black rounded-md px-4 py-2 flex gap-2 h-[6vh] w-[20vw]">
+            <div className="border-2 border-s-black rounded-md px-4 py-2 flex gap-2 h-12 w-full bg-white sm:w-[20vw] sm:h-[6vh]">
               <input
                 className="border-none focus:outline-none w-[90%] text-gray-40"
                 type="text"
@@ -115,9 +117,9 @@ export default function Page() {
             </div>
 
             {/* Item Type */}
-            <div className="flex flex-col">
-              <label className="font-[0.5rem] font-display mb-[-0.1vh]" htmlFor="item-type">Item Type</label>
-              <div className="border-2 border-s-black rounded-md px-4 py-2 flex h-[6vh] w-[10vw] justify-between items-center relative overflow-hidden bg-white">
+            <div className="flex flex-col w-full sm:w-auto">
+              <label className="text-help" htmlFor="item-type">Item Type</label>
+              <div className="border-2 border-s-black rounded-md px-4 py-2 flex h-12 w-full sm:w-[10vw] sm:h-[6vh] justify-between items-center relative overflow-hidden bg-white">
                 <select
                   id="item-type"
                   className="appearance-none w-full bg-transparent cursor-pointer pr-6 border-none focus:outline-none text-black"
@@ -138,9 +140,9 @@ export default function Page() {
             </div>
 
             {/* Amount Available */}
-            <div className="flex flex-col">
-              <label className="font-[0.5rem] font-display mb-[-0.1vh]" htmlFor="amount">Amount Available</label>
-              <div className="border-2 border-s-black rounded-md px-4 py-2 flex h-[6vh] w-[12vw]">
+            <div className="flex flex-col w-full sm:w-auto">
+              <label className="text-help" htmlFor="amount">Amount Available</label>
+              <div className="border-2 border-s-black rounded-md px-4 py-2 flex h-12 w-full bg-white sm:w-[12vw] sm:h-[6vh]">
                 <button 
                   className="text-2xl font-bold leading-none hover:text-[#143A4A]"
                   onClick={() => setAmountAvailable((prev) => String(Math.max(0, (parseInt(prev) || 0) - 1)))}
@@ -167,14 +169,14 @@ export default function Page() {
             </div>
 
             {/* Material */}
-            <div className="flex flex-col">
+            <div className="flex flex-col w-full sm:w-auto">
               <label
-                className="font-[0.5rem] font-display mb-[-0.1vh]"
+                className="text-help"
                 htmlFor="material"
               >
                 Material
               </label>
-              <div className="inline-flex items-center border-2 border-s-black rounded-md px-4 py-3 h-[6vh] shadow-none w-fit">
+              <div className="inline-flex flex-wrap items-center border-2 border-s-black rounded-md px-4 py-3 min-h-12 bg-white sm:h-[6vh] shadow-none w-full sm:w-fit">
                 {/* Placeholder when empty */}
                 {materials.length === 0 && (
                   <span className="text-gray-400 pointer-events-none mr-2">
@@ -229,25 +231,23 @@ export default function Page() {
                 </div>
               </div>
             </div>
+
             {/* Apply Button */}
             <button
-              className="flex items-center justify-center bg-neutral-dark text-white font-display text-[1.25rem] rounded-md border-[2px] border-black w-[8vw] h-[6vh] cursor-pointer
-                        hover:bg-[#1f2628] hover:border-[#1f2628] transition-colors duration-200 cursor-pointer"
+              className="flex w-full sm:w-auto shrink-0 items-center justify-center bg-neutral-dark text-btn text-white rounded-md border-[2px] border-black min-h-12 px-6 lg:w-[8vw] lg:h-[6vh] lg:px-0 cursor-pointer hover:bg-[#1f2628] hover:border-[#1f2628] transition-colors duration-200"
               onClick={fetchDishware}
             >
               Apply
             </button>
           </div>
-          
-          <button 
-            className="flex items-center justify-center bg-secondary text-white font-display text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] w-[13vw] h-[6.5vh] cursor-pointer"
+
+          <button
+            className="flex w-full lg:w-[13vw] shrink-0 items-center justify-center bg-secondary text-white text-btn rounded-md border-[2px] border-primary shadow-[4px_4px_0_0_#08455A] min-h-12 px-6 lg:h-[6.5vh] lg:px-0 cursor-pointer"
             onClick={() => router.push("/admin/inventory/add")}
           >
             Add Items
           </button>
-          
         </div>
-      </div>
 
       {/* Inventory items table */}
       <div>
@@ -292,6 +292,7 @@ export default function Page() {
           </button>
         </div>
       </div>
-    </main>
+      </div>
+    </div>
   );
 }
