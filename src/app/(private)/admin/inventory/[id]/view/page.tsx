@@ -321,7 +321,7 @@ export default function ViewItemPage({ params }: { params: Promise<{ id: string 
                                             </span>
                                         </div>
                                         <button
-                                            onClick={() => router.push("/admin/borrows")}
+                                            onClick={() => router.push(`/admin/borrows?borrowerName=${encodeURIComponent(b.borrowerName || "")}`)}
                                             className="text-btn-sm w-full sm:w-auto text-center px-6 py-2 sm:py-1.5 border-2 border-primary text-primary rounded-full shadow-[2px_2px_0_0_#08455A] hover:bg-primary hover:text-white transition-all leading-none shrink-0"
                                         >
                                             See Full Borrow
