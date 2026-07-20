@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import BorrowCard, { BorrowRecord } from "@/components/BorrowsCard";
 import EditBorrowPopup from "@/components/EditBorrowPopup"
 import bg from "./Green_Utensils.svg";
+import { useRouter, useSearchParams } from "next/navigation";
 
 // --- UPDATED TYPES ---
 type ApiBorrowItem = {
@@ -27,7 +28,6 @@ type ApiBorrow = {
 export default function TrackBorrowsCardsSection() {
   const [borrows, setBorrows] = useState<BorrowRecord[]>([]);
   
-  const [searchTerm, setSearchTerm] = useState("");
   const [borrowStartDate, setBorrowStartDate] = useState("");
   const [borrowEndDate, setBorrowEndDate] = useState("");
   const [showCurrent, setShowCurrent] = useState(false);
@@ -40,6 +40,11 @@ export default function TrackBorrowsCardsSection() {
   const numberOfPages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   const [editingBorrow, setEditingBorrow] = useState<BorrowRecord | null>(null);
+  const searchParams = useSearchParams();
+
+  const [searchTerm, setSearchTerm] = useState<string>(() => {
+    return searchParams.get("borrowerName") || "";
+  });
 
   const fetchBorrows = useCallback(async () => {
     try {

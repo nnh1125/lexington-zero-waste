@@ -66,8 +66,8 @@ export default function BorrowCard({ borrow, onEdit }: Props) {
           </div>
 
           <div className="flex flex-row gap-3 sm:gap-[0.9vw] font-lexend text-[14px] text-[#2C3538] flex-wrap">
-            <p>Borrowed: <span className="font-normal">{borrow.borrowedDateText}</span></p>
-            <p>Returned: <span className="font-normal">{borrow.returnedDateText}</span></p>
+            <p>Borrow: <span className="font-normal">{borrow.borrowedDateText}</span></p>
+            <p>Return: <span className="font-normal">{borrow.returnedDateText}</span></p>
           </div>
         </div>
 
