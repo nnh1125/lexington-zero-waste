@@ -7,14 +7,30 @@ import Header from '@/components/Header';
 import Login from '@/components/client/Login';
 import AboutUs from '@/components/client/AboutUs';
 import { useMediaQuery } from 'react-responsive';
+import { useEffect, useState } from "react";
 
 export default function LandingPage() {
-  const smallScreen = useMediaQuery({ query: '(max-width: 440px)' });
+  const smallScreenQuery = useMediaQuery({ query: '(max-width: 440px)' });
   const isMobile = useMediaQuery({ query: '(max-width: 768px)' });
-  const isColumn = useMediaQuery({ query: '(max-width: 890px)' });
+  const isColumnQuery = useMediaQuery({ query: '(max-width: 890px)' });
+
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const mobile = mounted && isMobile;
+  const smallScreen = mounted && smallScreenQuery;
+  const isColumn = mounted && isColumnQuery;
 
   return (
     <main>
+        {mobile && (
+          <div className="w-full bg-accent-1 text-primary text-center py-2 px-4 font-sans text-h2">
+            This app is optimized for larger screens and works best on a laptop or tablet.
+          </div>
+        )}
       <Header
           titleColor = "var(--neutral-light)"
           headerColor="var(--primary)"
@@ -32,7 +48,7 @@ export default function LandingPage() {
         style={{ backgroundImage: `url(${bg.src})` }}
         >
           <div className="flex flex-col items-center">
-            <h1 className={isMobile ? "font-display text-title font-medium leading-normal text-center text-secondary max-w-[80vw]" : "font-display text-title font-medium leading-normal text-center text-secondary max-w-[40vw]"}>
+            <h1 className={mobile ? "font-display text-title font-medium leading-normal text-center text-secondary max-w-[80vw]" : "font-display text-title font-medium leading-normal text-center text-secondary max-w-[40vw]"}>
             Welcome to LexShareWare</h1>
             <p className="font-sans text-sub text-primary text-center max-w-[50vw] mb-[3vh]">
             We are on a mission to provide reusable dishware to the entire Lexington, MA community. Sign up to access our lending library of materials.

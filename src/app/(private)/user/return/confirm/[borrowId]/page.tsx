@@ -154,12 +154,23 @@ export default function Page() {
                             <span>Yes</span>
                         </label>
                         {hasIssues === true && (
+                            <>
+                            <p className="text-sm text-gray-600">
+                            Please contact the LexShareWare volunteer about this item so they can alert any future borrower. 
+                            LexShareWare may charge you for the broken or missing item. 
+                            Repeated missing or broken items may result in suspension of borrowing privileges.
+                            </p>
+
+                            <p className="text-sm text-gray-600">
+                            Describe the issue further here:
+                            </p>
                             <textarea
                                 value={issuesDescription}
                                 onChange={(e) => setIssuesDescription(e.target.value)}
                                 placeholder="Add description"
                                 className="mt-1 min-h-[110px] w-full max-w-[420px] rounded-xl border-2 border-gray-300 p-3 resize-none"
                             />
+                            </>
                         )}
                         <label className="flex items-center gap-3 cursor-pointer">
                             <input
@@ -199,12 +210,22 @@ export default function Page() {
                             <span>No</span>
                         </label>
                         {isClean === false && (
+                            <>
+                            <p className="text-sm text-gray-600">
+                            Please clean this item before returning so it will be ready for the next borrower. 
+                            Contact the LexShareWare volunteer if you need to reschedule drop-off.
+                            </p>
+
+                            <p className="text-sm text-gray-600">
+                            If you're unable to clean the item, please let us know why:
+                            </p>
                             <textarea
                                 value={cleaningDescription}
                                 onChange={(e) => setCleaningDescription(e.target.value)}
                                 placeholder="Add description"
                                 className="mt-1 min-h-[110px] w-full max-w-[420px] rounded-xl border-2 border-gray-300 p-3 resize-none"
                             />
+                            </>
                         )}
                     </div>
                 </div>
