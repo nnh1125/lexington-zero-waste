@@ -232,13 +232,21 @@ export async function POST(req: NextRequest) {
       to: borrow.user.email,
       subject: "Your LexShareWare reservation is confirmed",
       html: `
-        <h2>Reservation confirmed</h2>
-        <p>Your pickup date is ${borrow.pickupAt.toLocaleString()}.</p>
-        <p>Your return date is ${borrow.returnDueAt.toLocaleString()}.</p>
+        <h2>Reservation Confirmed</h2>
+        <p>Your pickup date is ${borrow.pickupAt.toLocaleDateString("en-US")}.</p>
+        <p>Your return date is ${borrow.returnDueAt.toLocaleDateString("en-US")}.</p>
         <p>Here are the items in your borrow:</p>
         <ul>
           ${borrow.items.map((item) => `<li>${item.dishware.name} - ${item.qtyRequested}</li>`).join('')}
         </ul>
+        <p>
+        A LexShareWare volunteer will reach out to you shortly to coordinate the exact pick-up and drop-off times. 
+        Please keep an eye out for their email, and be sure to check your junk or spam folder if you don’t see it in your inbox. <br><br>
+        Thank you for using LexShareWare. LexShareWare items are a community resource. Please use them respectfully: <br><br>
+        Remember to wash all items and bins after use. Dishes and utensils can go in the dishwasher. Cloth items should be machine washed and dried. All other items should be hand-washed. <br><br>
+        Review your borrow, and “return” the items on the website before taking them to the drop-off location. The LexShareWare volunteer will complete the return when the items are dropped off. <br><br>
+        Questions? Email a volunteer at <a href="mailto:admin@lexshareware.org">admin@lexshareware.org</a>.
+        </p>
       `,
     });
 
@@ -246,14 +254,23 @@ export async function POST(req: NextRequest) {
       to: "lexshareware123@gmail.com",
       subject: `${borrow.user.name} created a new borrow`,
       html: `
-        <p>Hello,</p>
-        <p>${borrow.user.name} created a borrow with the following items:</p>
+        <p>The following borrow has been approved. 
+        Please email the borrower to arrange pickup and dropoff on the requested dates. 
+        Remember to email Sallye Bleiberg to coordinate access to the LexShareWare closet at Brookhaven 
+        for items at that location: <a href="mailto:sallyebleiberg4@gmail.com">sallyebleiberg4@gmail.com</a></p>
+
+        <h2>Reservation Confirmed</h2>
+
+        <p>Borrower Name: ${borrow.user.name}</p>
+        <p>Borrower Email: ${borrow.user.name}</p> 
+
+        <p>Pickup Date: ${borrow.pickupAt.toLocaleDateString("en-US")}.</p>
+        <p>Return Date: ${borrow.returnDueAt.toLocaleDateString("en-US")}.</p>
+
+        <p>Items in Borrow: </p>
         <ul>
           ${borrow.items.map((item) => `<li>${item.dishware.name} - ${item.qtyRequested}</li>`).join('')}
         </ul>
-        <p>Their pickup date is: ${borrow.pickupAt.toLocaleString()}.</p>
-        <p>Their return date is: ${borrow.returnDueAt.toLocaleString()}.</p>
-        <p>You can contact them to facilitate the pickup and return process at ${borrow.user.email}.</p>
       `,
     });
 

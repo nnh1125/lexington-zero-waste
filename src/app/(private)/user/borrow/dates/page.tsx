@@ -7,7 +7,7 @@ import bg from '../../../../(public)/home_bg.png';
 import { useRouter } from "next/navigation";
 import { useMediaQuery } from "react-responsive";
 
-const DURATION_OPTIONS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+const DURATION_OPTIONS = [5, 10, 15];
 
 export default function UserHome() {
     const { user, isLoaded } = useUser();
