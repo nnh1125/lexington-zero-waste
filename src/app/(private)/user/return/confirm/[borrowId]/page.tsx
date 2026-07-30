@@ -217,7 +217,7 @@ export default function Page() {
                             </p>
 
                             <p className="text-sm text-gray-600">
-                            If you're unable to clean the item, please let us know why:
+                            If you&apos;re unable to clean the item, please let us know why:
                             </p>
                             <textarea
                                 value={cleaningDescription}
